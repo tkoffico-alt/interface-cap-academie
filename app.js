@@ -8792,7 +8792,7 @@ function afficherRappelsRevision() {
         if (!conteneur || !histo || document.getElementById('bandeau-rappels')) return;
         const bandeau = document.createElement('div');
         bandeau.id = 'bandeau-rappels';
-        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#F5F3FF;border:1px solid #C4B5FD;color:#4C1D95;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
+        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#F5F3FF;border:1px solid #C4B5FD;color:#4C1D95;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;';
         const t = document.createElement('span');
         t.style.fontWeight = '700';
         const n = (d.total || aRevoir.length) + (d.erreurs_total || erreursDues.length);
@@ -8824,8 +8824,13 @@ function afficherRappelsRevision() {
         x.textContent = '×';
         x.title = 'Plus tard';
         x.setAttribute('aria-label', 'Masquer');
-        x.style.cssText = 'margin-left:auto;position:sticky;right:0;flex-shrink:0;border:none;background:#F5F3FF;color:#6D28D9;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
+        x.style.cssText = 'flex-shrink:0;border:none;background:transparent;color:#6D28D9;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
         x.addEventListener('click', function () { bandeau.remove(); });
+        const rail = document.createElement('div');
+        rail.style.cssText = 'display:flex;gap:8px;align-items:center;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
+        
+        while (bandeau.firstChild) rail.appendChild(bandeau.firstChild);
+        bandeau.appendChild(rail);
         bandeau.appendChild(x);
         conteneur.insertBefore(bandeau, histo);
     });
@@ -8866,7 +8871,8 @@ function afficherBandeauEvaluations() {
         if (!proches.length && (toutes.length || masque)) return;
         const bandeau = document.createElement('div');
         bandeau.id = 'bandeau-evaluations';
-        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
+        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;';
+        let invitation = false;
         const btn = function (texte, couleur, action) {
             const b = document.createElement('button');
             b.type = 'button';
@@ -8890,9 +8896,7 @@ function afficherBandeauEvaluations() {
             t.style.fontWeight = '700';
             t.textContent = '📅 Un devoir bientôt ? Donne-moi la date, je te prépare un calendrier de révision.';
             // Invitation seulement : elle peut passer sur deux lignes pour que l’enfant comprenne à quoi sert la date.
-            bandeau.style.flexWrap = 'wrap';
-            bandeau.style.overflowX = 'visible';
-            bandeau.style.whiteSpace = 'normal';
+            invitation = true;
             bandeau.appendChild(t);
             bandeau.appendChild(btn('Ajouter la date', '#1D4ED8', function () { ouvrirAjoutEvaluation(); }));
         }
@@ -8901,11 +8905,16 @@ function afficherBandeauEvaluations() {
         x.textContent = '×';
         x.title = 'Plus tard';
         x.setAttribute('aria-label', 'Masquer');
-        x.style.cssText = 'margin-left:auto;position:sticky;right:0;flex-shrink:0;border:none;background:#EFF6FF;color:#1E3A8A;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
+        x.style.cssText = 'flex-shrink:0;border:none;background:transparent;color:#1E3A8A;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
         x.addEventListener('click', function () {
             try { localStorage.setItem('eduka_eval_masque', String(Date.now())); } catch (e) { /* ignoré */ }
             bandeau.remove();
         });
+        const rail = document.createElement('div');
+        rail.style.cssText = 'display:flex;gap:8px;align-items:center;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
+        if (invitation) { rail.style.flexWrap = 'wrap'; rail.style.overflowX = 'visible'; rail.style.whiteSpace = 'normal'; }
+        while (bandeau.firstChild) rail.appendChild(bandeau.firstChild);
+        bandeau.appendChild(rail);
         bandeau.appendChild(x);
         conteneur.insertBefore(bandeau, histo);
     });
