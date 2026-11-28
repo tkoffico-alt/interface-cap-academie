@@ -6285,6 +6285,9 @@ async function sendSasMessage() {
 
     if (!message) return;
 
+    // 28/11/2026 : dès qu'on écrit, les bandeaux de rappels et d'évaluation s'effacent pour laisser toute la place à la conversation.
+    try { ['bandeau-rappels', 'bandeau-evaluations'].forEach(function (id) { const e = document.getElementById(id); if (e) e.remove(); }); } catch (e) { /* jamais bloquant */ }
+
     // ❖ L'AJUSTEMENT DU SCEAU — Étape 2 : extraction anticipée du sceau.
     // On récupère l'identité premium AVANT toute logique de quota, afin
     // qu'elle puisse neutraliser le compteur local dès son origine.
