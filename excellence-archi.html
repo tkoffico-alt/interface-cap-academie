@@ -150,8 +150,8 @@ function sceau(n){const t=n>=24?["#f7f0df","#b08a3e","#7a5c17","Sceau d'or"]:(n>
 (function(){const app=document.getElementById("app"),haut=document.getElementById("haut");
   const mo=new MutationObserver(()=>{haut.innerHTML="";[".nav",".resume",".reprise"].forEach(s=>{const e=app.querySelector(":scope > "+s);if(e)haut.appendChild(e)});mo.takeRecords()});
   mo.observe(app,{childList:true})})();
-const nbV=m=>m.paliers.reduce((a,p)=>a+p.defis.filter(d=>d.statut==="valide").length,0);
-const nbT=m=>m.paliers.reduce((a,p)=>a+p.defis.length,0);
+const nbV=m=>m.paliers.reduce((a,p)=>a+p.defis.filter(d=>!d.bonus&&d.statut==="valide").length,0);
+const nbT=m=>m.paliers.reduce((a,p)=>a+p.defis.filter(d=>!d.bonus).length,0);
 async function rendre(){
   const el=$("#app");
   try{
@@ -165,27 +165,30 @@ async function rendre(){
     if(!c.pseudo){el.innerHTML=`<div class="carte"><h2>Choisis ton pseudonyme</h2><p class="meta">Il apparaîtra au tableau d'honneur. Pas de vrai nom, et pas de numéro de téléphone.</p>
       <label class="l" for="pseudo">Pseudonyme</label><input class="champ" id="pseudo" maxlength="20" autocomplete="off" onkeydown="if(event.key==='Enter')inscription()">
       <label class="l" for="niv">Ta classe (facultatif)</label><select class="champ" id="niv"><option value="">Je préfère ne pas le dire</option>${c.niveaux.map(n=>`<option value="${n.cle}">${esc(n.nom)}</option>`).join("")}</select>
-      <p class="meta" style="margin-top:-6px">Elle sert seulement à te repérer les verrous de ton niveau. Rien n'est bloqué : tu peux viser plus haut.</p>
+      <p class="meta" style="margin-top:-6px">Elle sert à construire ton parcours : tu avances sur les verrous de ta classe, et les plus difficiles te sont proposés en défis bonus.</p>
       <button class="btn plein" onclick="inscription()">Entrer dans Cap Excellence</button><p id="err" class="erreur" role="alert"></p><button class="lien" onclick="etat.vue='reprendre';rendre()">J'ai déjà un pseudo : le retrouver avec mon code</button></div>`;return}
     if(!c.matieres.some(m=>m.cle===etat.mat))etat.mat=c.matieres[0].cle;
     const m=c.matieres.find(x=>x.cle===etat.mat);
     const pct=Math.round(100*c.nb_valides/c.nb_total);
-    let h=menu()+(etat.codeNouveau?blocCode(etat.codeNouveau,"Bienvenue ! Note bien ton code de reprise"):"")+`<div class="carte resume">${sceau(c.nb_valides)}<div class="n">${c.nb_valides}/${c.nb_total}</div><div class="t"><b>${esc(c.pseudo)}</b><div class="meta" style="margin:0 0 6px">verrous franchis${c.niveau_nom?` · ${esc(c.niveau_nom)}`:""} · <button class="lien" style="min-height:0;font-size:inherit" onclick="changerNiveau()">${c.niveau_nom?"changer de classe":"indiquer ma classe"}</button></div><div class="barre" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div></div>`;
-    {const mat=m.paliers.flatMap(p=>p.defis),tout=c.matieres.flatMap(x=>x.paliers.flatMap(p=>p.defis));const o=mat.find(d=>d.statut==="ouvert"&&!d.ecarte)||tout.find(d=>d.statut==="ouvert"&&!d.ecarte)||mat.find(d=>d.statut==="ouvert");if(o)h+=`<button class="reprise" onclick="ouvrir('${o.id}')">Reprendre : ${esc(o.titre)} →</button>`}
+    let h=menu()+(etat.codeNouveau?blocCode(etat.codeNouveau,"Bienvenue ! Note bien ton code de reprise"):"")+`<div class="carte resume">${sceau(c.nb_sceau!=null?c.nb_sceau:c.nb_valides)}<div class="n">${c.nb_valides}/${c.nb_total}</div><div class="t"><b>${esc(c.pseudo)}</b><div class="meta" style="margin:0 0 6px">verrous franchis${c.niveau_nom?` · ${esc(c.niveau_nom)}`:""} · <button class="lien" style="min-height:0;font-size:inherit" onclick="changerNiveau()">${c.niveau_nom?"changer de classe":"indiquer ma classe"}</button></div><div class="barre" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div></div>`;
+    {const mat=m.paliers.flatMap(p=>p.defis),tout=c.matieres.flatMap(x=>x.paliers.flatMap(p=>p.defis));const o=mat.find(d=>d.statut==="ouvert"&&!d.ecarte&&!d.bonus)||tout.find(d=>d.statut==="ouvert"&&!d.ecarte&&!d.bonus)||mat.find(d=>d.statut==="ouvert"&&!d.ecarte)||mat.find(d=>d.statut==="ouvert");if(o)h+=`<button class="reprise" onclick="ouvrir('${o.id}')">Reprendre : ${esc(o.titre)} →</button>`}
     h+=`<div class="matieres">`+c.matieres.map(x=>{const v=nbV(x),t=nbT(x);return `<button class="matiere" aria-pressed="${x.cle===etat.mat}" onclick="choisirMatiere('${x.cle}')"><b>${esc(x.nom)}</b><span>${v} sur ${t}</span><div class="barre"><i style="width:${Math.round(100*v/t)}%"></i></div></button>`}).join("")+`</div>`;
     for(const p of m.paliers){
-      const v=p.defis.filter(d=>d.statut==="valide").length;
-      h+=`<section class="palier${p.palier===3?" prepa":""}"><div class="palier-tete"><h2>${p.palier===3?'<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#d4a73a" stroke-width="2"/><path d="M24 12l3.5 8 8.5.7-6.5 5.6 2 8.4-7.5-4.5-7.5 4.5 2-8.4-6.5-5.6 8.5-.7z" fill="#d4a73a"/></svg>':""}Palier ${p.palier} : ${esc(p.nom)}</h2><small>${esc(PALIERS[p.palier]||"")} (${v}/${p.defis.length})</small></div><ul class="grille">`;
-      p.defis.forEach((d,i)=>{
+      const chaineP=p.defis.filter(d=>!d.bonus),bonusP=p.defis.filter(d=>d.bonus);
+      const v=chaineP.filter(d=>d.statut==="valide").length;
+      h+=`<section class="palier${p.palier===3?" prepa":""}"><div class="palier-tete"><h2>${p.palier===3?'<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#d4a73a" stroke-width="2"/><path d="M24 12l3.5 8 8.5.7-6.5 5.6 2 8.4-7.5-4.5-7.5 4.5 2-8.4-6.5-5.6 8.5-.7z" fill="#d4a73a"/></svg>':""}Palier ${p.palier} : ${esc(p.nom)}</h2><small>${esc(PALIERS[p.palier]||"")}${chaineP.length?` (${v}/${chaineP.length})`:""}</small></div><ul class="grille">`;
+      const tuile=(d,i)=>{
         const ic=d.statut==="valide"?COCHE:(d.statut==="verrouille"?CADENAS:String(i+1));
         const etiq=d.statut==="valide"?"":(d.statut==="ouvert"?"À relever":"Verrouillé");
-        const pt=(d.pour_toi?`<span class="pourtoi">Pour ton niveau</span>`:"")+(d.approfondissement?`<span class="appro">Approfondissement</span>`:"")+(d.ecarte?`<span class="arevoir">À revoir</span>`:"");
-        h+=`<li class="${d.statut}"><button class="tuile" ${d.statut==="verrouille"?'disabled aria-disabled="true"':""} onclick="ouvrir('${d.id}')"><span class="num" aria-hidden="true">${ic}</span><span><b>${esc(d.titre)}</b><small>Niveau ${esc(d.niveau)}${etiq?" · "+etiq:""}</small>${pt}${d.score!=null?(()=>{const mt=mention(d.score);return `<span class="mention ${mt[1]}" title="${d.score}/100">${mt[0]}</span>`})():""}</span></button></li>`});
+        const pt=(d.pour_toi?`<span class="pourtoi">Pour ton niveau</span>`:"")+(d.bonus?`<span class="appro">Défi bonus 🚀</span>`:"")+(d.approfondissement?`<span class="appro">Approfondissement</span>`:"")+(d.ecarte?`<span class="arevoir">À revoir</span>`:"");
+        h+=`<li class="${d.statut}"><button class="tuile" ${d.statut==="verrouille"?'disabled aria-disabled="true"':""} onclick="ouvrir('${d.id}')"><span class="num" aria-hidden="true">${ic}</span><span><b>${esc(d.titre)}</b><small>Niveau ${esc(d.niveau)}${etiq?" · "+etiq:""}</small>${pt}${d.score!=null?(()=>{const mt=mention(d.score);return `<span class="mention ${mt[1]}" title="${d.score}/100">${mt[0]}</span>`})():""}</span></button></li>`};
+      chaineP.forEach((d,i)=>tuile(d,i));
+      if(bonusP.length){h+=`<li style="grid-column:1/-1;list-style:none;margin:8px 0 0"><b>Défis bonus 🚀</b><p class="meta" style="margin:2px 0 0">Plus difficiles que ta classe : ils ne bloquent rien et ne comptent pas dans ta progression, mais tu peux les tenter.</p></li>`;bonusP.forEach((d,i)=>tuile(d,i))}
       h+=`</ul></section>`}
     h+=`<div class="carte" style="margin-top:26px"><b>Tu es enseignant ou testeur ?</b><p class="meta" style="margin:2px 0 10px">Dis-moi si un verrou est trop facile, trop difficile ou mal formulé.</p><button class="btn" onclick="ouvrirAvis('')">Donner mon avis</button></div><div class="carte"><b>Changer d'appareil ou de navigateur ?</b><p class="meta" style="margin:2px 0 10px">Ton code de reprise te permet de retrouver ton pseudo et ta progression. Si tu l'as perdu, tu peux en générer un nouveau (l'ancien ne marchera plus).</p><button class="btn" onclick="monCode()">Voir un nouveau code de reprise</button><div id="zone_code"></div></div>`;
     el.innerHTML=h}catch(e){if(e.message==="Introuvable.")return demanderCode();el.innerHTML=menu()+`<p class="erreur">${esc(e.message)}</p>`}}
 async function changerNiveau(){const c=etat.cat;
-  $("#app").innerHTML=menu()+`<div class="carte"><h2>Ta classe</h2><p class="meta">Elle sert seulement à repérer les verrous de ton niveau. Rien n'est bloqué.</p>
+  $("#app").innerHTML=menu()+`<div class="carte"><h2>Ta classe</h2><p class="meta">Elle sert à construire ton parcours : tu avances sur les verrous de ta classe, et les plus difficiles te sont proposés en défis bonus.</p>
   <label class="l" for="niv">Classe</label><select class="champ" id="niv"><option value="">Je préfère ne pas le dire</option>${c.niveaux.map(n=>`<option value="${n.cle}" ${n.cle===c.niveau?"selected":""}>${esc(n.nom)}</option>`).join("")}</select>
   <button class="btn plein" onclick="enregistrerNiveau()">Enregistrer</button></div>`}
 async function enregistrerNiveau(){try{await appel("/niveau",{niveau:$("#niv").value});aller("accueil")}catch(e){alert(e.message)}}
@@ -224,7 +227,7 @@ async function rendreAvisAdmin(){const r=await appel("/avis/liste");const R=r.re
 function choisirMatiere(k){etat.mat=k;try{localStorage.setItem("excellence_matiere",k)}catch(e){}rendre()}
 async function inscription(){try{const r=await appel("/inscrire",{pseudo:$("#pseudo").value,niveau:$("#niv").value});etat.codeNouveau=r.code_reprise;rendre()}catch(e){$("#err").textContent=e.message}}
 async function ouvrir(id){try{etat.defi=await appel("/defi/ouvrir",{defi_id:id});etat.vue="defi";rendre();window.scrollTo(0,0)}catch(e){alert(e.message)}}
-function momentFranchi(d,r){const mt=mention(d.score),n=(etat.cat&&etat.cat.nb_valides)||0;
+function momentFranchi(d,r){const mt=mention(d.score),n=(etat.cat&&(etat.cat.nb_sceau!=null?etat.cat.nb_sceau:etat.cat.nb_valides))||0;
   const pal=[[3,"de bronze"],[12,"d'argent"],[24,"d'or"]];const obt=pal.find(x=>x[0]===n),suiv=pal.find(x=>x[0]>n);
   const duree=r&&r.duree_s?` en ${Math.max(1,Math.round(r.duree_s/60))} min`:"";
   const reste=suiv?suiv[0]-n:0;
@@ -254,7 +257,7 @@ async function voirCorrection(){try{const r=await appel("/defi/correction",{defi
 async function indice(){try{const r=await appel("/defi/indice",{defi_id:etat.defi.id});etat.defi.indices_debloques.push(r.indice);rendreDefi()}catch(e){$("#msg").innerHTML=`<div class="faux">${esc(e.message)}</div>`}}
 async function repondre(){const v=$("#rep").value;if(!v.trim())return;
   try{const r=await appel("/defi/repondre",{defi_id:etat.defi.id,reponse:v});
-    if(r.status==="juste"){if(etat.cat)etat.cat.nb_valides=(etat.cat.nb_valides||0)+1;Object.assign(etat.defi,{etat:"valide",score:r.score,explication:r.explication,resultat:r});rendreDefi();window.scrollTo(0,0)}
+    if(r.status==="juste"){try{etat.cat=await appel("/catalogue")}catch(e){if(etat.cat)etat.cat.nb_valides=(etat.cat.nb_valides||0)+1}Object.assign(etat.defi,{etat:"valide",score:r.score,explication:r.explication,resultat:r});rendreDefi();window.scrollTo(0,0)}
     else $("#msg").innerHTML=`<div class="faux">${esc(r.message)}${r.bloque_s?` Pause de ${r.bloque_s} secondes avant le prochain essai.`:""}</div>`}
   catch(e){$("#msg").innerHTML=`<div class="faux">${esc(e.message)}</div>`}}
 async function rendreHonneur(){const r=await appel("/honneur");
