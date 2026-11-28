@@ -8792,11 +8792,12 @@ function afficherRappelsRevision() {
         if (!conteneur || !histo || document.getElementById('bandeau-rappels')) return;
         const bandeau = document.createElement('div');
         bandeau.id = 'bandeau-rappels';
-        bandeau.style.cssText = 'margin:8px 12px 0;padding:10px 14px;border-radius:14px;background:#F5F3FF;border:1px solid #C4B5FD;color:#4C1D95;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#F5F3FF;border:1px solid #C4B5FD;color:#4C1D95;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
         const t = document.createElement('span');
         t.style.fontWeight = '700';
         const n = (d.total || aRevoir.length) + (d.erreurs_total || erreursDues.length);
-        t.textContent = '🧠 ' + n + (n > 1 ? ' rappels à revoir aujourd’hui' : ' rappel à revoir aujourd’hui');
+        t.textContent = '🧠 ' + n + ' à revoir';
+        t.style.flexShrink = '0';
         bandeau.appendChild(t);
         erreursDues.forEach(function (e) {
             const b = document.createElement('button');
@@ -8804,7 +8805,7 @@ function afficherRappelsRevision() {
             const notion = String(e.notion || 'Notion');
             b.textContent = '🔁 ' + (notion.length > 32 ? notion.slice(0, 31) + '…' : notion);
             b.title = 'Une notion à retravailler : 3 questions pour la revoir';
-            b.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid #D97706;background:#D97706;color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
+            b.style.cssText = 'flex-shrink:0;padding:5px 12px;border-radius:999px;border:1px solid #D97706;background:#D97706;color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
             b.addEventListener('click', function () { lancerRappelErreur(e.id, notion, e.matiere); });
             bandeau.appendChild(b);
         });
@@ -8814,7 +8815,7 @@ function afficherRappelsRevision() {
             const titre = String(f.titre || 'Fiche');
             b.textContent = (f.demain ? '⭐ ' : '') + (titre.length > 34 ? titre.slice(0, 33) + '…' : titre);
             b.title = f.demain ? 'Cette matière est au programme de demain' : 'Réviser cette fiche en 3 questions';
-            b.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid #7C3AED;background:#7C3AED;color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
+            b.style.cssText = 'flex-shrink:0;padding:5px 12px;border-radius:999px;border:1px solid #7C3AED;background:#7C3AED;color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
             b.addEventListener('click', function () { lancerRappelFiche(f.id, titre); });
             bandeau.appendChild(b);
         });
@@ -8823,7 +8824,7 @@ function afficherRappelsRevision() {
         x.textContent = '×';
         x.title = 'Plus tard';
         x.setAttribute('aria-label', 'Masquer');
-        x.style.cssText = 'margin-left:auto;border:none;background:transparent;color:#6D28D9;font-size:18px;cursor:pointer;line-height:1;';
+        x.style.cssText = 'margin-left:auto;position:sticky;right:0;flex-shrink:0;border:none;background:#F5F3FF;color:#6D28D9;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
         x.addEventListener('click', function () { bandeau.remove(); });
         bandeau.appendChild(x);
         conteneur.insertBefore(bandeau, histo);
@@ -8865,12 +8866,12 @@ function afficherBandeauEvaluations() {
         if (!proches.length && (toutes.length || masque)) return;
         const bandeau = document.createElement('div');
         bandeau.id = 'bandeau-evaluations';
-        bandeau.style.cssText = 'margin:8px 12px 0;padding:10px 14px;border-radius:14px;background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+        bandeau.style.cssText = 'margin:6px 12px 0;padding:7px 10px;border-radius:14px;background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A;font-size:13px;display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
         const btn = function (texte, couleur, action) {
             const b = document.createElement('button');
             b.type = 'button';
             b.textContent = texte;
-            b.style.cssText = 'padding:5px 12px;border-radius:999px;border:1px solid ' + couleur + ';background:' + couleur + ';color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
+            b.style.cssText = 'flex-shrink:0;padding:5px 12px;border-radius:999px;border:1px solid ' + couleur + ';background:' + couleur + ';color:#fff;font-weight:700;font-size:12px;cursor:pointer;';
             b.addEventListener('click', action);
             return b;
         };
@@ -8878,6 +8879,7 @@ function afficherBandeauEvaluations() {
             proches.forEach(function (e) {
                 const ligne = document.createElement('span');
                 ligne.style.fontWeight = '700';
+                ligne.style.flexShrink = '0';
                 ligne.textContent = '📅 ' + e.genre_libelle + ' de ' + (LIB_MATIERES_EVAL[e.matiere] || e.libelle) + ' ' + textePresDans(e.jours);
                 bandeau.appendChild(ligne);
                 if (e.matiere === avatarActif) bandeau.appendChild(btn(e.jours <= 0 ? 'Révision éclair' : 'Mon calendrier', '#1D4ED8', function () { lancerCalendrierRevision(e); }));
@@ -8886,7 +8888,9 @@ function afficherBandeauEvaluations() {
         } else {
             const t = document.createElement('span');
             t.style.fontWeight = '700';
-            t.textContent = '📅 Un devoir ou une composition bientôt ? Donne-moi la date, je te prépare un calendrier de révision.';
+            t.textContent = '📅 Une évaluation bientôt ?';
+            t.title = 'Donne-moi la date : je te prépare un calendrier de révision.';
+            t.style.flexShrink = '0';
             bandeau.appendChild(t);
             bandeau.appendChild(btn('Ajouter la date', '#1D4ED8', function () { ouvrirAjoutEvaluation(); }));
         }
@@ -8895,7 +8899,7 @@ function afficherBandeauEvaluations() {
         x.textContent = '×';
         x.title = 'Plus tard';
         x.setAttribute('aria-label', 'Masquer');
-        x.style.cssText = 'margin-left:auto;border:none;background:transparent;color:#1E3A8A;font-size:18px;cursor:pointer;line-height:1;';
+        x.style.cssText = 'margin-left:auto;position:sticky;right:0;flex-shrink:0;border:none;background:#EFF6FF;color:#1E3A8A;font-size:18px;cursor:pointer;line-height:1;padding:0 2px;';
         x.addEventListener('click', function () {
             try { localStorage.setItem('eduka_eval_masque', String(Date.now())); } catch (e) { /* ignoré */ }
             bandeau.remove();
