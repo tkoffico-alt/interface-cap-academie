@@ -129,7 +129,7 @@ const CADENAS='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
 const COCHE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 const PALIERS={1:"Les bases à maîtriser sans hésiter",2:"Des problèmes qui demandent de la méthode",3:"Le niveau des classes préparatoires"};
 function appareil(){try{let a=localStorage.getItem("eduka_appareil");if(!a||a.length<16){a=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())+"-s";localStorage.setItem("eduka_appareil",a)}return a}catch(e){return window.__a||(window.__a=String(Math.random()).slice(2)+"abcdefghijkl")}}
-function matricule(){try{return localStorage.getItem("eduka_sceau")||localStorage.getItem("excellence_code")||""}catch(e){return window.__code||""}}
+function matricule(){try{return localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){return window.__code||""}}
 async function appel(chemin,corps){
   const r=await fetch(API+chemin,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({appareil:appareil(),matricule:matricule()},corps||{}))});
   let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.detail||"Erreur "+r.status);return j}
