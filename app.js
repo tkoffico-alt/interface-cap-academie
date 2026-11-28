@@ -8888,9 +8888,11 @@ function afficherBandeauEvaluations() {
         } else {
             const t = document.createElement('span');
             t.style.fontWeight = '700';
-            t.textContent = '📅 Une évaluation bientôt ?';
-            t.title = 'Donne-moi la date : je te prépare un calendrier de révision.';
-            t.style.flexShrink = '0';
+            t.textContent = '📅 Un devoir bientôt ? Donne-moi la date, je te prépare un calendrier de révision.';
+            // Invitation seulement : elle peut passer sur deux lignes pour que l’enfant comprenne à quoi sert la date.
+            bandeau.style.flexWrap = 'wrap';
+            bandeau.style.overflowX = 'visible';
+            bandeau.style.whiteSpace = 'normal';
             bandeau.appendChild(t);
             bandeau.appendChild(btn('Ajouter la date', '#1D4ED8', function () { ouvrirAjoutEvaluation(); }));
         }
