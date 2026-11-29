@@ -2823,3 +2823,6 @@ body.dark-theme .info-box details.repli > summary h4::after { color: #93B4F5; }
 /* Liens dans la Notice et le Journal de bord : lisibles en thème clair comme sombre (pas de violet « visité ») */
 .info-box li a, .info-box li a:visited { color: #1E3A6E; text-decoration: underline; font-weight: 600; }
 body.dark-theme .info-box li a, body.dark-theme .info-box li a:visited { color: #93B4F5; }
+
+/* Notice et Journal repliables : une seule colonne pleine largeur, empilées (plus de colonne vide à côté) */
+.info-section { grid-template-columns: 1fr; gap: 1.25rem; }
