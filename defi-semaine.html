@@ -39,6 +39,12 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .cta{border-color:var(--or);background:var(--or-fond)}
 .cta h2{margin-top:0}
 .petit{color:var(--doux);font-size:.88rem}
+.etab select,.etab input{min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt);width:100%;margin:6px 0}
+.classement table{width:100%;border-collapse:collapse}
+.classement td,.classement th{padding:8px 6px;border-bottom:1px solid var(--bord);text-align:left}
+.classement td:last-child,.classement th:last-child{text-align:right}
+.classement .moi{font-weight:700;color:var(--bleu)}
+.onglets{display:flex;gap:8px;margin:8px 0}.onglets button{flex:1;min-height:40px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}.onglets button[aria-pressed=true]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 [hidden]{display:none!important}
 </style></head><body><main class="page">
 <a class="retour" href="https://edukatchat.org/" data-clic="accueil">← EdukaTchat</a>
@@ -46,6 +52,7 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 <p class="sous">Un défi par niveau, le même pour tous les élèves. Gratuit, sans inscription.</p>
 <div class="niveaux" id="niveaux" role="group" aria-label="Choisis ton niveau"></div>
 <section class="carte" id="defi" aria-live="polite"><p>Chargement…</p></section>
+<section class="carte etab" id="etab" hidden></section>
 <section class="carte cta" id="cta" hidden>
   <h2>Envie d'aller plus loin ?</h2>
   <p id="cta-txt">Dans Cap Excellence, l'abonné a plus de 70 défis dans sa matière, chacun avec ses indices, et ses résultats sont gardés.</p>
@@ -53,6 +60,12 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
     <a class="btn" href="https://edukatchat.org/" data-clic="abonnement">Découvrir EdukaTchat</a>
     <a class="btn sec" id="wa" href="#" data-clic="whatsapp" target="_blank" rel="noopener">Défier un ami sur WhatsApp</a>
   </div>
+</section>
+<section class="carte classement" id="cl">
+  <h2>Classement des établissements</h2>
+  <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
+  <div id="cltab"><p class="petit">Chargement…</p></div>
+  <p class="petit">Moyenne des 10 meilleurs scores. Un établissement apparaît à partir de 5 réussites.</p>
 </section>
 <p class="petit" id="pied"></p>
 </main>
@@ -92,7 +105,7 @@ function dessiner(){
     h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
   $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
   if(e.participants>=3)$("#pied").textContent=`${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites} l'ont réussi.`;else $("#pied").textContent="";
-  partage();
+  partage();formEtab();if(cl)dessinerClassement();
   const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
 function msg(t,c){const m=$("#m");if(m)m.innerHTML=`<div class="msg ${c||""}">${esc(t)}</div>`}
 async function repondre(ev){ev.preventDefault();const b=$("#ok");b.disabled=true;
@@ -103,7 +116,25 @@ async function repondre(ev){ev.preventDefault();const b=$("#ok");b.disabled=true
   catch(e){msg(e.message,"ko")}finally{const b2=$("#ok");if(b2)b2.disabled=false}}
 async function indice(){try{const j=await appel("/indice",{niveau});if(j.status==="success"){etat.indices_debloques=[j.indice];etat.nb_indices=1;const v=$("#r").value;dessiner();$("#r").value=v}else msg(j.message,"")}catch(e){msg(e.message,"ko")}}
 async function correction(){try{await appel("/correction",{niveau});await charger()}catch(e){msg(e.message,"ko")}}
+
+let cl=null,ong="s";
+function formEtab(){
+  const e=$("#etab");
+  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b> <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`;$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};return}
+  e.hidden=false;
+  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><select id="es" aria-label="Établissement"><option value="">Choisis…</option><option value="anyama">Lycée Moderne d'Anyama</option><option value="autre">Autre établissement</option></select><input id="en" placeholder="Nom de ton établissement" maxlength="50" hidden><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
+  $("#es").onchange=()=>{$("#en").hidden=$("#es").value!=="autre"};
+  $("#eok").onclick=async()=>{const c=$("#es").value;if(!c){$("#em").innerHTML='<div class="msg ko">Choisis ton établissement.</div>';return}
+    try{const j=await appel("/etablissement",{niveau,choix:c,nom:$("#en").value});etat.etablissement=j.etablissement;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
+async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
+function dessinerClassement(){
+  const l=ong==="s"?cl.semaine_classement:cl.cumul;
+  $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
+  if(!l.length){$("#cltab").innerHTML=`<p class="petit">Pas encore de classement : il faut au moins ${cl.min_reussites} réussites dans un établissement. Sois le premier à relever le défi !</p>`;return}
+  const moi=etat&&etat.etablissement;
+  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${x.nom===moi?"moi":""}"><td>${x.rang}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
+$("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
 (async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
   const u=new URLSearchParams(location.search).get("niveau");
-  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger()})();
+  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement()})();
 </script></body></html>
