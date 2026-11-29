@@ -65,6 +65,7 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
   <h2>Classement des établissements</h2>
   <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
   <div id="cltab"><p class="petit">Chargement…</p></div>
+  <div id="eltab"></div>
   <p class="petit">Moyenne des 10 meilleurs scores. Un établissement apparaît à partir de 5 réussites.</p>
 </section>
 <p class="petit" id="pied"></p>
@@ -91,6 +92,14 @@ function boutonsNiveaux(){
 async function choisir(n){niveau=n;try{localStorage.setItem("defi_semaine_niveau",n)}catch(e){}boutonsNiveaux();await charger()}
 async function charger(){
   try{etat=await appel("/ouvrir",{niveau});dessiner()}catch(e){$("#defi").innerHTML=`<div class="msg ko">${esc(e.message)}</div>`}}
+function dureeTxt(s){s=s||0;const m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,"0")} s`:`${s} s`}
+async function partagerResultat(){
+  const niv=(NIV.find(x=>x[0]===niveau)||[0,""])[1];
+  const pour=etat.etablissement?` pour ${etat.etablissement}`:"";
+  const texte=`J'ai fait ${etat.score}/100 au défi de la semaine EdukaTchat (${niv})${pour}. À toi de jouer 👇`;
+  const url=location.origin+location.pathname;clic("partage");
+  try{if(navigator.share){await navigator.share({title:"Défi de la semaine",text:texte,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(texte+"\n"+url);$("#pm").innerHTML='<div class="msg ok">Message copié : colle-le dans WhatsApp.</div>'}catch(e){$("#pm").innerHTML=`<div class="msg">${esc(texte+" "+url)}</div>`}}
 function partage(){
   const t=`Défi de la semaine EdukaTchat (${(NIV.find(x=>x[0]===niveau)||[0,""])[1]}) : essaie de le relever 👇\n${location.origin}${location.pathname}`;
   $("#wa").href="https://wa.me/?text="+encodeURIComponent(t)}
@@ -98,7 +107,7 @@ function dessiner(){
   const e=etat,fini=e.etat!=="ouvert";
   let h=`<div class="meta"><span>${esc(MAT[e.matiere]||e.matiere)}</span><span>Il reste ${reste(e.restant_s)}</span></div><h2>${esc(e.titre)}</h2><p class="enonce">${esc(e.enonce)}${e.unite?` <span class="petit">(en ${esc(e.unite)})</span>`:""}</p>`;
   if(e.indices_debloques.length)h+=e.indices_debloques.map(i=>`<div class="indice">💡 ${esc(i)}</div>`).join("");
-  if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo !</div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
+  if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo ! <span class="petit">Réussi en ${dureeTxt(e.duree_s)}</span></div><div class="liens"><button type="button" class="btn" id="pt">Partager mon résultat</button></div><div id="pm"></div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
   else if(e.etat==="corrige")h+=`<div class="indice"><b>Correction</b><br>${esc(e.explication)}</div><div class="msg">Tu peux retenter un autre défi la semaine prochaine.</div>`;
   else{
     h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
@@ -106,6 +115,7 @@ function dessiner(){
   $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
   if(e.participants>=3)$("#pied").textContent=`${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites} l'ont réussi.`;else $("#pied").textContent="";
   partage();formEtab();if(cl)dessinerClassement();
+  if($("#pt"))$("#pt").onclick=partagerResultat;
   const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
 function msg(t,c){const m=$("#m");if(m)m.innerHTML=`<div class="msg ${c||""}">${esc(t)}</div>`}
 async function repondre(ev){ev.preventDefault();const b=$("#ok");b.disabled=true;
@@ -120,14 +130,18 @@ async function correction(){try{await appel("/correction",{niveau});await charge
 let cl=null,ong="s";
 function formEtab(){
   const e=$("#etab");
-  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b> <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`;$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};return}
+  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b>${etat.pseudo?` sous le pseudo <b>${esc(etat.pseudo)}</b>`:""} <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`;$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};return}
   e.hidden=false;
-  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><select id="es" aria-label="Établissement"><option value="">Choisis…</option><option value="anyama">Lycée Moderne d'Anyama</option><option value="autre">Autre établissement</option></select><input id="en" placeholder="Nom de ton établissement" maxlength="50" hidden><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
+  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><select id="es" aria-label="Établissement"><option value="">Choisis…</option><option value="anyama">Lycée Moderne d'Anyama</option><option value="autre">Autre établissement</option></select><input id="en" placeholder="Nom de ton établissement" maxlength="50" hidden><input id="ep" placeholder="Ton pseudo (facultatif)" maxlength="20" autocomplete="off"><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
   $("#es").onchange=()=>{$("#en").hidden=$("#es").value!=="autre"};
   $("#eok").onclick=async()=>{const c=$("#es").value;if(!c){$("#em").innerHTML='<div class="msg ko">Choisis ton établissement.</div>';return}
-    try{const j=await appel("/etablissement",{niveau,choix:c,nom:$("#en").value});etat.etablissement=j.etablissement;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
+    try{const j=await appel("/etablissement",{niveau,choix:c,nom:$("#en").value,pseudo:$("#ep").value});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
 async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
+function dessinerEleves(){
+  const l=cl.eleves||[];
+  $("#eltab").innerHTML=l.length?`<h2 style="margin-top:16px">Meilleurs élèves de la semaine</h2><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map(x=>`<tr class="${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${x.rang}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:""}
 function dessinerClassement(){
+  dessinerEleves();
   const l=ong==="s"?cl.semaine_classement:cl.cumul;
   $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
   if(!l.length){$("#cltab").innerHTML=`<p class="petit">Pas encore de classement : il faut au moins ${cl.min_reussites} réussites dans un établissement. Sois le premier à relever le défi !</p>`;return}
