@@ -105,7 +105,7 @@ function partage(){
   $("#wa").href="https://wa.me/?text="+encodeURIComponent(t)}
 function dessiner(){
   const e=etat,fini=e.etat!=="ouvert";
-  let h=`<div class="meta"><span>${esc(MAT[e.matiere]||e.matiere)}</span><span>Il reste ${reste(e.restant_s)}</span></div><h2>${esc(e.titre)}</h2><p class="enonce">${esc(e.enonce)}${e.unite?` <span class="petit">(en ${esc(e.unite)})</span>`:""}</p>`;
+  let h=`<div class="meta"><span>${esc(MAT[e.matiere]||e.matiere)}</span><span>Il reste ${reste(e.restant_s)}</span></div><h2>${esc(e.titre)}</h2><p class="enonce">${esc(e.enonce)}${e.unite&&!e.enonce.includes("en "+e.unite)?` <span class="petit">(en ${esc(e.unite)})</span>`:""}</p>`;
   if(e.indices_debloques.length)h+=e.indices_debloques.map(i=>`<div class="indice">💡 ${esc(i)}</div>`).join("");
   if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo ! <span class="petit">Réussi en ${dureeTxt(e.duree_s)}</span></div><div class="liens"><button type="button" class="btn" id="pt">Partager mon résultat</button></div><div id="pm"></div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
   else if(e.etat==="corrige")h+=`<div class="indice"><b>Correction</b><br>${esc(e.explication)}</div><div class="msg">Tu peux retenter un autre défi la semaine prochaine.</div>`;
