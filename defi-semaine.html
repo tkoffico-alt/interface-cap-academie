@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le défi de la semaine — EdukaTchat Académie</title>
+<meta name="description" content="Un défi de maths, physique-chimie ou SVT par niveau, chaque semaine. Relève-le gratuitement, sans inscription.">
+<style>
+:root{--bg:#f3f5f9;--carte:#fff;--txt:#1b2335;--doux:#657088;--bleu:#1e3a6e;--bleu-clair:#e7eefb;--bord:#dde2ec;
+  --ok:#1d7a4c;--ok-fond:#e4f4ec;--ko:#b3392f;--ko-fond:#fbeceb;--or:#b08a3e;--or-fond:#f7f0df;--ombre:0 1px 2px rgba(20,30,60,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--carte:#1a2130;--txt:#e8ecf4;--doux:#97a1b6;--bleu:#8fb0ff;--bleu-clair:#1f2c4a;--bord:#2b344a;
+  --ok:#52c48c;--ok-fond:#14332a;--ko:#f08a80;--ko-fond:#3a1d1f;--or:#d4b06a;--or-fond:#2a2517;--ombre:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{max-width:680px;margin:0 auto;padding:16px 16px 70px}
+h1{font:700 1.7rem/1.2 Georgia,serif;margin:8px 0 2px}
+.sous{color:var(--doux);margin:0 0 14px}.sous::after{content:"";display:block;width:56px;height:3px;border-radius:2px;background:var(--or);margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px;border-radius:8px}
+.retour{display:inline-block;color:var(--bleu);text-decoration:none;font-size:.92rem;min-height:32px}
+.niveaux{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.niveaux button{min-height:48px;border:1px solid var(--bord);background:var(--carte);border-radius:10px;font-weight:650}
+.niveaux button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+@media(prefers-color-scheme:dark){.niveaux button[aria-pressed=true]{color:#10151f}}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin:10px 0;box-shadow:var(--ombre)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--doux);font-size:.9rem}
+h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
+.enonce{font-size:1.08rem;line-height:1.6;margin:0 0 14px}
+.rep{display:flex;gap:8px;flex-wrap:wrap}
+.rep input{flex:1;min-width:140px;min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt)}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;font-weight:650;background:var(--bleu);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+@media(prefers-color-scheme:dark){.btn{color:#10151f}}
+.btn.sec{background:var(--carte);color:var(--bleu);border:1px solid var(--bleu)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.liens{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bleu-clair)}
+.msg.ko{background:var(--ko-fond);color:var(--ko)}
+.msg.ok{background:var(--ok-fond);color:var(--ok)}
+.indice{margin-top:10px;padding:10px 12px;border-left:3px solid var(--or);background:var(--or-fond);border-radius:0 10px 10px 0}
+.score{font:700 2.2rem/1 Georgia,serif}
+.cta{border-color:var(--or);background:var(--or-fond)}
+.cta h2{margin-top:0}
+.petit{color:var(--doux);font-size:.88rem}
+[hidden]{display:none!important}
+</style></head><body><main class="page">
+<a class="retour" href="https://edukatchat.org/" data-clic="accueil">← EdukaTchat</a>
+<h1>Le défi de la semaine</h1>
+<p class="sous">Un défi par niveau, le même pour tous les élèves. Gratuit, sans inscription.</p>
+<div class="niveaux" id="niveaux" role="group" aria-label="Choisis ton niveau"></div>
+<section class="carte" id="defi" aria-live="polite"><p>Chargement…</p></section>
+<section class="carte cta" id="cta" hidden>
+  <h2>Envie d'aller plus loin ?</h2>
+  <p id="cta-txt">Dans Cap Excellence, l'abonné a plus de 70 défis dans sa matière, chacun avec ses indices, et ses résultats sont gardés.</p>
+  <div class="liens">
+    <a class="btn" href="https://edukatchat.org/" data-clic="abonnement">Découvrir EdukaTchat</a>
+    <a class="btn sec" id="wa" href="#" data-clic="whatsapp" target="_blank" rel="noopener">Défier un ami sur WhatsApp</a>
+  </div>
+</section>
+<p class="petit" id="pied"></p>
+</main>
+<script>
+const API=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence/semaine";
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MAT={"maths":"Mathématiques","physique-chimie":"Physique-chimie","svt":"SVT"};
+const NIV=[["3e","3ᵉ"],["2nde","2nde"],["1ere","1ère"],["tle","Tle"]];
+let niveau=null,etat=null;
+function appareil(){try{let a=localStorage.getItem("eduka_appareil");if(!a||a.length<16){a=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())+"-s";localStorage.setItem("eduka_appareil",a)}return a}catch(e){return "anonyme-"+Math.random().toString(36).slice(2)+"-page"}}
+async function appel(chemin,corps){
+  const r=await fetch(API+chemin,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({appareil:appareil()},corps||{}))});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.detail||"Service indisponible. Réessaie dans un instant.");
+  return j}
+function reste(s){const j=Math.floor(s/86400),h=Math.floor(s%86400/3600);return j>0?`${j} j ${h} h`:`${h} h`}
+function clic(c){try{fetch(API+"/clic",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cible:c}),keepalive:true})}catch(e){}}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-clic]");if(a)clic(a.dataset.clic)});
+function boutonsNiveaux(){
+  $("#niveaux").innerHTML=NIV.map(([k,l])=>`<button type="button" data-n="${k}" aria-pressed="${k===niveau}">${l}</button>`).join("");
+  document.querySelectorAll("#niveaux button").forEach(b=>b.onclick=()=>choisir(b.dataset.n))}
+async function choisir(n){niveau=n;try{localStorage.setItem("defi_semaine_niveau",n)}catch(e){}boutonsNiveaux();await charger()}
+async function charger(){
+  try{etat=await appel("/ouvrir",{niveau});dessiner()}catch(e){$("#defi").innerHTML=`<div class="msg ko">${esc(e.message)}</div>`}}
+function partage(){
+  const t=`Défi de la semaine EdukaTchat (${(NIV.find(x=>x[0]===niveau)||[0,""])[1]}) : essaie de le relever 👇\n${location.origin}${location.pathname}`;
+  $("#wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+function dessiner(){
+  const e=etat,fini=e.etat!=="ouvert";
+  let h=`<div class="meta"><span>${esc(MAT[e.matiere]||e.matiere)}</span><span>Il reste ${reste(e.restant_s)}</span></div><h2>${esc(e.titre)}</h2><p class="enonce">${esc(e.enonce)}${e.unite?` <span class="petit">(en ${esc(e.unite)})</span>`:""}</p>`;
+  if(e.indices_debloques.length)h+=e.indices_debloques.map(i=>`<div class="indice">💡 ${esc(i)}</div>`).join("");
+  if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo !</div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
+  else if(e.etat==="corrige")h+=`<div class="indice"><b>Correction</b><br>${esc(e.explication)}</div><div class="msg">Tu peux retenter un autre défi la semaine prochaine.</div>`;
+  else{
+    h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
+    h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
+  $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
+  if(e.participants>=3)$("#pied").textContent=`${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites} l'ont réussi.`;else $("#pied").textContent="";
+  partage();
+  const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
+function msg(t,c){const m=$("#m");if(m)m.innerHTML=`<div class="msg ${c||""}">${esc(t)}</div>`}
+async function repondre(ev){ev.preventDefault();const b=$("#ok");b.disabled=true;
+  try{const j=await appel("/repondre",{niveau,reponse:$("#r").value});
+    if(j.status==="juste"){await charger();return}
+    if(j.status==="faux"){etat.nb_erreurs=j.nb_erreurs;etat.peut_corrige=j.peut_corrige;const v=$("#r").value;dessiner();$("#r").value=v;msg(j.message+(j.bloque_s?` Patiente ${j.bloque_s} s avant de réessayer.`:""),"ko");$("#cta").hidden=false;return}
+    msg(j.message||"Réessaie.",j.status==="bloque"?"ko":"")}
+  catch(e){msg(e.message,"ko")}finally{const b2=$("#ok");if(b2)b2.disabled=false}}
+async function indice(){try{const j=await appel("/indice",{niveau});if(j.status==="success"){etat.indices_debloques=[j.indice];etat.nb_indices=1;const v=$("#r").value;dessiner();$("#r").value=v}else msg(j.message,"")}catch(e){msg(e.message,"ko")}}
+async function correction(){try{await appel("/correction",{niveau});await charger()}catch(e){msg(e.message,"ko")}}
+(async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
+  const u=new URLSearchParams(location.search).get("niveau");
+  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger()})();
+</script></body></html>
