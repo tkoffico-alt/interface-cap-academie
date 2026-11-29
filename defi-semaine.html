@@ -129,8 +129,9 @@ function dessiner(){
   else{
     h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
     h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
+  if(e.participants>=3)h+=`<p class="petit" style="margin:14px 0 0">Niveau ${(NIV.find(x=>x[0]===niveau)||[0,""])[1]} : ${e.participants} élèves l'ont ouvert cette semaine, ${e.reussites===0?"aucun ne l'a réussi":e.reussites===1?"1 l'a réussi":e.reussites+" l'ont réussi"}.</p>`;
   $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
-  if(e.participants>=3)$("#pied").textContent=`Niveau ${(NIV.find(x=>x[0]===niveau)||[0,""])[1]} : ${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites===0?"aucun ne l'a réussi":e.reussites===1?"1 l'a réussi":e.reussites+" l'ont réussi"}.`;else $("#pied").textContent="";
+  $("#pied").textContent="";
   partage();formEtab();if(cl)dessinerClassement();
   if($("#pt"))$("#pt").onclick=partagerResultat;
   const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
