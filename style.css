@@ -2809,3 +2809,13 @@ body.dark-theme .menu-navigation-panel::-webkit-scrollbar-thumb { background: rg
 @supports not selector(::-webkit-scrollbar) {
     body .menu-navigation-panel { scrollbar-width: thin; scrollbar-color: rgba(63,99,216,.2) transparent; }
 }
+
+/* Notice et Journal de bord repliés par défaut (accueil plus court sur mobile) */
+.info-box details.repli > summary { cursor: pointer; list-style: none; }
+.info-box details.repli > summary::-webkit-details-marker { display: none; }
+.info-box details.repli > summary h4 { margin-bottom: 0; justify-content: space-between; }
+.info-box details.repli > summary h4::after { content: "Afficher ▾"; font-size: .8rem; font-weight: 600; color: #1E3A6E; white-space: nowrap; }
+.info-box details.repli[open] > summary h4::after { content: "Masquer ▴"; }
+.info-box details.repli[open] > summary h4 { margin-bottom: 1.25rem; }
+body.dark-theme .info-box details.repli > summary h4::after { color: #93B4F5; }
+@media (max-width: 800px) { .info-section { grid-template-columns: 1fr; } }
