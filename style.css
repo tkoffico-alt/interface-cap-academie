@@ -2819,3 +2819,7 @@ body.dark-theme .menu-navigation-panel::-webkit-scrollbar-thumb { background: rg
 .info-box details.repli[open] > summary h4 { margin-bottom: 1.25rem; }
 body.dark-theme .info-box details.repli > summary h4::after { color: #93B4F5; }
 @media (max-width: 800px) { .info-section { grid-template-columns: 1fr; } }
+
+/* Liens dans la Notice et le Journal de bord : lisibles en thème clair comme sombre (pas de violet « visité ») */
+.info-box li a, .info-box li a:visited { color: #1E3A6E; text-decoration: underline; font-weight: 600; }
+body.dark-theme .info-box li a, body.dark-theme .info-box li a:visited { color: #93B4F5; }
