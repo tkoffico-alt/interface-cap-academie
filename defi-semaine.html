@@ -44,19 +44,22 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .classement td,.classement th{padding:8px 6px;border-bottom:1px solid var(--bord);text-align:left}
 .classement td:last-child,.classement th:last-child{text-align:right}
 .classement .moi{font-weight:700;color:var(--bleu)}
-.classement{background:linear-gradient(160deg,#16294f 0%,#1e3a6e 60%,#2a4a86 100%);border:1px solid #b08a3e;border-top:4px solid #d4b06a;color:#f4efe2}
-.classement h2{color:#f2d98d}
-.classement .petit{color:#c9d3ea}
-.classement table{color:#f4efe2}
-.classement td,.classement th{border-bottom:1px solid rgba(212,176,106,.28)}
-.classement .moi{color:#f2d98d;font-weight:700}
-.classement tr.or td:first-child,.classement tr.argent td:first-child,.classement tr.bronze td:first-child{font-size:1.25rem}
-.classement tr.or{background:rgba(212,176,106,.14)}
-.classement .onglets button{background:rgba(255,255,255,.07);border-color:rgba(212,176,106,.45);color:#f4efe2}
-.classement .onglets button[aria-pressed=true]{background:#d4b06a;color:#16294f;border-color:#d4b06a;font-weight:700}
+.classement{background:linear-gradient(180deg,var(--or-fond) 0%,var(--carte) 38%);border:1px solid var(--or);border-top:5px solid var(--or)}
+.classement h2{color:var(--bleu)}
+.classement td,.classement th{border-bottom:1px solid var(--bord)}
+.classement .moi{color:var(--bleu);font-weight:700}
+.classement tr.or{background:var(--or-fond)}
+.classement .onglets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.classement .onglets button[aria-pressed=true]{color:#10151f}}
 .classement .sousonglets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid rgba(212,176,106,.45);border-radius:99px;background:transparent;color:#f4efe2;font-size:.9rem}
-.classement .sousonglets button[aria-pressed=true]{background:#d4b06a;color:#16294f;font-weight:700}
+.classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid var(--bord);border-radius:99px;background:var(--carte);font-size:.9rem}
+.classement .sousonglets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.classement .sousonglets button[aria-pressed=true]{color:#10151f}}
+.rang{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:.95rem;color:var(--doux)}
+.rang.m1,.rang.m2,.rang.m3{color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.rang.m1{background:linear-gradient(135deg,#e6c97a,#b08a3e)}
+.rang.m2{background:linear-gradient(135deg,#d5d9e0,#8f98a8)}
+.rang.m3{background:linear-gradient(135deg,#d9b98c,#9a7448)}
 .onglets{display:flex;gap:8px;margin:8px 0}.onglets button{flex:1;min-height:40px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}.onglets button[aria-pressed=true]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 [hidden]{display:none!important}
 </style></head><body><main class="page">
@@ -152,7 +155,7 @@ function formEtab(){
 function sugg(){const l=new Set(["Lycée Moderne d'Anyama"]);if(cl){(cl.semaine_classement||[]).concat(cl.cumul||[]).forEach(x=>l.add(x.nom))}return [...l]}
 async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
 let nivFiltre="tous";
-const MED=["🥇","🥈","🥉"];
+const rg=n=>`<span class="rang${n<=3?" m"+n:""}">${n}</span>`;
 function dessinerEleves(){
   const tous=cl.eleves||[];
   if(!tous.length){$("#eltab").innerHTML="";return}
@@ -160,7 +163,7 @@ function dessinerEleves(){
   const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,10);
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
-   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${MED[i]||i+1}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
+   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
   document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
 function dessinerClassement(){
   dessinerEleves();
@@ -168,7 +171,7 @@ function dessinerClassement(){
   $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
   if(!l.length){$("#cltab").innerHTML=`<p class="petit">Pas encore de classement : il faut au moins ${cl.min_reussites} réussites dans un établissement. Sois le premier à relever le défi !</p>`;return}
   const moi=etat&&etat.etablissement;
-  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${MED[x.rang-1]||x.rang}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
+  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
 $("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
 async function statsAdmin(){
   let m="";try{m=localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){}
