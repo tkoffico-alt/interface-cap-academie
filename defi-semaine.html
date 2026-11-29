@@ -163,13 +163,14 @@ function dessinerEleves(){
   const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,10);
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
-   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
+   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
   document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
 function dessinerClassement(){
   dessinerEleves();
   const l=ong==="s"?cl.semaine_classement:cl.cumul;
   $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
-  if(!l.length){$("#cltab").innerHTML=`<p class="petit">Pas encore de classement : il faut au moins ${cl.min_reussites} réussites dans un établissement. Sois le premier à relever le défi !</p>`;return}
+  if(!l.length){const pr=(ong==="s"&&cl.progres&&cl.progres.length)?` Pour le moment : ${cl.progres.map(p=>`${esc(p.nom)} (${p.reussites} sur ${cl.min_reussites})`).join(", ")}.`:"";
+    $("#cltab").innerHTML=`<p class="petit">Le classement des établissements apparaît dès ${cl.min_reussites} réussites dans un même lycée.${pr}</p>`;return}
   const moi=etat&&etat.etablissement;
   $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
 $("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
