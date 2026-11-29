@@ -44,6 +44,19 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .classement td,.classement th{padding:8px 6px;border-bottom:1px solid var(--bord);text-align:left}
 .classement td:last-child,.classement th:last-child{text-align:right}
 .classement .moi{font-weight:700;color:var(--bleu)}
+.classement{background:linear-gradient(160deg,#16294f 0%,#1e3a6e 60%,#2a4a86 100%);border:1px solid #b08a3e;border-top:4px solid #d4b06a;color:#f4efe2}
+.classement h2{color:#f2d98d}
+.classement .petit{color:#c9d3ea}
+.classement table{color:#f4efe2}
+.classement td,.classement th{border-bottom:1px solid rgba(212,176,106,.28)}
+.classement .moi{color:#f2d98d;font-weight:700}
+.classement tr.or td:first-child,.classement tr.argent td:first-child,.classement tr.bronze td:first-child{font-size:1.25rem}
+.classement tr.or{background:rgba(212,176,106,.14)}
+.classement .onglets button{background:rgba(255,255,255,.07);border-color:rgba(212,176,106,.45);color:#f4efe2}
+.classement .onglets button[aria-pressed=true]{background:#d4b06a;color:#16294f;border-color:#d4b06a;font-weight:700}
+.classement .sousonglets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid rgba(212,176,106,.45);border-radius:99px;background:transparent;color:#f4efe2;font-size:.9rem}
+.classement .sousonglets button[aria-pressed=true]{background:#d4b06a;color:#16294f;font-weight:700}
 .onglets{display:flex;gap:8px;margin:8px 0}.onglets button{flex:1;min-height:40px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}.onglets button[aria-pressed=true]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 [hidden]{display:none!important}
 </style></head><body><main class="page">
@@ -66,7 +79,7 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
   <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
   <div id="cltab"><p class="petit">Chargement…</p></div>
   <div id="eltab"></div>
-  <p class="petit">Moyenne des 10 meilleurs scores. Un établissement apparaît à partir de 5 réussites.</p>
+  <p class="petit">Établissements : moyenne des 10 meilleurs scores, à partir de 5 réussites. Chaque défi est noté sur 100 quel que soit le niveau ou la matière : le classement est donc commun à tous.</p>
 </section>
 <section class="carte" id="stats" hidden></section>
 <p class="petit" id="pied"></p>
@@ -114,7 +127,7 @@ function dessiner(){
     h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
     h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
   $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
-  if(e.participants>=3)$("#pied").textContent=`${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites} l'ont réussi.`;else $("#pied").textContent="";
+  if(e.participants>=3)$("#pied").textContent=`Niveau ${(NIV.find(x=>x[0]===niveau)||[0,""])[1]} : ${e.participants} élèves ont tenté ce défi cette semaine, ${e.reussites} l'ont réussi.`;else $("#pied").textContent="";
   partage();formEtab();if(cl)dessinerClassement();
   if($("#pt"))$("#pt").onclick=partagerResultat;
   const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
@@ -138,16 +151,24 @@ function formEtab(){
     try{const j=await appel("/etablissement",{niveau,choix:"nom",nom,pseudo:$("#ep").value});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
 function sugg(){const l=new Set(["Lycée Moderne d'Anyama"]);if(cl){(cl.semaine_classement||[]).concat(cl.cumul||[]).forEach(x=>l.add(x.nom))}return [...l]}
 async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
+let nivFiltre="tous";
+const MED=["🥇","🥈","🥉"];
 function dessinerEleves(){
-  const l=cl.eleves||[];
-  $("#eltab").innerHTML=l.length?`<h2 style="margin-top:16px">Meilleurs élèves de la semaine</h2><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map(x=>`<tr class="${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${x.rang}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:""}
+  const tous=cl.eleves||[];
+  if(!tous.length){$("#eltab").innerHTML="";return}
+  const niv=[["tous","Tous"],...NIV];
+  const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,10);
+  const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
+  $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
+   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${MED[i]||i+1}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
+  document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
 function dessinerClassement(){
   dessinerEleves();
   const l=ong==="s"?cl.semaine_classement:cl.cumul;
   $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
   if(!l.length){$("#cltab").innerHTML=`<p class="petit">Pas encore de classement : il faut au moins ${cl.min_reussites} réussites dans un établissement. Sois le premier à relever le défi !</p>`;return}
   const moi=etat&&etat.etablissement;
-  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${x.nom===moi?"moi":""}"><td>${x.rang}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
+  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${MED[x.rang-1]||x.rang}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
 $("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
 async function statsAdmin(){
   let m="";try{m=localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){}
