@@ -214,9 +214,12 @@
   /* ---------- Évaluations à venir (28/11/2026) ---------- */
   var MAT_EVAL = { maths: 'Mathématiques', physique: 'Physique-Chimie', informatique: 'TICE', svt: 'SVT', francais: 'Français', philosophie: 'Philosophie', histoire_geo: 'Histoire-Géo', edhc: 'EDHC', anglais: 'Anglais', espagnol: 'Espagnol', allemand: 'Allemand', musique: 'Éducation musicale', arts_plastiques: 'Arts plastiques' };
   /* ---------- Calendrier de révision conservé (29/11/2026) ---------- */
+  function normaliserCal(t) {
+    return String(t || '').replace(/\s*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2}\/\d{2})/gi, '\n$1 $2').trim();
+  }
   function ligneDuJourCal(cal) {
     var d = new Date(), jj = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
-    var re = new RegExp('(^|[^0-9])' + jj + '([^0-9]|$)'), lignes = String(cal || '').split('\n');
+    var re = new RegExp('(^|[^0-9])' + jj + '([^0-9]|$)'), lignes = normaliserCal(cal).split('\n');
     for (var i = 0; i < lignes.length; i++) { if (re.test(lignes[i])) return lignes[i].replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim(); }
     return '';
   }
@@ -224,9 +227,9 @@
     var li = el('li', ''), det = el('details', 'cal-bloc');
     det.appendChild(el('summary', '', '📅 Mon calendrier de révision'));
     var jour = e.jours > 0 ? ligneDuJourCal(e.calendrier) : '';
-    String(e.calendrier || '').split('\n').forEach(function (l) {
+    normaliserCal(e.calendrier).split('\n').forEach(function (l, i) {
       var t = l.replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim();
-      if (!t) return;
+      if (!t || (i > 0 && !/\d{1,2}\/\d{2}/.test(t))) return;   // on garde le titre et les lignes datées, pas les phrases d'encouragement
       det.appendChild(el('div', 'cal-ligne' + (jour && t === jour ? ' jour' : ''), t));
     });
     if (jour) {

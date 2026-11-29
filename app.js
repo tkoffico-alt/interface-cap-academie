@@ -8890,15 +8890,17 @@ function afficherBandeauEvaluations() {
                 const ligne = document.createElement('span');
                 ligne.style.fontWeight = '700';
                 ligne.style.flexShrink = '0';
-                ligne.textContent = '📅 ' + e.genre_libelle + ' de ' + (LIB_MATIERES_EVAL[e.matiere] || e.libelle) + ' ' + textePresDans(e.jours);
+                const courtMat = { maths: 'Maths', physique: 'Physique', histoire_geo: 'Histoire-Géo', arts_plastiques: 'Arts', musique: 'Musique' }[e.matiere] || (LIB_MATIERES_EVAL[e.matiere] || e.libelle);
+                const courtGenre = e.genre === 'interrogation' ? 'Interro' : (e.genre === 'composition' ? 'Composition' : 'Devoir');
+                ligne.textContent = '📅 ' + courtGenre + ' ' + courtMat + ' ' + textePresDans(e.jours);
                 bandeau.appendChild(ligne);
                 const duJour = e.calendrier && e.jours > 0 ? ligneDuJour(e.calendrier) : '';
                 if (duJour && e.matiere === avatarActif) {
                     const chip = document.createElement('span');
                     chip.style.cssText = 'flex-shrink:0;font-weight:600;';
                     chip.textContent = 'Aujourd’hui : ' + duJour.replace(/^[^:]*:\s*/, '').slice(0, 80);
-                    bandeau.appendChild(chip);
                     bandeau.appendChild(btn('Réviser aujourd’hui', '#1D4ED8', function () { lancerRevisionDuJour(LIB_MATIERES_EVAL[e.matiere] || e.libelle, 'son évaluation ' + textePresDans(e.jours), duJour); }));
+                    bandeau.appendChild(chip);
                 } else if (e.matiere === avatarActif) bandeau.appendChild(btn(e.jours <= 0 ? 'Révision éclair' : 'Mon calendrier', '#1D4ED8', function () { lancerCalendrierRevision(e); }));
             });
             bandeau.appendChild(btn('+ Autre date', '#64748B', function () { ouvrirAjoutEvaluation(); }));
@@ -9058,11 +9060,16 @@ function traiterScoreRappel(bulle) {
 }
 
 // ❖ 29/11/2026 : le calendrier donné par l'assistant est conservé (casier + rappel du jour dans le Sas).
+function normaliserCalendrier(t) {
+    // Un jour par ligne, même si le texte arrive collé : on coupe avant chaque « Lundi 30/11 ».
+    return String(t || '').replace(/\s*(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(\d{1,2}\/\d{2})/gi, '\n$1 $2').trim();
+}
+
 function ligneDuJour(calendrier, quand) {
     const d = quand || new Date();
     const jj = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
     const re = new RegExp('(^|[^0-9])' + jj + '([^0-9]|$)');
-    const lignes = String(calendrier || '').split('\n');
+    const lignes = normaliserCalendrier(calendrier).split('\n');
     for (let i = 0; i < lignes.length; i++) {
         if (re.test(lignes[i])) return lignes[i].replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim();
     }
@@ -9074,7 +9081,10 @@ function enregistrerCalendrier(bulle) {
     if (!cours || !cours.id) return;
     const copie = bulle.cloneNode(true);
     Array.prototype.forEach.call(copie.querySelectorAll('.message-actions, button'), function (n) { n.remove(); });
-    const texte = String(copie.innerText || copie.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    // Sur un élément détaché, innerText ne rend pas les retours à la ligne : on les pose nous-mêmes.
+    Array.prototype.forEach.call(copie.querySelectorAll('br'), function (n) { n.replaceWith('\n'); });
+    Array.prototype.forEach.call(copie.querySelectorAll('p, li, div, h1, h2, h3, h4, tr'), function (n) { n.appendChild(document.createTextNode('\n')); });
+    const texte = normaliserCalendrier(String(copie.textContent || '')).replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
     // Un vrai calendrier contient au moins deux jours datés (jj/mm).
     if ((texte.match(/\b\d{1,2}\/\d{2}\b/g) || []).length < 2) return;
     window._calendrierEnCours = null;
