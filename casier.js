@@ -213,6 +213,36 @@
   }
   /* ---------- Évaluations à venir (28/11/2026) ---------- */
   var MAT_EVAL = { maths: 'Mathématiques', physique: 'Physique-Chimie', informatique: 'TICE', svt: 'SVT', francais: 'Français', philosophie: 'Philosophie', histoire_geo: 'Histoire-Géo', edhc: 'EDHC', anglais: 'Anglais', espagnol: 'Espagnol', allemand: 'Allemand', musique: 'Éducation musicale', arts_plastiques: 'Arts plastiques' };
+  /* ---------- Calendrier de révision conservé (29/11/2026) ---------- */
+  function ligneDuJourCal(cal) {
+    var d = new Date(), jj = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    var re = new RegExp('(^|[^0-9])' + jj + '([^0-9]|$)'), lignes = String(cal || '').split('\n');
+    for (var i = 0; i < lignes.length; i++) { if (re.test(lignes[i])) return lignes[i].replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim(); }
+    return '';
+  }
+  function blocCalendrier(e) {
+    var li = el('li', ''), det = el('details', 'cal-bloc');
+    det.appendChild(el('summary', '', '📅 Mon calendrier de révision'));
+    var jour = e.jours > 0 ? ligneDuJourCal(e.calendrier) : '';
+    String(e.calendrier || '').split('\n').forEach(function (l) {
+      var t = l.replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim();
+      if (!t) return;
+      det.appendChild(el('div', 'cal-ligne' + (jour && t === jour ? ' jour' : ''), t));
+    });
+    if (jour) {
+      var b = el('button', 'btn-petit', 'Me réviser avec le programme d’aujourd’hui'); b.type = 'button';
+      b.addEventListener('click', function () {
+        try {
+          localStorage.setItem('eduka_reviser', JSON.stringify({ matiere: e.matiere || '', matiere_libelle: MAT_EVAL[e.matiere] || e.libelle || '', titre: 'son évaluation ' + (e.jours === 1 ? 'demain' : 'dans ' + e.jours + ' jours'), jour: jour, contenu: jour }));
+          window.location.href = 'index.html?reviser=1';
+        } catch (x) { /* stockage indisponible */ }
+      });
+      det.appendChild(b);
+    } else if (e.jours > 0) { det.appendChild(el('div', 'tache-info', 'Rien de prévu aujourd’hui : profite de ta journée, le prochain jour est dans le calendrier.')); }
+    if (jour) det.open = true;
+    li.appendChild(det);
+    return li;
+  }
   function afficherEvaluations(liste) {
     var ul = $('liste-eval'); ul.textContent = '';
     (liste || []).forEach(function (e) {
@@ -220,6 +250,7 @@
       ul.appendChild(ligne((e.genre_libelle || 'Évaluation') + ' · ' + (MAT_EVAL[e.matiere] || e.libelle), dateCourte(e.date) + ' · ' + quand, 'Supprimer', function () {
         appel('/evaluation_supprimer', { id: e.id }).then(function (res) { if (res.ok && res.donnees && res.donnees.status === 'success') afficherEvaluations(res.donnees.evaluations); });
       }));
+      if (e.calendrier) ul.appendChild(blocCalendrier(e));
     });
   }
   function initEvaluations() {

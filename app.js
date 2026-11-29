@@ -6513,6 +6513,7 @@ async function sendSasMessage() {
             if (!window._rappelEnCours) ajouterBoutonCasier(actionsDiv, midSas, convSas); // pas de « Ranger » sur les questions d'un mini-quiz de rappel
             try { proposerFicheRevision(botLoadingDiv); } catch (e) { /* jamais bloquant */ }
             try { traiterScoreRappel(botLoadingDiv); } catch (e) { /* jamais bloquant */ }
+            try { enregistrerCalendrier(botLoadingDiv); } catch (e) { /* jamais bloquant */ }
         }
         saveChatHistory('sas');
 
@@ -8891,7 +8892,14 @@ function afficherBandeauEvaluations() {
                 ligne.style.flexShrink = '0';
                 ligne.textContent = '📅 ' + e.genre_libelle + ' de ' + (LIB_MATIERES_EVAL[e.matiere] || e.libelle) + ' ' + textePresDans(e.jours);
                 bandeau.appendChild(ligne);
-                if (e.matiere === avatarActif) bandeau.appendChild(btn(e.jours <= 0 ? 'Révision éclair' : 'Mon calendrier', '#1D4ED8', function () { lancerCalendrierRevision(e); }));
+                const duJour = e.calendrier && e.jours > 0 ? ligneDuJour(e.calendrier) : '';
+                if (duJour && e.matiere === avatarActif) {
+                    const chip = document.createElement('span');
+                    chip.style.cssText = 'flex-shrink:0;font-weight:600;';
+                    chip.textContent = 'Aujourd’hui : ' + duJour.replace(/^[^:]*:\s*/, '').slice(0, 80);
+                    bandeau.appendChild(chip);
+                    bandeau.appendChild(btn('Réviser aujourd’hui', '#1D4ED8', function () { lancerRevisionDuJour(LIB_MATIERES_EVAL[e.matiere] || e.libelle, 'son évaluation ' + textePresDans(e.jours), duJour); }));
+                } else if (e.matiere === avatarActif) bandeau.appendChild(btn(e.jours <= 0 ? 'Révision éclair' : 'Mon calendrier', '#1D4ED8', function () { lancerCalendrierRevision(e); }));
             });
             bandeau.appendChild(btn('+ Autre date', '#64748B', function () { ouvrirAjoutEvaluation(); }));
         } else {
@@ -8999,6 +9007,7 @@ function lancerCalendrierRevision(ev) {
                 'Ni grand tableau, ni fiche de cours, ni longue explication. N’emploie jamais le mot « plan » : dis « calendrier ». Ne pose aucune question avant de donner le calendrier ; termine par une phrase d’encouragement et invite l’élève à dire quand il commence le premier jour.';
         }
         window._contexteReviser = '\n\n[CONSIGNE CALENDRIER DE RÉVISION — ne la recopie pas] ' + corps;
+        window._calendrierEnCours = ev.jours > 0 && ev.id ? { id: ev.id } : null;
         champ.value = ev.jours <= 0 ? 'Fais-moi une révision éclair pour ' + g.poss + ' de ' + lib + ' d’aujourd’hui.' : 'Prépare-moi mon calendrier de révision avant ' + g.poss + ' de ' + lib + ' du ' + jourFr(dateEval) + '.';
         sendSasMessage();
     });
@@ -9048,6 +9057,48 @@ function traiterScoreRappel(bulle) {
     });
 }
 
+// ❖ 29/11/2026 : le calendrier donné par l'assistant est conservé (casier + rappel du jour dans le Sas).
+function ligneDuJour(calendrier, quand) {
+    const d = quand || new Date();
+    const jj = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const re = new RegExp('(^|[^0-9])' + jj + '([^0-9]|$)');
+    const lignes = String(calendrier || '').split('\n');
+    for (let i = 0; i < lignes.length; i++) {
+        if (re.test(lignes[i])) return lignes[i].replace(/[*_#]/g, '').replace(/^\s*[-•]\s*/, '').trim();
+    }
+    return '';
+}
+
+function enregistrerCalendrier(bulle) {
+    const cours = window._calendrierEnCours;
+    if (!cours || !cours.id) return;
+    const copie = bulle.cloneNode(true);
+    Array.prototype.forEach.call(copie.querySelectorAll('.message-actions, button'), function (n) { n.remove(); });
+    const texte = String(copie.innerText || copie.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    // Un vrai calendrier contient au moins deux jours datés (jj/mm).
+    if ((texte.match(/\b\d{1,2}\/\d{2}\b/g) || []).length < 2) return;
+    window._calendrierEnCours = null;
+    appelRappels('/api/casier/evaluation_calendrier', { id: cours.id, calendrier: texte.slice(0, 2500) }).then(function (res) {
+        if (!res.ok || (res.donnees || {}).status !== 'success') return;
+        const note = document.createElement('div');
+        note.style.cssText = 'margin-top:8px;font-size:12px;color:#1D4ED8;font-weight:600;';
+        note.textContent = '📅 Calendrier enregistré : tu le retrouves dans ton casier, à « Mes évaluations à venir ».';
+        bulle.appendChild(note);
+    });
+}
+
+function lancerRevisionDuJour(matiereLibelle, titreEval, ligne) {
+    const champ = document.getElementById('sas-user-input');
+    if (!champ || !ligne) return;
+    const bandeau = document.getElementById('bandeau-evaluations');
+    if (bandeau) bandeau.remove();
+    window._contexteReviser = '\n\n[CONSIGNE DE RÉVISION DU JOUR — ne la recopie pas] L’élève prépare ' + titreEval + ' (' + matiereLibelle + '). Son calendrier prévoit pour aujourd’hui : « ' + ligne.slice(0, 300) + ' ». ' +
+        'Guide-le pour faire exactement ce travail, pas à pas : UNE seule question ou étape à la fois, attends sa réponse, corrige avec bienveillance, donne un petit indice s’il hésite. ' +
+        'Après environ 3 à 5 échanges, félicite-le et dis-lui que sa séance du jour est faite. N’emploie jamais le mot « plan » et n’ajoute pas de cours long.';
+    champ.value = 'Je veux réviser avec le programme d’aujourd’hui : ' + ligne.slice(0, 120);
+    setTimeout(function () { try { sendSasMessage(); } catch (e) { /* jamais bloquant */ } }, 300);
+}
+
 function consommerContexteReviser() {
     const c = window._contexteReviser || '';
     window._contexteReviser = '';
@@ -9068,6 +9119,7 @@ function lancerRevisionFiche() {
         setTimeout(function () { try { sendSasMessage(); } catch (e) { /* jamais bloquant */ } }, 300);
         return;
     }
+    if (r.jour) { lancerRevisionDuJour(String(r.matiere_libelle || ''), String(r.titre || 'son évaluation'), String(r.jour)); return; }
     window._contexteReviser = '\n\n[CONSIGNE DE RÉVISION — ne la recopie pas] L\u2019élève veut réviser avec sa fiche ci-dessous. Interroge-le sur cette fiche : pose UNE seule question à la fois, de la plus simple à la plus difficile, puis attends sa réponse. Corrige avec bienveillance, explique en une ou deux phrases, puis pose la question suivante. Après 5 questions, fais un petit bilan (points acquis, points à revoir). Ne réécris pas la fiche.\n[FICHE DE L\u2019ÉLÈVE]\n' + String(r.contenu || '').slice(0, 6000);
     champ.value = 'Interroge-moi sur ma fiche \u00ab ' + String(r.titre || 'de révision').slice(0, 80) + ' \u00bb, une question à la fois.';
     setTimeout(function () { try { sendSasMessage(); } catch (e) { /* jamais bloquant */ } }, 300);
