@@ -30,7 +30,7 @@
     "#gd-panneau.ouvert{display:flex}" +
     "#gd-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#f7f0df;border-bottom:1px solid #e6dcc0}" +
     "#gd-tete b{font:700 1rem Georgia,serif;color:#1e3a6e}#gd-tete small{display:block;color:#657088;font-size:.78rem}" +
-    "#gd-fermer{width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:1.4rem;cursor:pointer;color:#1b2335}" +
+    "#gd-panneau #gd-fermer{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#1e3a6e !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
     "#gd-fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f5f9}" +
     ".gd-m{max-width:88%;padding:9px 12px;border-radius:14px;word-wrap:break-word}.gd-m a{color:#1e3a6e}" +
     ".gd-g{align-self:flex-start;background:#fff;border:1px solid #dde2ec}.gd-e{align-self:flex-end;background:#1e3a6e;color:#fff}" +
@@ -40,7 +40,7 @@
     "#gd-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dde2ec;border-radius:10px;font:inherit;background:#f3f5f9;color:#1b2335}" +
     "#gd-form button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#1e3a6e;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer}#gd-form button[disabled]{opacity:.5}" +
     "#gd-pied{padding:6px 12px 10px;font-size:.78rem;color:#657088;background:#fff}#gd-pied a{color:#1e3a6e}" +
-    "@media(max-width:520px){#gd-panneau{right:8px;left:8px;bottom:8px;width:auto;height:min(78vh,560px)}}" +
+    "@media(max-width:520px){#gd-panneau{right:8px;left:8px;bottom:8px;width:auto;height:min(78vh,560px);height:min(78dvh,560px)}}" +
     "@media(prefers-color-scheme:dark){body.dark-theme #gd-panneau,#gd-panneau{}}";
   document.head.appendChild(css);
 
@@ -72,8 +72,18 @@
     } else h.forEach(function (m) { bulle(m.t, m.q); });
   }
   function ouvrir() { p.classList.add("ouvert"); bouton.style.display = "none"; if (!dejaOuvert) { afficher(); dejaOuvert = true; } setTimeout(function () { champ.focus(); }, 50); }
-  function fermer() { p.classList.remove("ouvert"); bouton.style.display = "flex"; bouton.focus(); }
+  function fermer() { p.classList.remove("ouvert"); bouton.style.display = surAccueil() ? "flex" : "none"; }
   bouton.onclick = ouvrir; p.querySelector("#gd-fermer").onclick = fermer;
+  window.ouvrirGardien = ouvrir;
+  // Dans les espaces (Sas, ateliers…), la bulle gênerait la saisie : on la cache, le menu « Besoin d'aide ? » ouvre le Gardien.
+  function surAccueil() { var h = document.getElementById("home-view"); return !h || getComputedStyle(h).display !== "none"; }
+  setInterval(function () { if (!p.classList.contains("ouvert")) bouton.style.display = surAccueil() ? "flex" : "none"; }, 600);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("#menu-nav-aide");
+    if (!a) return; e.preventDefault(); e.stopPropagation();
+    if (typeof fermerMenuNavigation === "function") fermerMenuNavigation();
+    ouvrir();
+  }, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && p.classList.contains("ouvert")) fermer(); });
 
   async function envoyer(texte) {
