@@ -28,9 +28,9 @@
     "#gd-bouton:focus-visible,#gd-panneau button:focus-visible,#gd-panneau input:focus-visible{outline:3px solid #1e3a6e;outline-offset:2px}" +
     "#gd-panneau{position:fixed;right:16px;bottom:16px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));display:none;flex-direction:column;background:#fff;color:#1b2335;border:1px solid #dde2ec;border-radius:18px;box-shadow:0 10px 30px rgba(20,30,60,.3);font:15px/1.45 system-ui,sans-serif;overflow:hidden}" +
     "#gd-panneau.ouvert{display:flex}" +
-    "#gd-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#fff;border-bottom:1px solid #e3e8f1}" +
-    "#gd-tete b{font:700 1.12rem Georgia,serif;color:#1b2335}#gd-tete small{display:block;color:#657088;font-size:.78rem}" +
-    "#gd-panneau #gd-fermer{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#1e3a6e !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    "#gd-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#1e3a6e;border-bottom:0}" +
+    "#gd-tete b{font:700 1.12rem Georgia,serif;color:#fff}#gd-tete small{display:block;color:#c9d6ee;font-size:.78rem}" +
+    "#gd-panneau #gd-fermer{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18) !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
     "#gd-fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f5f9}" +
     ".gd-m{max-width:88%;padding:9px 12px;border-radius:14px;word-wrap:break-word}.gd-m a{color:#1e3a6e}" +
     ".gd-g{border-bottom-left-radius:4px;align-self:flex-start;background:#fff;border:1px solid #dde2ec}.gd-e{border-bottom-right-radius:4px;align-self:flex-end;background:#1e3a6e;color:#fff}" +

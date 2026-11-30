@@ -22,9 +22,10 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#av-fond{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.55)}#av-fond.ouvert{display:flex}" +
-    "#av-boite{width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1b2335;border:1px solid #e3e8f1;border-radius:18px;padding:16px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(20,30,60,.35)}" +
-    "#av-boite #av-x{position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;min-height:40px;margin:-6px -6px 0 8px;padding:0;border:0;border-radius:50%;background:#1e3a6e !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+    "#av-fond{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#av-fond.ouvert{display:flex}" +
+    "#av-boite{width:min(460px,100%);max-height:92vh;overflow:auto;background:#fff;color:#1b2335;border:1px solid #e3e8f1;border-radius:18px;padding:0;position:relative;font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(20,30,60,.35)}" +
+    "#av-tete{position:sticky;top:0;z-index:2;background:#1e3a6e;padding:16px 64px 14px 18px}#av-boite #av-tete h3{margin:0;color:#fff}#av-boite #av-tete p{margin:4px 0 0;color:#c9d6ee}#av-corps{padding:16px}" +
+    "#av-boite #av-x{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18) !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
     "#av-boite h3{margin:0 0 4px;font:700 1.2rem Georgia,serif;color:#1b2335}#av-boite p{margin:4px 0 12px;color:#657088;font-size:.92rem}" +
     "#av-choix{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}" +
     "#av-choix button{min-height:64px;border:2px solid #dde2ec;border-radius:12px;background:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1b2335}#av-choix button span{font-size:1.5rem}" +
@@ -47,11 +48,11 @@
 
   function formulaire() {
     ressenti = "";
-    fond.innerHTML = "<div id='av-boite'><button type='button' id='av-x' aria-label='Fermer'>×</button><h3>Donner mon avis</h3><p>Dis-nous ce que tu en penses : ton message nous aide à améliorer EdukaTchat.</p>" +
+    fond.innerHTML = "<div id='av-boite'><div id='av-tete'><button type='button' id='av-x' aria-label='Fermer'>×</button><h3>Donner mon avis</h3><p>Dis-nous ce que tu en penses : ton message nous aide à améliorer EdukaTchat.</p></div><div id='av-corps'>" +
       "<div id='av-choix'><button type='button' data-r='aime' aria-pressed='false'><span>👍</span>J'aime</button><button type='button' data-r='moyen' aria-pressed='false'><span>😐</span>Moyen</button><button type='button' data-r='ameliorer' aria-pressed='false'><span>👎</span>À améliorer</button></div>" +
       "<textarea id='av-texte' maxlength='1000' placeholder='Ton message (facultatif)' aria-label='Ton message'></textarea>" +
       "<div class='av-l'><button type='button' class='av-b' id='av-envoyer'>Envoyer</button><button type='button' class='av-b sec' id='av-annuler'>Fermer</button></div><div id='av-retour'></div>" +
-      "<p style='margin-top:12px'>Tu préfères écrire sur WhatsApp ? <a href='" + WHATSAPP + "' target='_blank' rel='noopener'>Ouvrir WhatsApp</a></p><div id='av-admin'></div></div>";
+      "<p style='margin-top:12px'>Tu préfères écrire sur WhatsApp ? <a href='" + WHATSAPP + "' target='_blank' rel='noopener'>Ouvrir WhatsApp</a></p><div id='av-admin'></div></div></div>";
     fond.querySelectorAll("#av-choix button").forEach(function (b) {
       b.onclick = function () { ressenti = b.dataset.r; fond.querySelectorAll("#av-choix button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); };
     });
