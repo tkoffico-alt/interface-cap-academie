@@ -81,6 +81,7 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
   <h2>Classement des établissements</h2>
   <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
   <div id="cltab"><p class="petit">Chargement…</p></div>
+  <div id="eltop"></div>
   <div id="eltab"></div>
   <div id="elprec"></div>
   <p class="petit">Établissements : moyenne des 10 meilleurs scores, à partir de 5 réussites. Chaque défi est noté sur 100 quel que soit le niveau ou la matière : le classement est donc commun à tous.</p>
@@ -174,8 +175,14 @@ function dessinerPrec(){
   if(!l.length){$("#elprec").innerHTML="";return}
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   $("#elprec").innerHTML=`<h2 style="margin-top:18px">Podium de la semaine dernière</h2><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`}
+function dessinerTop(){
+  const l=cl.par_etab||[],sp=cl.sans_pseudo||0;
+  const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
+  const note=sp?`<p class="petit">${sp} réussite${sp>1?"s":""} sans pseudo : ajoute ton pseudo pour que ton nom s'affiche.</p>`:"";
+  if(!l.length){$("#eltop").innerHTML=`<h2 style="margin-top:18px">Les meilleurs par établissement</h2><p class="petit">Aucun nom pour le moment. Réussis le défi avec ton pseudo : ton nom s'affiche ici.</p>`+note;return}
+  $("#eltop").innerHTML=`<h2 style="margin-top:18px">Les meilleurs par établissement</h2>`+l.map((g,i)=>`<div style="margin:10px 0 14px"><b>${rg(i+1)} ${esc(g.nom)}</b><table>${g.noms.map(x=>`<tr class="${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${esc(x.pseudo)}<br><span class="petit">${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table></div>`).join("")+note}
 function dessinerClassement(){
-  dessinerEleves();dessinerPrec();
+  dessinerEleves();dessinerTop();dessinerPrec();
   const l=ong==="s"?cl.semaine_classement:cl.cumul;
   $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
   if(!l.length){const pr=(ong==="s"&&cl.progres&&cl.progres.length)?` Pour le moment : ${cl.progres.map(p=>`${esc(p.nom)} (${p.reussites} sur ${cl.min_reussites})`).join(", ")}.`:"";

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le défi de la semaine — EdukaTchat Académie</title>
+<meta name="description" content="Un défi de maths, physique-chimie ou SVT par niveau, chaque semaine. Relève-le gratuitement, sans inscription.">
+<style>
+:root{--bg:#f3f5f9;--carte:#fff;--txt:#1b2335;--doux:#657088;--bleu:#1e3a6e;--bleu-clair:#e7eefb;--bord:#dde2ec;
+  --ok:#1d7a4c;--ok-fond:#e4f4ec;--ko:#b3392f;--ko-fond:#fbeceb;--or:#b08a3e;--or-fond:#f7f0df;--ombre:0 1px 2px rgba(20,30,60,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--carte:#1a2130;--txt:#e8ecf4;--doux:#97a1b6;--bleu:#8fb0ff;--bleu-clair:#1f2c4a;--bord:#2b344a;
+  --ok:#52c48c;--ok-fond:#14332a;--ko:#f08a80;--ko-fond:#3a1d1f;--or:#d4b06a;--or-fond:#2a2517;--ombre:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{max-width:680px;margin:0 auto;padding:16px 16px 70px}
+h1{font:700 1.7rem/1.2 Georgia,serif;margin:8px 0 2px}
+.sous{color:var(--doux);margin:0 0 14px}.sous::after{content:"";display:block;width:56px;height:3px;border-radius:2px;background:var(--or);margin-top:10px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px;border-radius:8px}
+.retour{display:inline-block;color:var(--bleu);text-decoration:none;font-size:.92rem;min-height:32px}
+.niveaux{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.niveaux button{min-height:48px;border:1px solid var(--bord);background:var(--carte);border-radius:10px;font-weight:650}
+.niveaux button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
+@media(prefers-color-scheme:dark){.niveaux button[aria-pressed=true]{color:#10151f}}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:16px;margin:10px 0;box-shadow:var(--ombre)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--doux);font-size:.9rem}
+h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
+.enonce{font-size:1.08rem;line-height:1.6;margin:0 0 14px}
+.rep{display:flex;gap:8px;flex-wrap:wrap}
+.rep input{flex:1;min-width:140px;min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt)}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;font-weight:650;background:var(--bleu);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+@media(prefers-color-scheme:dark){.btn{color:#10151f}}
+.btn.sec{background:var(--carte);color:var(--bleu);border:1px solid var(--bleu)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.liens{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bleu-clair)}
+.msg.ko{background:var(--ko-fond);color:var(--ko)}
+.msg.ok{background:var(--ok-fond);color:var(--ok)}
+.indice{margin-top:10px;padding:10px 12px;border-left:3px solid var(--or);background:var(--or-fond);border-radius:0 10px 10px 0}
+.score{font:700 2.2rem/1 Georgia,serif}
+.cta{border-color:var(--or);background:var(--or-fond)}
+.cta h2{margin-top:0}
+.petit{color:var(--doux);font-size:.88rem}
+.etab select,.etab input{min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt);width:100%;margin:6px 0}
+.classement table{width:100%;border-collapse:collapse}
+.classement td,.classement th{padding:8px 6px;border-bottom:1px solid var(--bord);text-align:left}
+.classement td:last-child,.classement th:last-child{text-align:right}
+.classement .moi{font-weight:700;color:var(--bleu)}
+.classement{background:linear-gradient(180deg,var(--or-fond) 0%,var(--carte) 38%);border:1px solid var(--or);border-top:5px solid var(--or)}
+.classement h2{color:var(--bleu)}
+.classement td,.classement th{border-bottom:1px solid var(--bord)}
+.classement .moi{color:var(--bleu);font-weight:700}
+.classement tr.or{background:var(--or-fond)}
+.classement .onglets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.classement .onglets button[aria-pressed=true]{color:#10151f}}
+.classement .sousonglets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid var(--bord);border-radius:99px;background:var(--carte);font-size:.9rem}
+.classement .sousonglets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.classement .sousonglets button[aria-pressed=true]{color:#10151f}}
+.rang{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:700;font-size:.95rem;color:var(--doux)}
+.rang.m1,.rang.m2,.rang.m3{color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.rang.m1{background:linear-gradient(135deg,#e6c97a,#b08a3e)}
+.rang.m2{background:linear-gradient(135deg,#d5d9e0,#8f98a8)}
+.rang.m3{background:linear-gradient(135deg,#d9b98c,#9a7448)}
+.onglets{display:flex;gap:8px;margin:8px 0}.onglets button{flex:1;min-height:40px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}.onglets button[aria-pressed=true]{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+[hidden]{display:none!important}
+</style></head><body><main class="page">
+<a class="retour" href="https://edukatchat.org/" data-clic="accueil">← EdukaTchat</a>
+<h1>Le défi de la semaine</h1>
+<p class="sous">Un défi par niveau, le même pour tous les élèves. Gratuit, sans inscription.</p>
+<div class="niveaux" id="niveaux" role="group" aria-label="Choisis ton niveau"></div>
+<section class="carte" id="defi" aria-live="polite"><p>Chargement…</p></section>
+<section class="carte etab" id="etab" hidden></section>
+<section class="carte cta" id="cta" hidden>
+  <h2>Envie d'aller plus loin ?</h2>
+  <p id="cta-txt">Dans Cap Excellence, l'abonné a plus de 70 défis dans sa matière, chacun avec ses indices, et ses résultats sont gardés.</p>
+  <div class="liens">
+    <a class="btn" href="https://edukatchat.org/" data-clic="abonnement">Découvrir EdukaTchat</a>
+    <a class="btn sec" id="wa" href="#" data-clic="whatsapp" target="_blank" rel="noopener">Défier un ami sur WhatsApp</a>
+  </div>
+</section>
+<section class="carte classement" id="cl">
+  <h2>Classement des établissements</h2>
+  <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
+  <div id="cltab"><p class="petit">Chargement…</p></div>
+  <div id="eltab"></div>
+  <div id="elprec"></div>
+  <p class="petit">Établissements : moyenne des 10 meilleurs scores, à partir de 5 réussites. Chaque défi est noté sur 100 quel que soit le niveau ou la matière : le classement est donc commun à tous.</p>
+</section>
+<section class="carte" id="stats" hidden></section>
+<p class="petit" id="pied"></p>
+</main>
+<script>
+const API=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence/semaine";
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MAT={"maths":"Mathématiques","physique-chimie":"Physique-chimie","svt":"SVT"};
+const NIV=[["3e","3ᵉ"],["2nde","2nde"],["1ere","1ère"],["tle","Tle"]];
+let niveau=null,etat=null;
+function appareil(){try{let a=localStorage.getItem("eduka_appareil");if(!a||a.length<16){a=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now())+"-s";localStorage.setItem("eduka_appareil",a)}return a}catch(e){return "anonyme-"+Math.random().toString(36).slice(2)+"-page"}}
+async function appel(chemin,corps){
+  const r=await fetch(API+chemin,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({appareil:appareil()},corps||{}))});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.detail||"Service indisponible. Réessaie dans un instant.");
+  return j}
+function reste(s){const j=Math.floor(s/86400),h=Math.floor(s%86400/3600);return j>0?`${j} j ${h} h`:`${h} h`}
+function clic(c){try{fetch(API+"/clic",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cible:c}),keepalive:true})}catch(e){}}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-clic]");if(a)clic(a.dataset.clic)});
+function boutonsNiveaux(){
+  $("#niveaux").innerHTML=NIV.map(([k,l])=>`<button type="button" data-n="${k}" aria-pressed="${k===niveau}">${l}</button>`).join("");
+  document.querySelectorAll("#niveaux button").forEach(b=>b.onclick=()=>choisir(b.dataset.n))}
+async function choisir(n){niveau=n;try{localStorage.setItem("defi_semaine_niveau",n)}catch(e){}boutonsNiveaux();await charger()}
+async function charger(){
+  try{etat=await appel("/ouvrir",{niveau});dessiner()}catch(e){$("#defi").innerHTML=`<div class="msg ko">${esc(e.message)}</div>`}}
+function dureeTxt(s){s=s||0;const m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,"0")} s`:`${s} s`}
+async function partagerResultat(){
+  const niv=(NIV.find(x=>x[0]===niveau)||[0,""])[1];
+  const pour=etat.etablissement?` pour ${etat.etablissement}`:"";
+  const texte=`J'ai fait ${etat.score}/100 au défi de la semaine EdukaTchat (${niv})${pour}. À toi de jouer 👇`;
+  const url=location.origin+location.pathname;clic("partage");
+  try{if(navigator.share){await navigator.share({title:"Défi de la semaine",text:texte,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(texte+"\n"+url);$("#pm").innerHTML='<div class="msg ok">Message copié : colle-le dans WhatsApp.</div>'}catch(e){$("#pm").innerHTML=`<div class="msg">${esc(texte+" "+url)}</div>`}}
+function partage(){
+  const t=`Défi de la semaine EdukaTchat (${(NIV.find(x=>x[0]===niveau)||[0,""])[1]}) : essaie de le relever 👇\n${location.origin}${location.pathname}`;
+  $("#wa").href="https://wa.me/?text="+encodeURIComponent(t)}
+function dessiner(){
+  const e=etat,fini=e.etat!=="ouvert";
+  let h=`<div class="meta"><span>${esc(MAT[e.matiere]||e.matiere)}</span><span>Il reste ${reste(e.restant_s)}</span></div><h2>${esc(e.titre)}</h2><p class="enonce">${esc(e.enonce)}${e.unite&&!e.enonce.includes("en "+e.unite)?` <span class="petit">(en ${esc(e.unite)})</span>`:""}</p>`;
+  if(e.indices_debloques.length)h+=e.indices_debloques.map(i=>`<div class="indice">💡 ${esc(i)}</div>`).join("");
+  if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo ! <span class="petit">Réussi en ${dureeTxt(e.duree_s)}</span></div><div class="liens"><button type="button" class="btn" id="pt">Partager mon résultat</button></div><div id="pm"></div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
+  else if(e.etat==="corrige")h+=`<div class="indice"><b>Correction</b><br>${esc(e.explication)}</div><div class="msg">Tu peux retenter un autre défi la semaine prochaine.</div>`;
+  else{
+    h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
+    h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
+  if(e.participants>=3)h+=`<p class="petit" style="margin:14px 0 0">Niveau ${(NIV.find(x=>x[0]===niveau)||[0,""])[1]} : ${e.participants} élèves l'ont ouvert cette semaine, ${e.reussites===0?"aucun ne l'a réussi":e.reussites===1?"1 l'a réussi":e.reussites+" l'ont réussi"}.</p>`;
+  $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;
+  $("#pied").textContent="";
+  partage();formEtab();if(cl)dessinerClassement();
+  if($("#pt"))$("#pt").onclick=partagerResultat;
+  const f=$("#f");if(f){f.onsubmit=repondre;if($("#ind"))$("#ind").onclick=indice;if($("#cor"))$("#cor").onclick=correction}}
+function msg(t,c){const m=$("#m");if(m)m.innerHTML=`<div class="msg ${c||""}">${esc(t)}</div>`}
+async function repondre(ev){ev.preventDefault();const b=$("#ok");b.disabled=true;
+  try{const j=await appel("/repondre",{niveau,reponse:$("#r").value});
+    if(j.status==="juste"){await charger();return}
+    if(j.status==="faux"){etat.nb_erreurs=j.nb_erreurs;etat.peut_corrige=j.peut_corrige;const v=$("#r").value;dessiner();$("#r").value=v;msg(j.message+(j.bloque_s?` Patiente ${j.bloque_s} s avant de réessayer.`:""),"ko");$("#cta").hidden=false;return}
+    msg(j.message||"Réessaie.",j.status==="bloque"?"ko":"")}
+  catch(e){msg(e.message,"ko")}finally{const b2=$("#ok");if(b2)b2.disabled=false}}
+async function indice(){try{const j=await appel("/indice",{niveau});if(j.status==="success"){etat.indices_debloques=[j.indice];etat.nb_indices=1;const v=$("#r").value;dessiner();$("#r").value=v}else msg(j.message,"")}catch(e){msg(e.message,"ko")}}
+async function correction(){try{await appel("/correction",{niveau});await charger()}catch(e){msg(e.message,"ko")}}
+
+let cl=null,ong="s";
+function formEtab(){
+  const e=$("#etab");
+  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b>${etat.pseudo?` sous le pseudo <b>${esc(etat.pseudo)}</b>`:""} <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`+(etat.pseudo?"":`<div style="margin-top:10px"><b>Ajoute ton pseudo pour que ton nom apparaisse dans le classement</b><input id="ep2" placeholder="Ton pseudo" maxlength="20" autocomplete="off" aria-label="Ton pseudo" style="min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt);width:100%;margin:6px 0"><button type="button" class="btn" id="eok2">Afficher mon nom</button><div id="em2"></div></div>`);$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};
+    if(!etat.pseudo)$("#eok2").onclick=async()=>{const ps=$("#ep2").value.trim();if(ps.length<2){$("#em2").innerHTML='<div class="msg ko">Écris un pseudo (2 lettres minimum).</div>';return}
+      try{const j=await appel("/etablissement",{niveau,choix:"nom",nom:etat.etablissement,pseudo:ps});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em2").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}};return}
+  e.hidden=false;
+  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><input id="en" list="etabs" placeholder="Écris le nom de ton établissement" maxlength="50" autocomplete="off" aria-label="Nom de ton établissement"><datalist id="etabs">${sugg().map(n=>`<option value="${esc(n)}">`).join("")}</datalist><input id="ep" placeholder="Ton pseudo (affiché dans le classement)" maxlength="20" autocomplete="off"><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
+  $("#eok").onclick=async()=>{const nom=$("#en").value.trim();if(nom.length<3){$("#em").innerHTML='<div class="msg ko">Écris le nom de ton établissement.</div>';return}if($("#ep").value.trim().length<2){$("#em").innerHTML='<div class="msg ko">Écris ton pseudo : c\'est lui qui s\'affiche dans le classement.</div>';return}
+    try{const j=await appel("/etablissement",{niveau,choix:"nom",nom,pseudo:$("#ep").value});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
+function sugg(){const l=new Set(["Lycée Moderne d'Anyama"]);if(cl){(cl.semaine_classement||[]).concat(cl.cumul||[]).forEach(x=>l.add(x.nom))}return [...l]}
+async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
+let nivFiltre="tous";
+const rg=n=>`<span class="rang${n<=3?" m"+n:""}">${n}</span>`;
+function dessinerEleves(){
+  const tous=cl.eleves||[];
+  if(!tous.length){$("#eltab").innerHTML="";return}
+  const niv=[["tous","Tous"],...NIV];
+  const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,30);
+  const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
+  $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
+   (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
+  document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
+function dessinerPrec(){
+  const l=cl.precedents||[];
+  if(!l.length){$("#elprec").innerHTML="";return}
+  const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
+  $("#elprec").innerHTML=`<h2 style="margin-top:18px">Podium de la semaine dernière</h2><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`}
+function dessinerClassement(){
+  dessinerEleves();dessinerPrec();
+  const l=ong==="s"?cl.semaine_classement:cl.cumul;
+  $("#ts").setAttribute("aria-pressed",ong==="s");$("#tc").setAttribute("aria-pressed",ong==="c");
+  if(!l.length){const pr=(ong==="s"&&cl.progres&&cl.progres.length)?` Pour le moment : ${cl.progres.map(p=>`${esc(p.nom)} (${p.reussites} sur ${cl.min_reussites})`).join(", ")}.`:"";
+    $("#cltab").innerHTML=`<p class="petit">Le classement des établissements apparaît dès ${cl.min_reussites} réussites dans un même lycée.${pr}</p>`;return}
+  const moi=etat&&etat.etablissement;
+  $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
+$("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
+async function statsAdmin(){
+  let m="";try{m=localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){}
+  try{const j=await appel("/stats",{matricule:m});const c=j.clics||{};
+    $("#stats").hidden=false;$("#stats").innerHTML=`<h2>Fréquentation (réservé à l'architecte)</h2><p>Joueurs cette semaine : <b>${j.joueurs_semaine}</b> · depuis le début : <b>${j.joueurs_total}</b><br>Réussites : ${j.reussites_semaine} cette semaine, ${j.reussites_total} au total<br>Établissement renseigné : ${j.avec_etablissement} · pseudo : ${j.avec_pseudo}<br>Clics : abonnement ${c.abonnement||0}, WhatsApp ${c.whatsapp||0}, partage ${c.partage||0}, accueil ${c.accueil||0}</p><p class="petit">Par semaine : ${j.par_semaine.map(x=>x.semaine+" : "+x.joueurs).join(" · ")}<br>Établissements : ${j.etablissements.map(x=>esc(x.nom)+" ("+x.joueurs+")").join(", ")}</p>`}
+  catch(e){$("#stats").hidden=false;$("#stats").innerHTML=`<h2>Fréquentation (réservé à l'architecte)</h2><p class="petit">Code non reconnu sur ce navigateur. Saisis ton code créateur :</p><input id="sc" type="password" autocomplete="off" style="min-height:48px;width:100%;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt)"><div class="liens"><button type="button" class="btn" id="sok">Afficher</button></div>`;
+    $("#sok").onclick=()=>{try{localStorage.setItem("excellence_code",$("#sc").value.trim())}catch(x){}statsAdmin()}}}
+if(new URLSearchParams(location.search).get("stats")==="1")statsAdmin();
+(async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
+  const u=new URLSearchParams(location.search).get("niveau");
+  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="gardien-chat.js?v=7" defer></script></body></html>
