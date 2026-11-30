@@ -25,19 +25,19 @@
   var css = document.createElement("style");
   css.textContent =
     "#gd-bouton{position:fixed;right:16px;bottom:16px;z-index:9000;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:0;border-radius:99px;background:#1e3a6e;color:#fff;font:600 .95rem system-ui,sans-serif;box-shadow:0 4px 14px rgba(20,30,60,.3);cursor:pointer}" +
-    "#gd-bouton:focus-visible,#gd-panneau button:focus-visible,#gd-panneau input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}" +
-    "#gd-panneau{position:fixed;right:16px;bottom:16px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));display:none;flex-direction:column;background:#fff;color:#1b2335;border:1px solid #dde2ec;border-top:4px solid #3b82f6;border-radius:16px;box-shadow:0 10px 30px rgba(20,30,60,.3);font:15px/1.45 system-ui,sans-serif;overflow:hidden}" +
+    "#gd-bouton:focus-visible,#gd-panneau button:focus-visible,#gd-panneau input:focus-visible{outline:3px solid #1e3a6e;outline-offset:2px}" +
+    "#gd-panneau{position:fixed;right:16px;bottom:16px;z-index:9001;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));display:none;flex-direction:column;background:#fff;color:#1b2335;border:1px solid #dde2ec;border-top:4px solid #1e3a6e;border-radius:16px;box-shadow:0 10px 30px rgba(20,30,60,.3);font:15px/1.45 system-ui,sans-serif;overflow:hidden}" +
     "#gd-panneau.ouvert{display:flex}" +
-    "#gd-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#e6f2ff;border-bottom:3px solid #3b82f6}" +
+    "#gd-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#eef1f8;border-bottom:3px solid #1e3a6e}" +
     "#gd-tete b{font:700 1rem Georgia,serif;color:#1e3a6e}#gd-tete small{display:block;color:#657088;font-size:.78rem}" +
     "#gd-panneau #gd-fermer{flex:0 0 auto;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#1e3a6e !important;color:#fff !important;font:700 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
-    "#gd-fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f8ff}" +
+    "#gd-fil{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3f5f9}" +
     ".gd-m{max-width:88%;padding:9px 12px;border-radius:14px;word-wrap:break-word}.gd-m a{color:#1e3a6e}" +
     ".gd-g{border-bottom-left-radius:4px;align-self:flex-start;background:#fff;border:1px solid #dde2ec}.gd-e{border-bottom-right-radius:4px;align-self:flex-end;background:#1e3a6e;color:#fff}" +
     ".gd-i{align-self:center;font-size:.85rem;color:#657088;text-align:center}" +
-    "#gd-sugg{display:flex;flex-wrap:wrap;gap:6px}#gd-sugg button{border:1px solid #3b82f6;background:#fff;color:#1e3a6e;border-radius:99px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}" +
+    "#gd-sugg{display:flex;flex-wrap:wrap;gap:6px}#gd-sugg button{border:1px solid #1e3a6e;background:#fff;color:#1e3a6e;border-radius:99px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer;min-height:36px}" +
     "#gd-form{display:flex;gap:8px;padding:10px;border-top:1px solid #dde2ec;background:#fff}" +
-    "#gd-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dde2ec;border-radius:10px;font:inherit;background:#f3f8ff;color:#1b2335}" +
+    "#gd-form input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:1px solid #dde2ec;border-radius:10px;font:inherit;background:#f3f5f9;color:#1b2335}" +
     "#gd-form button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#1e3a6e;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer}#gd-form button[disabled]{opacity:.5}" +
     "#gd-pied{padding:6px 12px 10px;font-size:.78rem;color:#657088;background:#fff}#gd-pied a{color:#1e3a6e}" +
     "@media(max-width:520px){#gd-panneau{right:8px;left:8px;bottom:8px;width:auto;height:min(78vh,560px);height:min(78dvh,560px)}}" +
