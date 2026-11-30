@@ -219,10 +219,10 @@ async function rendreAvisAdmin(){const r=await appel("/avis/liste");const R=r.re
   if(!r.par_verrou.length)h+=`<p class="vide">Aucun avis pour l'instant.</p>`;
   else{h+=`<table><tr><th>Verrou</th>${Object.values(R).map(n=>`<th>${esc(n)}</th>`).join("")}</tr>`;
     r.par_verrou.forEach(d=>h+=`<tr><td>${esc(d.titre)}</td>${Object.keys(R).map(k=>`<td>${d.ressentis[k]||""}</td>`).join("")}</tr>`);h+=`</table>`}
-  h+=`</div><div class="carte"><h2>Derniers messages</h2>`;
-  const avecTexte=r.messages.filter(m=>m.message);
-  if(!avecTexte.length)h+=`<p class="vide">Aucun message écrit.</p>`;
-  avecTexte.forEach(m=>h+=`<p style="margin:10px 0"><b>${esc(m.titre)}</b> · ${esc(m.ressenti)}<br>${esc(m.message)}<br><span class="vide">${esc(m.pseudo)}${m.niveau_nom?" ("+esc(m.niveau_nom)+")":""}, ${esc(m.date)}</span></p>`);
+  h+=`</div><div class="carte"><h2>Derniers avis</h2>`;
+  const avecTexte=r.messages;
+  if(!avecTexte.length)h+=`<p class="vide">Aucun avis reçu.</p>`;
+  avecTexte.forEach(m=>h+=`<p style="margin:10px 0"><b>${esc(m.titre)}</b> · ${esc(m.ressenti)}<br>${m.message?esc(m.message):`<span class="vide">(sans message)</span>`}<br><span class="vide">${esc(m.pseudo)}${m.niveau_nom?" ("+esc(m.niveau_nom)+")":""}, ${esc(m.date)}</span></p>`);
   $("#app").innerHTML=h+`</div>`}
 function choisirMatiere(k){etat.mat=k;try{localStorage.setItem("excellence_matiere",k)}catch(e){}rendre()}
 async function inscription(){try{const r=await appel("/inscrire",{pseudo:$("#pseudo").value,niveau:$("#niv").value});etat.codeNouveau=r.code_reprise;rendre()}catch(e){$("#err").textContent=e.message}}
