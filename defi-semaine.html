@@ -50,6 +50,15 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .classement .moi{color:var(--bleu);font-weight:700}
 .classement tr.or{background:var(--or-fond)}
 .classement .onglets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+
+.classement .bloc{background:var(--carte);border:1px solid var(--bord);border-left-width:6px;border-radius:12px;padding:12px 14px 6px;margin-top:16px}
+.classement .bloc:empty{display:none}
+.classement .bloc h2{margin:0 0 2px !important;font-size:1.12rem}
+.classement .bloc .sous{margin:0 0 8px;font-size:.88rem;color:var(--doux)}
+.classement #eltop{border-left-color:#1e3a6e}.classement #eltop h2{color:#1e3a6e}
+.classement #eltab{border-left-color:#2f7d4f}.classement #eltab h2{color:#2f7d4f}
+.classement #elprec{border-left-color:#8a6a1f}.classement #elprec h2{color:#8a6a1f}
+@media(prefers-color-scheme:dark){.classement #eltop h2{color:#8fb0ff}.classement #eltop{border-left-color:#8fb0ff}.classement #eltab h2{color:#6fd49a}.classement #eltab{border-left-color:#6fd49a}.classement #elprec h2{color:#e0b85a}.classement #elprec{border-left-color:#e0b85a}}
 @media(prefers-color-scheme:dark){.classement .onglets button[aria-pressed=true]{color:#10151f}}
 .classement .sousonglets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid var(--bord);border-radius:99px;background:var(--carte);font-size:.9rem}
@@ -81,9 +90,9 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
   <h2>Classement des établissements</h2>
   <div class="onglets"><button type="button" id="ts" aria-pressed="true">Cette semaine</button><button type="button" id="tc" aria-pressed="false">Depuis le début</button></div>
   <div id="cltab"><p class="petit">Chargement…</p></div>
-  <div id="eltop"></div>
-  <div id="eltab"></div>
-  <div id="elprec"></div>
+  <div id="eltop" class="bloc"></div>
+  <div id="eltab" class="bloc"></div>
+  <div id="elprec" class="bloc"></div>
   <p class="petit">Établissements : moyenne des 10 meilleurs scores, à partir de 5 réussites. Chaque défi est noté sur 100 quel que soit le niveau ou la matière : le classement est donc commun à tous.</p>
 </section>
 <section class="carte" id="stats" hidden></section>
@@ -167,20 +176,20 @@ function dessinerEleves(){
   const niv=[["tous","Tous"],...NIV];
   const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,30);
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
-  $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
+  $("#eltab").innerHTML=`<h2>⭐ Meilleurs élèves de la semaine</h2><p class="sous">Tous lycées confondus, choisis ton niveau.</p><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
    (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
   document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
 function dessinerPrec(){
   const l=cl.precedents||[];
   if(!l.length){$("#elprec").innerHTML="";return}
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
-  $("#elprec").innerHTML=`<h2 style="margin-top:18px">Podium de la semaine dernière</h2><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`}
+  $("#elprec").innerHTML=`<h2>🏆 Podium de la semaine dernière</h2><p class="sous">Les champions de la semaine passée.</p><table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`}
 function dessinerTop(){
   const l=cl.par_etab||[],sp=cl.sans_pseudo||0;
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   const note=sp?`<p class="petit">${sp} réussite${sp>1?"s":""} sans pseudo : ajoute ton pseudo pour que ton nom s'affiche.</p>`:"";
-  if(!l.length){$("#eltop").innerHTML=`<h2 style="margin-top:18px">Les meilleurs par établissement</h2><p class="petit">Aucun nom pour le moment. Réussis le défi avec ton pseudo : ton nom s'affiche ici.</p>`+note;return}
-  $("#eltop").innerHTML=`<h2 style="margin-top:18px">Les meilleurs par établissement</h2>`+l.map((g,i)=>`<div style="margin:10px 0 14px"><b>${rg(i+1)} ${esc(g.nom)}</b><table>${g.noms.map(x=>`<tr class="${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${esc(x.pseudo)}<br><span class="petit">${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table></div>`).join("")+note}
+  if(!l.length){$("#eltop").innerHTML=`<h2>🏫 Les meilleurs par établissement</h2><p class="sous">Les 3 meilleurs de chaque lycée cette semaine, mis à jour en direct.</p><p class="petit">Aucun nom pour le moment. Réussis le défi avec ton pseudo : ton nom s'affiche ici.</p>`+note;return}
+  $("#eltop").innerHTML=`<h2>🏫 Les meilleurs par établissement</h2><p class="sous">Les 3 meilleurs de chaque lycée cette semaine, mis à jour en direct.</p>`+l.map((g,i)=>`<div style="margin:10px 0 14px"><b>${rg(i+1)} ${esc(g.nom)}</b><table>${g.noms.map(x=>`<tr class="${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${esc(x.pseudo)}<br><span class="petit">${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table></div>`).join("")+note}
 function dessinerClassement(){
   dessinerEleves();dessinerTop();dessinerPrec();
   const l=ong==="s"?cl.semaine_classement:cl.cumul;
