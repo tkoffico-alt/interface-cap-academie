@@ -27,16 +27,23 @@
   .essai .petit{font-size:.8rem;color:#64748b;margin-top:10px}
   .essai .cache{display:none}
   #resultat{max-width:100%;padding:0.4rem 0.2rem}
+  .essai .lecture{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#eef1f8;border:1px solid #cfd8e8;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#1e3a6e;font-size:.92rem}
+  .essai .lecture button{flex:none;padding:9px 14px;border:0;border-radius:10px;background:#1e3a6e;color:#fff;font-weight:600;cursor:pointer}
+  /* Lecture seule : pas de sélection, filigrane, aucune action de copie ou d'impression */
+  #resultat{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #resultat::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='340' height='210'><text x='30' y='115' transform='rotate(-24 170 105)' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%231e3a6e' fill-opacity='0.10'>EdukaTchat · aperçu gratuit</text></svg>") repeat}
+  #resultat .btn-action-doc,#resultat .fiche-plan-cahier-texte-bouton,#resultat .fiche-invite-texte{display:none!important}
   @media print{
-    .essai h1,.essai .sous,#formulaire,.essai .barre-actions,#cta{display:none!important}
+    body *{display:none!important}
     body{background:#fff!important}
+    body::before{content:"L'impression est réservée aux abonnés EdukaTchat. Abonnez-vous sur edukatchat.org";display:block!important;padding:40px;font:20px/1.5 system-ui,sans-serif;color:#1e3a6e}
   }
 </style>
 </head>
 <body>
 <div class="essai">
-  <h1>🎁 Essai gratuit — Espace Enseignant</h1>
-  <p class="sous">Professeurs et instituteurs : générez <strong>une fiche de leçon</strong> (et, au secondaire, <strong>une évaluation</strong>) par semaine, conformes aux programmes ivoiriens, avec la mise en forme professionnelle de l'Espace Enseignant.</p>
+  <h1>🎁 Gratuit chaque semaine — Espace Enseignant</h1>
+  <p class="sous">Professeurs et instituteurs : générez <strong>une fiche de leçon</strong> (et, au secondaire, <strong>une évaluation</strong>) par semaine, conformes aux programmes ivoiriens, avec la mise en forme professionnelle de l'Espace Enseignant. Le document s'affiche en <strong>lecture seule</strong> : la copie, l'impression et l'enregistrement sont réservés aux abonnés.</p>
 
   <div class="carte" id="formulaire">
     <label for="nom">Votre nom</label>
@@ -117,21 +124,17 @@
     </div>
     <button class="btn-principal" id="btn" onclick="generer()">Générer gratuitement</button>
     <div class="msg" id="erreur"></div>
-    <p class="petit">Essai gratuit : 1 fiche de leçon et 1 évaluation par semaine et par numéro (professeurs) ; 1 fiche de leçon par semaine (instituteurs). Votre numéro sert uniquement à vous recontacter au sujet d'EdukaTchat.</p>
+    <p class="petit">Gratuit : 1 fiche de leçon et 1 évaluation par semaine et par numéro (professeurs) ; 1 fiche de leçon par semaine (instituteurs), en lecture seule. Votre numéro sert uniquement à vous recontacter au sujet d'EdukaTchat.</p>
   </div>
 
   <div class="cache" id="zoneResultat">
-    <div class="barre-actions">
-      <button class="btn-sec" id="copier" onclick="copier()">Copier le texte</button>
-      <button class="btn-sec" onclick="window.print()">Imprimer / PDF</button>
-      <button class="btn-sec" style="background:#3B82F6" onclick="nouvelEssai()">Nouvel essai</button>
-    </div>
+    <div class="lecture"><span>📖 <strong>Lecture seule</strong> : copie et impression réservées aux abonnés.</span><button type="button" onclick="nouvelEssai()">Nouvel essai</button></div>
     <div class="message bot-message" id="resultat"></div>
   </div>
 
   <div class="carte cta cache" id="cta">
-    <strong>Ce document vous a plu ?</strong><br>
-    Avec l'abonnement, générez autant de fiches, d'évaluations et de plans de cours que nécessaire, avec schémas, cahier de texte et mise en forme complète.
+    <strong>Envie de copier, imprimer ou modifier ce document ?</strong><br>
+    Avec l'abonnement, copiez, imprimez et enregistrez vos documents, et générez autant de fiches, d'évaluations et de plans de cours que nécessaire, avec schémas, cahier de texte et mise en forme complète.
     <br><span style="display:block;margin-top:8px;"><strong>Inclus dans l'abonnement :</strong></span><ul style="text-align:left;margin:8px 0 0;padding-left:18px;font-size:0.95em;line-height:1.5;">
 <li><strong>📝 Séances de classe</strong> : lancez une séance, vos élèves la rejoignent, suivez leurs résultats et exportez-les vers votre tableur.</li>
 <li><strong>🏫 Salles</strong> : créez une salle pour vos élèves.</li>
@@ -150,7 +153,6 @@
 <script src="app.js?v=3.18"></script>
 <script>
 const API = 'https://api.edukatchat.org/api/essai_enseignant';
-let texteBrut = '';
 // Interroge le résultat toutes les 3 s ; tolère les coupures réseau passagères
 // (la génération continue côté serveur). Abandon après ~4 minutes.
 async function attendreResultat(id){
@@ -231,10 +233,10 @@ async function generer(){
 }
 function afficherSucces(d){
   try{ localStorage.removeItem('essai_job'); }catch(_){}
-  texteBrut = d.texte;
   const zone = document.getElementById('resultat');
   // Même chemin que l'Espace Enseignant : Forge = fiche stylée, Atelier = évaluation stylée.
   afficherReponseAvecFondu(zone, d.texte, true, false, d.type === 'fiche' ? 'forge' : (d.type === 'fiche_primaire' ? 'forge_primaire' : 'atelier'));
+  document.querySelectorAll('#resultat .btn-action-doc,#resultat .fiche-plan-cahier-texte-bouton,#resultat .fiche-invite-texte').forEach(n=>n.remove());
   document.getElementById('zoneResultat').classList.remove('cache');
   document.getElementById('cta').classList.remove('cache');
   document.getElementById('formulaire').classList.add('cache');
@@ -267,12 +269,17 @@ function nouvelEssai(){
   document.getElementById('formulaire').classList.remove('cache');
   window.scrollTo({top:0,behavior:'smooth'});
 }
-function copier(){
-  navigator.clipboard.writeText(texteBrut).then(()=>{
-    const b = document.getElementById('copier'); b.textContent = 'Copié ✓';
-    setTimeout(()=>b.textContent='Copier le texte', 2000);
+// Lecture seule : on décourage la copie et l'impression (une capture d'écran reste possible).
+(function(){
+  const zone = document.getElementById('zoneResultat');
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev => zone.addEventListener(ev, x => x.preventDefault()));
+  document.addEventListener('copy', x => { if(!zone.classList.contains('cache')) x.preventDefault(); });
+  document.addEventListener('keydown', x => {
+    if(zone.classList.contains('cache')) return;
+    const k = (x.key || '').toLowerCase();
+    if((x.ctrlKey || x.metaKey) && ['c','x','a','p','s'].includes(k)) x.preventDefault();
   });
-}
+})();
 </script>
 </body>
 </html>
