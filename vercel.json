@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/images/illustrations/(.*)\\.png", "destination": "/images/illustrations/$1.webp" }
+  ]
+}
