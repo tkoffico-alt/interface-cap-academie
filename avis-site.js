@@ -65,6 +65,7 @@
     try {
       var j = await appel("/envoyer", { appareil: appareil(), ressenti: ressenti, espace: espace(), message: fond.querySelector("#av-texte").value });
       ret.innerHTML = "<div class='av-msg ok'>" + esc(j.message) + "</div>"; fond.querySelector("#av-texte").value = "";
+      verifierAdmin(false);
       setTimeout(fermer, 1800);
     } catch (e) { ret.innerHTML = "<div class='av-msg ko'>" + esc(e.message) + "</div>"; b.disabled = false; }
   }
