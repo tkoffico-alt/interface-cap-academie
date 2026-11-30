@@ -1,2 +1,5 @@
 archives/
 CLAUDE.md
+
+# Les PNG des illustrations ne sont plus déployés : les .webp les remplacent (redirection dans vercel.json)
+images/illustrations/**/*.png
