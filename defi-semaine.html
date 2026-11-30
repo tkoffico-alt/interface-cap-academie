@@ -148,10 +148,12 @@ async function correction(){try{await appel("/correction",{niveau});await charge
 let cl=null,ong="s";
 function formEtab(){
   const e=$("#etab");
-  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b>${etat.pseudo?` sous le pseudo <b>${esc(etat.pseudo)}</b>`:""} <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`;$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};return}
+  if(etat&&etat.etablissement){e.hidden=false;e.innerHTML=`<span class="petit">Tu joues pour</span> <b>${esc(etat.etablissement)}</b>${etat.pseudo?` sous le pseudo <b>${esc(etat.pseudo)}</b>`:""} <button type="button" class="petit" id="chg" style="text-decoration:underline">changer</button>`+(etat.pseudo?"":`<div style="margin-top:10px"><b>Ajoute ton pseudo pour que ton nom apparaisse dans le classement</b><input id="ep2" placeholder="Ton pseudo" maxlength="20" autocomplete="off" aria-label="Ton pseudo" style="min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt);width:100%;margin:6px 0"><button type="button" class="btn" id="eok2">Afficher mon nom</button><div id="em2"></div></div>`);$("#chg").onclick=()=>{etat.etablissement=null;formEtab()};
+    if(!etat.pseudo)$("#eok2").onclick=async()=>{const ps=$("#ep2").value.trim();if(ps.length<2){$("#em2").innerHTML='<div class="msg ko">Écris un pseudo (2 lettres minimum).</div>';return}
+      try{const j=await appel("/etablissement",{niveau,choix:"nom",nom:etat.etablissement,pseudo:ps});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em2").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}};return}
   e.hidden=false;
-  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><input id="en" list="etabs" placeholder="Écris le nom de ton établissement" maxlength="50" autocomplete="off" aria-label="Nom de ton établissement"><datalist id="etabs">${sugg().map(n=>`<option value="${esc(n)}">`).join("")}</datalist><input id="ep" placeholder="Ton pseudo (facultatif)" maxlength="20" autocomplete="off"><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
-  $("#eok").onclick=async()=>{const nom=$("#en").value.trim();if(nom.length<3){$("#em").innerHTML='<div class="msg ko">Écris le nom de ton établissement.</div>';return}
+  e.innerHTML=`<b>Pour quel établissement joues-tu ?</b><input id="en" list="etabs" placeholder="Écris le nom de ton établissement" maxlength="50" autocomplete="off" aria-label="Nom de ton établissement"><datalist id="etabs">${sugg().map(n=>`<option value="${esc(n)}">`).join("")}</datalist><input id="ep" placeholder="Ton pseudo (affiché dans le classement)" maxlength="20" autocomplete="off"><button type="button" class="btn" id="eok">Enregistrer</button><div id="em"></div>`;
+  $("#eok").onclick=async()=>{const nom=$("#en").value.trim();if(nom.length<3){$("#em").innerHTML='<div class="msg ko">Écris le nom de ton établissement.</div>';return}if($("#ep").value.trim().length<2){$("#em").innerHTML='<div class="msg ko">Écris ton pseudo : c\'est lui qui s\'affiche dans le classement.</div>';return}
     try{const j=await appel("/etablissement",{niveau,choix:"nom",nom,pseudo:$("#ep").value});etat.etablissement=j.etablissement;etat.pseudo=j.pseudo;formEtab();chargerClassement()}catch(x){$("#em").innerHTML=`<div class="msg ko">${esc(x.message)}</div>`}}}
 function sugg(){const l=new Set(["Lycée Moderne d'Anyama"]);if(cl){(cl.semaine_classement||[]).concat(cl.cumul||[]).forEach(x=>l.add(x.nom))}return [...l]}
 async function chargerClassement(){try{cl=await appel("/classement",{});dessinerClassement()}catch(e){$("#cltab").innerHTML='<p class="petit">Classement indisponible.</p>'}}
@@ -161,7 +163,7 @@ function dessinerEleves(){
   const tous=cl.eleves||[];
   if(!tous.length){$("#eltab").innerHTML="";return}
   const niv=[["tous","Tous"],...NIV];
-  const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,10);
+  const l=(nivFiltre==="tous"?tous:tous.filter(x=>x.niveau===nivFiltre)).slice(0,30);
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   $("#eltab").innerHTML=`<h2 style="margin-top:18px">Meilleurs élèves de la semaine</h2><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
    (l.length?`<table><tr><th>#</th><th>Pseudo</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
@@ -184,7 +186,7 @@ async function statsAdmin(){
 if(new URLSearchParams(location.search).get("stats")==="1")statsAdmin();
 (async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
   const u=new URLSearchParams(location.search).get("niveau");
-  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement()})();
+  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="gardien-chat.js?v=7" defer></script></body></html>
