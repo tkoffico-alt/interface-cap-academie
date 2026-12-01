@@ -1559,9 +1559,11 @@
             <div id="parent-abo-etape-1" class="abo-etape" style="display: none;">
                 <p style="text-align: center; color: #4B5563; margin-bottom: 16px; font-size: 0.9em;">Dites-nous bonjour sur WhatsApp avant de payer — votre code d'accès pourra alors vous être transmis instantanément sur ce même canal, dès l'abonnement validé.</p>
                 <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 10px; padding: 14px; margin-bottom: 18px; text-align: center;">
-                    <a href="https://wa.me/2250142674315?text=Bonjour" target="_blank" style="display: inline-block; padding: 8px 16px; background-color: #10B981; color: white; border-radius: 6px; font-weight: bold; font-size: 0.85em; text-decoration: none;">💬 Dire bonjour sur WhatsApp</a>
+                    <a href="https://wa.me/2250142674315?text=Bonjour%20EdukaTchat%2C%20je%20souhaite%20m%27abonner%20(Espace%20Parents).%20" target="_blank" rel="noopener" onclick="aboBonjourClic(this)" style="display: inline-block; padding: 8px 16px; background-color: #10B981; color: white; border-radius: 6px; font-weight: bold; font-size: 0.85em; text-decoration: none;">💬 Dire bonjour sur WhatsApp</a>
+                    <div class="abo-note" style="margin-top: 10px; font-size: 0.82em; color: #4B5563;">1) Touchez le bouton vert &nbsp; 2) Envoyez le message &nbsp; 3) Revenez ici</div>
                 </div>
-                <button class="btn-action-doc" style="justify-content: center; background-color: #3B82F6; color: white; border: none; display: block; width: 100%;" onclick="parentAboEtape(2)">C'est fait, continuer →</button>
+                <button class="btn-action-doc" style="justify-content: center; background-color: #3B82F6; color: white; border: none; display: block; width: 100%;; opacity: 0.55" data-pret="0" onclick="aboContinuer(this, function(){parentAboEtape(2)})">C'est fait, continuer →</button>
+                <div style="text-align: center; margin-top: 8px;"><a href="#" onclick="parentAboEtape(2); return false;" style="font-size: 0.8em; color: #6B7280; text-decoration: underline;">Je n'ai pas WhatsApp : continuer quand même</a><div style="font-size: 0.75em; color: #6B7280; margin-top: 2px;">Votre code s'affichera à l'écran après le paiement.</div></div>
                 <button class="btn-retour-etape-abo" style="margin-top: 10px;" onclick="parentAboEtape('accueil')">← Retour</button>
             </div>
 
@@ -1671,9 +1673,11 @@
             <div id="enseignant-abo-etape-1" class="abo-etape">
                 <p style="margin-bottom: 16px; color: #4B5563; font-size: 0.9em;">Dites-nous bonjour sur WhatsApp avant de payer — votre code d'accès pourra alors vous être transmis instantanément sur ce même canal, dès l'abonnement validé.</p>
                 <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 10px; padding: 14px; margin-bottom: 18px;">
-                    <a href="https://wa.me/2250142674315?text=Bonjour" target="_blank" style="display: inline-block; padding: 8px 16px; background-color: #10B981; color: white; border-radius: 6px; font-weight: bold; font-size: 0.85em; text-decoration: none;">💬 Dire bonjour sur WhatsApp</a>
+                    <a href="https://wa.me/2250142674315?text=Bonjour%20EdukaTchat%2C%20je%20souhaite%20m%27abonner%20(Espace%20Enseignant).%20" target="_blank" rel="noopener" onclick="aboBonjourClic(this)" style="display: inline-block; padding: 8px 16px; background-color: #10B981; color: white; border-radius: 6px; font-weight: bold; font-size: 0.85em; text-decoration: none;">💬 Dire bonjour sur WhatsApp</a>
+                    <div class="abo-note" style="margin-top: 10px; font-size: 0.82em; color: #4B5563;">1) Touchez le bouton vert &nbsp; 2) Envoyez le message &nbsp; 3) Revenez ici</div>
                 </div>
-                <button class="btn-action-doc" style="justify-content: center; background-color: #3B82F6; color: white; border: none; display: block; width: 100%;" onclick="enseignantAboEtape(2)">C'est fait, continuer →</button>
+                <button class="btn-action-doc" style="justify-content: center; background-color: #3B82F6; color: white; border: none; display: block; width: 100%;; opacity: 0.55" data-pret="0" onclick="aboContinuer(this, function(){enseignantAboEtape(2)})">C'est fait, continuer →</button>
+                <div style="text-align: center; margin-top: 8px;"><a href="#" onclick="enseignantAboEtape(2); return false;" style="font-size: 0.8em; color: #6B7280; text-decoration: underline;">Je n'ai pas WhatsApp : continuer quand même</a><div style="font-size: 0.75em; color: #6B7280; margin-top: 2px;">Votre code s'affichera à l'écran après le paiement.</div></div>
             </div>
 
             <div id="enseignant-abo-etape-2" class="abo-etape" style="display: none;">
@@ -2532,5 +2536,29 @@
             });
         }
     </script>
+<script>
+/* Étape « Dire bonjour sur WhatsApp » (01/12/2026) : « C'est fait, continuer » s'active après un clic sur le bouton WhatsApp + retour sur la page (ou 15 s).
+   Lien « Je n'ai pas WhatsApp » : ne jamais bloquer un abonné (le code s'affiche aussi sur merci.html). */
+(function () {
+    function pret(box) {
+        var b = box.querySelector('button.btn-action-doc'); if (!b) return;
+        b.dataset.pret = '1'; b.style.opacity = '1';
+        var n = box.querySelector('.abo-note'); if (n) { n.textContent = 'Merci ! Vous pouvez continuer.'; n.style.color = '#047857'; n.style.fontWeight = '600'; }
+    }
+    window.aboBonjourClic = function (a) {
+        var box = a.closest('[id$="abo-etape-1"]'); if (!box) return;
+        var fait = false;
+        function ok() { if (fait) return; fait = true; document.removeEventListener('visibilitychange', v); pret(box); }
+        function v() { if (document.visibilityState === 'visible') setTimeout(ok, 300); }
+        document.addEventListener('visibilitychange', v);
+        setTimeout(ok, 15000);
+    };
+    window.aboContinuer = function (b, suite) {
+        if (b.dataset.pret === '1') { suite(); return; }
+        var box = b.closest('[id$="abo-etape-1"]'), n = box && box.querySelector('.abo-note');
+        if (n) { n.textContent = "Touchez d'abord « Dire bonjour sur WhatsApp », envoyez le message, puis revenez ici."; n.style.color = '#B45309'; n.style.fontWeight = '600'; }
+    };
+})();
+</script>
 </body>
 </html>
