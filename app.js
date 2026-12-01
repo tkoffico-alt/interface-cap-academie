@@ -933,8 +933,8 @@ async function payerAbonnementEnseignant() {
     const nom = document.getElementById('ens-abo-nom').value.trim();
     const telephone = document.getElementById('ens-abo-telephone').value.trim();
     const duree = document.getElementById('ens-abo-duree').value;
-    if (!prenom || !nom || !telephone) {
-        feedback.textContent = "Prénom, nom et numéro WhatsApp sont requis.";
+    if (!prenom || !nom) {
+        feedback.textContent = "Prénom et nom sont requis.";
         feedback.style.color = "#F59E0B";
         return;
     }
