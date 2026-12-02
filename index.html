@@ -2146,7 +2146,16 @@
          comme katex.js, pour la même raison (ABCJS.renderAbc doit exister au
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
-    <script src="app.js?v=4.13"></script>
+    <script src="symboles.js?v=1"></script>
+    <script src="app.js?v=4.14"></script>
+    <script>
+    // ❖ 02/12/2026 : barre de symboles (maths / physique-chimie) dans l'Espace de Préparation (Sas)
+    document.addEventListener('DOMContentLoaded', function () {
+        var champ = document.getElementById('sas-user-input');
+        var zone = champ && champ.closest('.chat-input-wrapper');
+        if (champ && zone && window.barreSymboles) zone.parentNode.insertBefore(window.barreSymboles(champ, { replie: true }), zone);
+    });
+    </script>
     <script src="visite-guidee.js?v=4"></script>
     <script src="centres-interet.js?v=7"></script>
     <script src="gardien-chat.js?v=7" defer></script>
