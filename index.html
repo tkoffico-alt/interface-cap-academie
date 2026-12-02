@@ -2154,6 +2154,9 @@
         ['sas', 'atelier', 'forge', 'cabinet'].forEach(function (k) {
             if (window.symbolesBulle) window.symbolesBulle(document.getElementById(k + '-user-input'));
         });
+        // Sur petit écran, le champ est étroit : texte d'invite raccourci pour qu'il reste lisible en entier
+        var sas = document.getElementById('sas-user-input');
+        if (sas && window.matchMedia && window.matchMedia('(max-width: 480px)').matches) sas.placeholder = 'Ta question…';
     });
     </script>
     <script src="visite-guidee.js?v=4"></script>
