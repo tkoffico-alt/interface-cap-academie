@@ -2146,14 +2146,14 @@
          comme katex.js, pour la même raison (ABCJS.renderAbc doit exister au
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
-    <script src="symboles.js?v=1"></script>
-    <script src="app.js?v=4.14"></script>
+    <script src="symboles.js?v=2"></script>
+    <script src="app.js?v=4.15"></script>
     <script>
-    // ❖ 02/12/2026 : barre de symboles (maths / physique-chimie) dans l'Espace de Préparation (Sas)
+    // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant
     document.addEventListener('DOMContentLoaded', function () {
-        var champ = document.getElementById('sas-user-input');
-        var zone = champ && champ.closest('.chat-input-wrapper');
-        if (champ && zone && window.barreSymboles) zone.parentNode.insertBefore(window.barreSymboles(champ, { replie: true }), zone);
+        ['sas', 'atelier', 'forge', 'cabinet'].forEach(function (k) {
+            if (window.symbolesBulle) window.symbolesBulle(document.getElementById(k + '-user-input'));
+        });
     });
     </script>
     <script src="visite-guidee.js?v=4"></script>
