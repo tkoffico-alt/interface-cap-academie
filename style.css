@@ -2826,3 +2826,8 @@ body.dark-theme .info-box li a, body.dark-theme .info-box li a:visited { color: 
 
 /* Notice et Journal repliables : une seule colonne pleine largeur, empilées (plus de colonne vide à côté) */
 .info-section { grid-template-columns: 1fr; gap: 1.25rem; }
+
+
+/* ❖ 02/12/2026 : pastille « nouveautés » de la salle d'étude (menu, raccourci, liste des salles) */
+.pastille-salle { display: inline-block; min-width: 18px; padding: 1px 6px; margin-left: 6px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 0.72em; font-weight: 700; line-height: 1.5; text-align: center; vertical-align: middle; }
+.pastille-salle.pastille-coin { position: absolute; top: -4px; right: -4px; margin: 0; }

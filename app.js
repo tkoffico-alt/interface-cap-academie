@@ -8115,6 +8115,46 @@ async function chargerFonctionsActives() {
 }
 document.addEventListener('DOMContentLoaded', chargerFonctionsActives);
 
+// ❖ 02/12/2026 : pastille rouge « nouveautés » sur « Salle d'étude » (menu + raccourci) : ce que les camarades ont ajouté depuis ta dernière visite.
+function afficherPastilleSalle(n) {
+    ['menu-nav-salle', 'btn-raccourci-salle'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let p = el.querySelector('.pastille-salle');
+        if (!n) { if (p) p.remove(); return; }
+        if (!p) {
+            p = document.createElement('span');
+            p.className = 'pastille-salle' + (id === 'btn-raccourci-salle' ? ' pastille-coin' : '');
+            p.setAttribute('aria-label', 'Nouveautés dans tes salles');
+            el.appendChild(p);
+            if (id === 'btn-raccourci-salle') el.style.position = 'relative';
+        }
+        p.textContent = n > 9 ? '9+' : String(n);
+    });
+}
+let _derniereMajPastilleSalle = 0;
+async function majPastilleSalle() {
+    try {
+        if (!fonctionActive('salle') || codeEnseignantPresent()) { afficherPastilleSalle(0); return; }
+        if (Date.now() - _derniereMajPastilleSalle < 60000) return;
+        _derniereMajPastilleSalle = Date.now();
+        const liste = JSON.parse(localStorage.getItem('eduka_salles') || '[]');
+        const appareil = localStorage.getItem('eduka_appareil_defi') || '';
+        if (!Array.isArray(liste) || !liste.length || appareil.length < 16) { afficherPastilleSalle(0); return; }
+        const codes = liste.map(function (x) { return x && x.code; }).filter(Boolean).slice(0, 8);
+        const r = await fetch('https://api.edukatchat.org/api/salles/nouveautes', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ appareil: appareil, codes: codes })
+        });
+        if (!r.ok) return;
+        const d = await r.json();
+        let total = 0;
+        Object.values(d.nouveautes || {}).forEach(function (v) { total += (v && v.n) || 0; });
+        afficherPastilleSalle(total);
+    } catch (e) { /* la pastille ne doit jamais gêner l'application */ }
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) majPastilleSalle(); });
+
 // Menu : le lien « Salle d'étude » n'apparaît que si le serveur ouvre la fonction « salle »
 // pour ce Sceau (30/10/2026). Fermée = absent du menu.
 document.addEventListener('fonctions-actives', function () {
@@ -8123,6 +8163,7 @@ document.addEventListener('fonctions-actives', function () {
         if (bloc) bloc.style.display = (fonctionActive('salle') && !codeEnseignantPresent()) ? 'block' : 'none';
         majMenuOutilsEnseignant();
         organiserMenuNavigation();
+        majPastilleSalle();
     } catch (e) { /* le menu ne doit jamais gêner l'application */ }
 });
 

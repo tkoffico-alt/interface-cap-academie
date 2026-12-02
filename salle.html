@@ -146,6 +146,7 @@
   .membre.moi { border: 2px solid var(--primaire); background: var(--expl-fond); }
   .membre-nom { flex: 1 1 120px; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
   .membre-score { font-size: 0.85rem; color: var(--doux); white-space: nowrap; }
+  .membre-aides { font-size: 0.85rem; font-weight: 700; color: #047857; background: #D1FAE5; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
   .reactions { display: flex; gap: 6px; flex-wrap: wrap; }
   .recu { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border-radius: 999px; background: var(--expl-fond); font-size: 0.9rem; }
   .lien-discret { display: inline-block; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--doux); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
@@ -163,6 +164,8 @@
     #salle-titre { font-size: 1.8rem; }
   }
   @media (prefers-reduced-motion: reduce) { .barre > span { transition: none; } }
+/* ❖ 02/12/2026 : pastille « nouveautés » */
+.pastille-salle{display:inline-block;min-width:18px;padding:1px 6px;margin-left:8px;border-radius:999px;background:#DC2626;color:#fff;font-size:.72em;font-weight:700;line-height:1.5;text-align:center;vertical-align:middle}
 </style>
 <style>.page{animation:pageIn .35s cubic-bezier(.22,.8,.3,1) both}main>*,.page main section,.page main .carte{animation:pageIn .4s cubic-bezier(.22,.8,.3,1) both}@view-transition{navigation:auto}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.page,main>*,.page main section,.page main .carte{animation:none}}</style>
 </head>
@@ -188,10 +191,10 @@
       <p class="doux">Retrouve ici les salles que tu as ouvertes ou rejointes sur cet appareil.</p>
       <ul id="liste-salles" class="liste"></ul>
       <button type="button" id="btn-binome" class="btn">🤝 Étudier en binôme (2 personnes)</button>
-      <button type="button" id="btn-nouvelle" class="btn btn-sec">Créer une salle pour un groupe (jusqu'à 4)</button>
+      <button type="button" id="btn-nouvelle" class="btn btn-sec">Créer une salle pour un groupe (jusqu'à 5)</button>
       <div id="bloc-premium" class="cache" style="background:#eff6ff;border:2px solid #2563eb;border-radius:14px;padding:14px 16px;margin-top:6px">
         <strong>🔒 Créer une salle : réservé aux abonnés Premium</strong>
-        <p class="doux" style="margin:6px 0 0">Avec l'abonnement Premium élève, tu peux étudier en binôme ou ouvrir une salle pour un groupe de 4 personnes au plus. Connecte-toi à EdukaTchat avec ton code Premium pour débloquer ces boutons.</p>
+        <p class="doux" style="margin:6px 0 0">Avec l'abonnement Premium élève, tu peux étudier en binôme ou ouvrir une salle pour un groupe de 5 personnes au plus. Connecte-toi à EdukaTchat avec ton code Premium pour débloquer ces boutons.</p>
       </div>
       <p class="doux" style="margin-top:14px">Pour rejoindre la salle d'un camarade, ouvre simplement le lien qu'il t'a envoyé.</p>
     </section>
@@ -230,12 +233,12 @@
       <input type="text" id="c-pseudo" maxlength="20" autocomplete="nickname" placeholder="Ex. : Awa">
       <p id="creation-msg" class="erreur-msg" role="alert"></p>
       <button type="button" id="btn-creer" class="btn">Créer la salle</button>
-      <p class="doux" style="margin-top:14px">Réservé aux abonnés Premium. Jusqu'à 4 personnes, sans compte pour les camarades. La salle reste ouverte jusqu'à la date de l'examen (5 mois au maximum) ; le créateur peut la prolonger.</p>
+      <p class="doux" style="margin-top:14px">Réservé aux abonnés Premium. Jusqu'à 5 personnes, sans compte pour les camarades. La salle reste ouverte jusqu'à la date de l'examen (5 mois au maximum) ; le créateur peut la prolonger.</p>
     </section>
 
     <section id="ecran-cree" class="carte cache">
       <h1>Salle créée 🎉</h1>
-      <p id="cree-info">Envoie ce lien à tes camarades (2 à 4 personnes en tout) :</p>
+      <p id="cree-info">Envoie ce lien à tes camarades (2 à 5 personnes en tout) :</p>
       <div id="cree-lien" class="lien-boite"></div>
       <button type="button" id="btn-copier" class="btn btn-sec">Copier le lien</button>
       <a id="btn-whatsapp" class="btn" target="_blank" rel="noopener">Partager sur WhatsApp</a>
@@ -440,6 +443,6 @@
   <footer class="pied">EdukaTchat — réviser autrement, avec des camarades.</footer>
 </div>
 <script src="rendu-fiche.js?v=1" defer></script>
-<script src="salle.js?v=47" defer></script>
+<script src="salle.js?v=50" defer></script>
 </body>
 </html>

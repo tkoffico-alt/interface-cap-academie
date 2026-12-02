@@ -109,11 +109,33 @@
     var l = salleMemorisees().filter(function (x) { return x && x.code !== c; });
     ecrire('eduka_salles', JSON.stringify(l));
   }
+  /* ❖ 02/12/2026 : « n nouveautés » à côté de chaque salle (ce que les camarades ont ajouté depuis ta dernière visite). */
+  function pastillesListe(l) {
+    if (!l || !l.length || !etat.appareil || etat.appareil.length < 16) return;
+    appel('/nouveautes', 'POST', { appareil: etat.appareil, codes: l.map(function (x) { return x.code; }) }).then(function (res) {
+      if (!res.ok || !res.donnees || !res.donnees.nouveautes) return;
+      var nouv = res.donnees.nouveautes;
+      Array.prototype.forEach.call($('liste-salles').children, function (li) {
+        var v = nouv[li.dataset.code];
+        if (!v || !v.n) return;
+        var det = [];
+        if (v.fil) det.push(v.fil + ' message' + (v.fil > 1 ? 's' : ''));
+        if (v.photos) det.push(v.photos + ' photo' + (v.photos > 1 ? 's' : ''));
+        if (v.solutions) det.push(v.solutions + ' solution' + (v.solutions > 1 ? 's' : ''));
+        if (v.fiches) det.push(v.fiches + ' fiche' + (v.fiches > 1 ? 's' : ''));
+        var p = el('span', 'pastille-salle', v.n > 9 ? '9+' : String(v.n));
+        p.title = det.join(', ');
+        p.setAttribute('aria-label', 'Nouveautés : ' + det.join(', '));
+        var lien = li.querySelector('a.membre-nom'); if (lien) lien.appendChild(p);
+      });
+    });
+  }
   function afficherListe(l) {
     var ul = $('liste-salles'); ul.textContent = '';
     l.forEach(function (x) {
       var li = el('li', 'membre');
       var a = el('a', 'membre-nom', '👥 ' + x.titre); a.href = '?c=' + encodeURIComponent(x.code);
+      li.dataset.code = x.code;
       li.appendChild(a);
       var bR = el('button', 'btn-petit', 'Retirer'); bR.type = 'button';
       bR.setAttribute('aria-label', 'Retirer cette salle de ma liste');
@@ -122,6 +144,7 @@
       });
       li.appendChild(bR); ul.appendChild(li);
     });
+    pastillesListe(l);
     var prem = estPremium();
     ['btn-binome', 'btn-nouvelle'].forEach(function (id) { $(id).classList.toggle('cache', !prem); });
     $('bloc-premium').classList.toggle('cache', prem);
@@ -133,7 +156,7 @@
     etat.binome = !!actif;
     ['c-bloc-haut', 'c-bloc-classe', 'btn-suggerer', 'c-sug-note'].forEach(function (id) { $(id).classList.toggle('cache', !!actif); });
     $('creation-titre').textContent = actif ? 'Étudier en binôme' : 'Créer une salle d\u2019étude';
-    $('cree-info').textContent = actif ? 'Envoie ce lien à ton camarade (2 personnes en tout) :' : 'Envoie ce lien à tes camarades (2 à 4 personnes en tout) :';
+    $('cree-info').textContent = actif ? 'Envoie ce lien à ton camarade (2 personnes en tout) :' : 'Envoie ce lien à tes camarades (2 à 5 personnes en tout) :';
     if (actif) $('c-objectif').value = 'autre';
   }
   function afficherCreation(binome) {
@@ -358,6 +381,12 @@
     d.membres.forEach(function (m) {
       var li = el('li', 'membre' + (m.moi ? ' moi' : ''));
       li.appendChild(el('span', 'membre-nom', m.pseudo + (m.createur ? ' ⭐' : '') + (m.moi ? ' (moi)' : '')));
+      if (m.aides_utiles) {   // ❖ 02/12/2026 : solutions jugées utiles par les camarades (affiché seulement si > 0)
+        var au = el('span', 'membre-aides', '🤝 ' + m.aides_utiles);
+        au.title = m.aides_utiles + (m.aides_utiles > 1 ? ' aides jugées utiles' : ' aide jugée utile') + ' par les camarades';
+        au.setAttribute('aria-label', au.title);
+        li.appendChild(au);
+      }
       if (d.objectif !== 'exercices') li.appendChild(el('span', 'membre-score', m.nb_faits + ' / ' + d.plan.length));
       if (!m.moi) {
         var r = el('div', 'reactions');
