@@ -16,6 +16,40 @@
   function sceauSalle() { return lire('eduka_sceau'); }
   function estPremium() { var c = sceauSalle(); return !!c && !/^ENS-/.test(c); }
   function ecrire(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch (e) { /* indisponible */ } }
+  // ❖ 02/12/2026 : barre de symboles (maths / physique-chimie) pour écrire « √ », « x² », « H₂O »… sans clavier spécial.
+  var SYMBOLES = {
+    'Maths': ['√', '²', '³', '^', '÷', '×', '±', '≤', '≥', '≠', '≈', 'π', '∞', '½', '∈', '∩', '∪', 'Δ', '→', '(', ')'],
+    'Physique-Chimie': ['°', 'µ', 'Ω', 'Δ', 'λ', 'α', 'β', 'ρ', 'θ', 'ν', '⁺', '⁻', '₀', '₁', '₂', '₃', '₄', '→', '⇌', '×', '÷', '√', '²', '³']
+  };
+  function barreSymboles(zone) {
+    var bar = el('div', 'barre-symboles');
+    bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Symboles mathématiques et scientifiques');
+    var onglets = el('div', 'barre-onglets'); var liste = el('div', 'barre-liste');
+    function afficher(nom) {
+      liste.textContent = '';
+      Array.prototype.forEach.call(onglets.children, function (b) { b.setAttribute('aria-pressed', b.dataset.nom === nom ? 'true' : 'false'); });
+      SYMBOLES[nom].forEach(function (sy) {
+        var b = el('button', 'btn-symbole', sy); b.type = 'button'; b.setAttribute('aria-label', 'Insérer ' + sy);
+        b.addEventListener('mousedown', function (e) { e.preventDefault(); });   // garde le curseur dans le champ
+        b.addEventListener('click', function () {
+          var d = zone.selectionStart == null ? zone.value.length : zone.selectionStart, f = zone.selectionEnd == null ? d : zone.selectionEnd;
+          if (zone.maxLength > 0 && zone.value.length - (f - d) + sy.length > zone.maxLength) return;
+          zone.value = zone.value.slice(0, d) + sy + zone.value.slice(f);
+          zone.focus(); zone.setSelectionRange(d + sy.length, d + sy.length);
+          zone.dispatchEvent(new Event('input', { bubbles: true }));   // met à jour le compteur
+        });
+        liste.appendChild(b);
+      });
+    }
+    Object.keys(SYMBOLES).forEach(function (nom, i) {
+      var o = el('button', 'btn-onglet-sym', nom); o.type = 'button'; o.dataset.nom = nom;
+      o.addEventListener('click', function () { afficher(nom); });
+      onglets.appendChild(o);
+    });
+    bar.appendChild(onglets); bar.appendChild(liste); afficher('Maths');
+    return bar;
+  }
+
   function el(balise, classe, texte) {
     var e = document.createElement(balise);
     if (classe) e.className = classe;
@@ -555,6 +589,7 @@
         boite.appendChild(c);
       });
       var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.style.minHeight = '110px';
+      boite.appendChild(barreSymboles(ta));
       ta.placeholder = 'Écris ta solution ou ta piste (2000 caractères au maximum).';
       var cpt = el('div', 'doux', '0 / 2000'); ta.addEventListener('input', function () { cpt.textContent = ta.value.length + ' / 2000'; });
       var msg = el('p', 'erreur-msg', ''); msg.setAttribute('role', 'alert');
@@ -1462,6 +1497,7 @@
     $('pf-photo-btn').addEventListener('click', function () { $('pf-photo-fichier').click(); });
     $('pf-photo-fichier').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; envoyerPhoto(f); });
     $('pf-saisie').addEventListener('input', function () { $('pf-compteur').textContent = $('pf-saisie').value.length + ' / 300'; });
+    $('pf-saisie').parentNode.insertBefore(barreSymboles($('pf-saisie')), $('pf-saisie'));
     $('pc-partager').addEventListener('click', partagerPaquet);
     $('pc-regenerer').addEventListener('click', function () {
       if (etat.chapitreLu === undefined || etat.chapitreLu === null) return;
