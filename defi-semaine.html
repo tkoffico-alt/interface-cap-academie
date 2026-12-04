@@ -138,7 +138,7 @@ function dessiner(){
   if(e.etat==="reussi")h+=`<div class="msg ok"><div class="score">${e.score}/100</div><b>${esc(e.mention)}</b> — bravo ! <span class="petit">Réussi en ${dureeTxt(e.duree_s)}</span></div><div class="liens"><button type="button" class="btn" id="pt">Partager mon résultat</button></div><div id="pm"></div><div class="indice"><b>Correction</b><br>${esc(e.explication)}</div>`;
   else if(e.etat==="corrige")h+=`<div class="indice"><b>Correction</b><br>${esc(e.explication)}</div><div class="msg">Tu peux retenter un autre défi la semaine prochaine.</div>`;
   else{
-    h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form>`;
+    h+=`<form class="rep" id="f"><input id="r" inputmode="decimal" autocomplete="off" placeholder="Ta réponse" aria-label="Ta réponse" required><button class="btn" id="ok">Valider</button></form><p class="petit">Écris seulement le nombre (ex. 12,5), sans √ ni puissances.</p>`;
     h+=`<div class="liens"><button type="button" class="btn sec" id="ind"${e.indices_debloques.length?" hidden":""}>Un indice (−20 pts)</button>${e.peut_corrige?`<button type="button" class="btn sec" id="cor">Voir la correction</button>`:""}</div><div id="m"></div>`}
   if(e.participants>=3)h+=`<p class="petit" style="margin:14px 0 0">Niveau ${(NIV.find(x=>x[0]===niveau)||[0,""])[1]} : ${e.participants} élèves l'ont ouvert cette semaine, ${e.reussites===0?"aucun ne l'a réussi":e.reussites===1?"1 l'a réussi":e.reussites+" l'ont réussi"}.</p>`;
   $("#defi").innerHTML=h;$("#cta").hidden=!fini&&e.nb_erreurs<1;if(fini)$("#cta").hidden=false;

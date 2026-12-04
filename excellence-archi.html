@@ -121,6 +121,7 @@ th{color:var(--doux);font-weight:600;font-size:.9rem}
 </div></header>
 <main class="page">
 <div id="app" aria-live="polite"></div></main>
+<script src="symboles.js?v=3"></script>
 <script>
 const API=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence";
 const $=s=>document.querySelector(s);
@@ -250,7 +251,7 @@ function rendreDefi(){const d=etat.defi,r=d.resultat;
     const btnCote=d.peut_ecarter?`<div class="actions"><button class="btn" onclick="mettreDeCote()">Mettre ce verrou de côté</button></div><p class="meta" style="margin:0 0 6px">Tu n'y arrives pas ? Tu peux le laisser pour plus tard : il ne compte pas comme franchi, mais ouvre le suivant.</p>`:"";
     const btnCorr=d.ecarte?(etat.confirmCorr?`<div class="faux">En voyant la correction, ce verrou sera clos : tu ne pourras plus y répondre. Il restera « à revoir », sans points.<div class="actions"><button class="btn plein" onclick="voirCorrection()">Oui, voir la correction</button><button class="btn" onclick="etat.confirmCorr=false;rendreDefi()">Non, continuer</button></div></div>`:`<div class="actions"><button class="btn" onclick="etat.confirmCorr=true;rendreDefi()">Voir la correction…</button></div>`):"";
     h+=ecartNote+`<div class="rep"><input class="champ" id="rep" inputmode="decimal" autocomplete="off" aria-label="Ta réponse" placeholder="Ta réponse" onkeydown="if(event.key==='Enter')repondre()">${d.unite?`<span>${esc(d.unite)}</span>`:""}</div>
-      <p class="meta" style="margin:6px 0 0">Seul le résultat final se saisit ici. Pose ta démarche dans le brouillon ci-dessous.</p>
+      <p class="meta" style="margin:6px 0 0">Seul le résultat final se saisit ici, en <b>nombre</b> (ex. 12,5), sans √ ni puissances. Pose ta démarche dans le brouillon ci-dessous.</p>
       <details class="brouillon" ${lireBrouillon(d.id)?"open":""}><summary>Brouillon (reste sur cet appareil)</summary><textarea class="champ" id="brouillon" rows="6" placeholder="Pose ici tes calculs, schémas, étapes…" oninput="ecrireBrouillon('${d.id}',this.value)">${esc(lireBrouillon(d.id))}</textarea></details>
       <div class="actions"><button class="btn plein" onclick="repondre()">Valider</button><button class="btn" onclick="indice()" ${d.indices_debloques.length>=d.nb_indices_total?"disabled":""}>Indice (moins 20 points)</button></div><div id="msg" role="alert"></div>`+btnCote+btnPasVu+btnCorr+`<div class="actions"><button class="lien" onclick="ouvrirAvis('${d.id}')">Donner mon avis sur ce verrou</button></div>`}
   $("#app").innerHTML=h+"</div>"}
@@ -279,4 +280,8 @@ async function envoyerPhoto(){const f=$("#pf").files[0];if(!f){$("#pmsg").innerH
   const fd=new FormData();fd.append("photo",f);fd.append("appareil",appareil());fd.append("matricule",matricule());fd.append("matiere",$("#pm").value);fd.append("niveau",$("#pn").value);fd.append("message",$("#pt").value);
   try{const r=await fetch(API+"/proposer",{method:"POST",body:fd});const j=await r.json();$("#pmsg").innerHTML=r.ok?`<div class="corrige"><b>Photo reçue</b>${esc(j.message)}</div>`:`<div class="faux">${esc(j.detail)}</div>`}catch(e){$("#pmsg").innerHTML=`<div class="faux">Connexion impossible. Réessaie dans un instant.</div>`}}
 rendre();
+/* ❖ 04/12/2026 : barre de symboles (√ ² π H₂O…) dans les champs de TEXTE (brouillon, avis, mot d'explication). Jamais dans « Ta réponse » :
+   le serveur n'y lit qu'un nombre, « √2 » serait lu « 2 ». */
+function ajouterSymboles(id){const t=document.getElementById(id);if(t&&window.barreSymboles&&!t.dataset.eks){t.dataset.eks="1";t.parentNode.insertBefore(window.barreSymboles(t,{replie:true}),t)}}
+(function(){const a=document.getElementById("app");if(!a)return;const f=()=>["brouillon","av_m","pt"].forEach(ajouterSymboles);new MutationObserver(f).observe(a,{childList:true,subtree:true});f()})();
 </script></body></html>
