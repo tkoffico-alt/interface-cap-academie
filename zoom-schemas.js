@@ -58,15 +58,15 @@
     fermer();
     fond = document.createElement('div');
     fond.setAttribute('role', 'dialog'); fond.setAttribute('aria-label', 'Schéma agrandi');
-    fond.style.cssText = 'position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.92);overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;';
+    fond.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;height:100dvh;z-index:2147483600;background:rgba(0,0,0,.92);overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;';
     img = document.createElement('img');
     img.src = source; img.alt = alt || 'Schéma agrandi'; img.draggable = false;
-    img.style.cssText = 'max-width:100vw;max-height:100vh;width:auto;height:auto;background:#fff;transform-origin:center center;user-select:none;-webkit-user-select:none;will-change:transform;';
+    img.style.cssText = 'max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;transform-origin:center center;user-select:none;-webkit-user-select:none;will-change:transform;';
     etat = { s: 1, x: 0, y: 0 };
     fond.appendChild(img);
 
     var barre = document.createElement('div');
-    barre.style.cssText = 'position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;align-items:center;pointer-events:none;';
+    barre.style.cssText = 'position:absolute;left:0;right:0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));display:flex;gap:10px;justify-content:center;align-items:center;pointer-events:none;';
     var groupe = document.createElement('div');
     groupe.style.cssText = 'display:flex;gap:10px;pointer-events:auto;';
     groupe.appendChild(bouton('−', 'Réduire', function () { zoomer(1 / 1.4); }));
@@ -81,7 +81,7 @@
 
     var aide = document.createElement('div');
     aide.textContent = 'Pince avec deux doigts pour zoomer · touche en dehors pour fermer';
-    aide.style.cssText = 'position:absolute;top:max(18px,env(safe-area-inset-top));left:12px;right:70px;color:#fff;font:13px system-ui,sans-serif;opacity:.85;pointer-events:none;transition:opacity .6s;';
+    aide.style.cssText = 'position:absolute;top:max(20px,env(safe-area-inset-top));left:16px;right:76px;color:#fff;font:13px system-ui,sans-serif;opacity:.85;pointer-events:none;transition:opacity .6s;';
     fond.appendChild(aide);
     setTimeout(function () { aide.style.opacity = '0'; }, 3500);
 
