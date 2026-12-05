@@ -134,13 +134,43 @@
 
   document.addEventListener('click', function (e) {
     var el = e.target;
+    if (el && el.classList && el.classList.contains('zoom-indice')) {
+      var im = el.previousElementSibling;
+      if (im && im.tagName === 'IMG') { e.preventDefault(); ouvrir(im.currentSrc || im.src, im.alt); }
+      return;
+    }
     if (!estSchema(el)) return;
     e.preventDefault();
     ouvrir(el.currentSrc || el.src, el.alt);
   }, true);
 
+  // Pastille « Agrandir » sous chaque schéma : sans elle, l'élève ne saurait pas qu'il peut toucher l'image
+  function ajouterIndices() {
+    var liste = document.querySelectorAll('.message img[src*="' + PREFIXE + '"], .fiche-illustration img[src*="' + PREFIXE + '"], .fiche-corps img[src*="' + PREFIXE + '"]');
+    for (var i = 0; i < liste.length; i++) {
+      var im = liste[i];
+      if (!estSchema(im)) continue;
+      var suivant = im.nextElementSibling;
+      if (suivant && suivant.classList.contains('zoom-indice')) continue;
+      var p = document.createElement('span');
+      p.className = 'zoom-indice'; p.setAttribute('role', 'button'); p.tabIndex = 0;
+      p.textContent = '🔍 Agrandir le schéma';
+      p.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.target.click(); } });
+      im.insertAdjacentElement('afterend', p);
+    }
+  }
+  var planifie = false;
+  function planifier() {
+    if (planifie) return; planifie = true;
+    requestAnimationFrame(function () { planifie = false; ajouterIndices(); });
+  }
+  new MutationObserver(planifier).observe(document.documentElement, { childList: true, subtree: true });
+  planifier();
+
   // Curseur « loupe » sur les schémas concernés
   var st = document.createElement('style');
-  st.textContent = '.message img[src*="' + PREFIXE + '"], .fiche-illustration img[src*="' + PREFIXE + '"], .fiche-corps img[src*="' + PREFIXE + '"]{cursor:zoom-in;}';
+  st.textContent = '.message img[src*="' + PREFIXE + '"], .fiche-illustration img[src*="' + PREFIXE + '"], .fiche-corps img[src*="' + PREFIXE + '"]{cursor:zoom-in;}' +
+    '.zoom-indice{display:block;width:max-content;max-width:100%;margin:-0.35rem auto 0.7rem;padding:5px 12px;border-radius:999px;background:#EFF6FF;color:#1E40AF;border:1px solid #BFDBFE;font:600 0.78rem system-ui,sans-serif;cursor:zoom-in;user-select:none;-webkit-user-select:none;}' +
+    ':root[data-theme="dark"] .zoom-indice{background:#1E293B;color:#BFDBFE;border-color:#334155;}';
   document.head.appendChild(st);
 })();
