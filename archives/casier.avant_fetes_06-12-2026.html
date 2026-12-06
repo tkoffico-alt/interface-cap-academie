@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D3FA8">
+<title>Mon casier — EdukaTchat</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<script>
+(function () {
+  var sombre = false;
+  try {
+    var choix = localStorage.getItem('eduka_theme');
+    sombre = (choix === 'dark') || (!choix && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
+  if (sombre) document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
+<link rel="stylesheet" href="seance.css?v=4">
+<style>.page{animation:pageIn .35s cubic-bezier(.22,.8,.3,1) both}main>*,.page main section,.page main .carte{animation:pageIn .4s cubic-bezier(.22,.8,.3,1) both}@view-transition{navigation:auto}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.page,main>*,.page main section,.page main .carte{animation:none}}</style>
+<style>
+/* Titres de section du casier (27/11/2026) : chaque partie a sa couleur et son bandeau */
+#ecran-liste h2.titre-section{display:flex;align-items:center;gap:8px;margin:26px 0 10px;padding:10px 14px;border-radius:12px;border-left:6px solid var(--tc);background:var(--tf);color:var(--tc);font-size:1.05rem;font-weight:800;line-height:1.25}
+#ecran-liste .ts-afaire{--tc:#B45309;--tf:#FEF3C7}
+#ecran-liste .ts-erreurs{--tc:#6D28D9;--tf:#EDE9FE}
+#ecran-liste .ts-eval{--tc:#0F766E;--tf:#CCFBF1}
+#ecran-liste .form-eval{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+#ecran-liste .form-eval select,#ecran-liste .form-eval input{width:auto;flex:1 1 150px;min-width:0;padding:8px;border-radius:10px;border:1px solid #CBD5E1;font-size:14px;background:#fff;color:#0F172A}
+#ecran-liste .form-eval button{padding:8px 14px;border-radius:999px;border:none;background:#0F766E;color:#fff;font-weight:700;cursor:pointer}
+#ecran-liste .ts-rangees{--tc:#1D3FA8;--tf:#E0E7FF}
+[data-theme="dark"] #ecran-liste .ts-afaire{--tc:#FCD34D;--tf:rgba(245,158,11,.16)}
+[data-theme="dark"] #ecran-liste .ts-eval{--tc:#5EEAD4;--tf:rgba(20,184,166,.2)}
+[data-theme="dark"] #ecran-liste .ts-erreurs{--tc:#C4B5FD;--tf:rgba(139,92,246,.2)}
+[data-theme="dark"] #ecran-liste .ts-rangees{--tc:#A5B4FC;--tf:rgba(99,102,241,.2)}
+#ecran-liste .liste{margin-top:0}
+#ecran-liste .cal-bloc{margin:2px 0 10px;padding:8px 12px;border:1px solid #93C5FD;border-radius:12px;background:#EFF6FF;color:#1E3A8A;font-size:.92rem}
+#ecran-liste .cal-bloc summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+#ecran-liste .cal-ligne{margin:6px 0;padding:4px 8px;border-radius:8px;line-height:1.4}
+#ecran-liste .cal-ligne.jour{background:#1D4ED8;color:#fff;font-weight:700}
+#ecran-liste .cal-bloc .btn-petit{margin:6px 0 2px;width:100%;white-space:normal;text-align:center}
+[data-theme="dark"] #ecran-liste .cal-bloc{background:rgba(59,130,246,.14);border-color:rgba(147,197,253,.4);color:#DBEAFE}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="entete">
+    <a class="marque" id="btn-retour-app" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
+    <span class="doux">🗂️ Mon casier</span>
+  </header>
+  <main aria-live="polite">
+    <section id="ecran-chargement" class="carte centre"><p>Chargement…</p></section>
+
+    <section id="ecran-erreur" class="carte cache">
+      <h1 id="erreur-titre"></h1>
+      <p id="erreur-texte"></p>
+    </section>
+
+    <section id="ecran-liste" class="carte cache">
+      <h1>Mon casier</h1>
+      <p class="doux">Ici, tu ranges les fiches et les devoirs que EdukaTchat te donne, pour les retrouver quand tu veux. Pour ranger une fiche : clique sur 🗂️ sous sa réponse dans le Sas.</p>
+
+      <div id="bloc-afaire" class="cache">
+        <h2 class="titre-section ts-afaire">📝 Devoirs à faire</h2>
+        <ul id="liste-afaire" class="liste"></ul>
+      </div>
+
+      <div id="bloc-eval">
+        <h2 class="titre-section ts-eval">📅 Mes évaluations à venir</h2>
+        <p class="doux">Dis-nous quand tu as un devoir ou une composition : dans le Sas, EdukaTchat te propose alors un calendrier de révision.</p>
+        <ul id="liste-eval" class="liste"></ul>
+        <div class="form-eval">
+          <select id="eval-matiere" aria-label="Matière"></select>
+          <select id="eval-genre" aria-label="Type"><option value="devoir">Devoir de classe</option><option value="composition">Composition</option><option value="interrogation">Interrogation</option></select>
+          <input type="date" id="eval-date" aria-label="Date">
+          <button type="button" id="eval-ajouter">Ajouter</button>
+        </div>
+        <p id="eval-msg" class="doux" style="color:#B91C1C;min-height:18px"></p>
+      </div>
+
+      <div id="bloc-erreurs" class="cache">
+        <h2 class="titre-section ts-erreurs">🔁 Mes erreurs à revoir</h2>
+        <p class="doux">Les notions que tu as ratées dans un devoir reviennent toutes seules : demain, puis dans 3, 7, 14 et 30 jours. Réussis 5 fois de suite et la notion est maîtrisée.</p>
+        <ul id="liste-erreurs" class="liste"></ul>
+      </div>
+
+      <h2 class="titre-section ts-rangees">🗂️ Mes fiches et devoirs rangés</h2>
+      <p id="liste-vide" class="doux cache">Ton casier est vide pour le moment.</p>
+      <ul id="liste-fiches" class="liste"></ul>
+      <p id="liste-compteur" class="doux" style="margin-top:10px;"></p>
+    </section>
+
+    <section id="ecran-fiche" class="carte cache">
+      <div class="no-print">
+        <button type="button" id="btn-retour-liste" class="lien-discret">← Retour à mon casier</button>
+        <h1 id="fiche-titre"></h1>
+        <p class="doux" id="fiche-meta"></p>
+      </div>
+      <article id="fiche-corps" class="fiche-corps"></article>
+      <div class="no-print">
+        <button type="button" id="btn-reviser" class="btn">🧠 Me réviser avec cette fiche</button>
+        <button type="button" id="btn-copier" class="btn btn-sec">Copier le texte</button>
+        <button type="button" id="btn-imprimer" class="btn btn-sec">Imprimer / Enregistrer en PDF</button>
+        <div id="zone-partage" class="cache">
+          <label for="p-salle">Partager cette fiche dans une salle d’étude</label>
+          <select id="p-salle"></select>
+          <button type="button" id="btn-partager-salle" class="btn btn-sec">👥 Partager dans cette salle</button>
+        </div>
+        <p id="p-aide" class="doux cache">Pour partager cette fiche avec des camarades, <a href="salle.html">crée une salle d’étude ou rejoins celle d’un camarade</a> : elle apparaîtra ensuite ici.</p>
+        <button type="button" id="btn-supprimer" class="lien-discret">Retirer de mon casier</button>
+        <p id="fiche-msg" class="erreur-msg" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive</footer>
+</div>
+<script src="casier.js?v=17"></script>
+</body>
+</html>
