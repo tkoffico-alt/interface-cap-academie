@@ -41,7 +41,7 @@
         document.getElementById('push-non').onclick = couper;
     }
     function bloque() {
-        dessiner('<p><strong>Notifications bloquées</strong></p><p class="petit">Ton navigateur les refuse pour ce site. Pour les activer : ouvre les réglages du site (le cadenas à côté de l\'adresse) puis « Notifications ».</p>');
+        dessiner('<p><strong>Notifications bloquées</strong></p><p class="petit">Ton navigateur les refuse pour ce site. Pour les débloquer dans Chrome : menu ⋮ › Paramètres › Paramètres des sites › Notifications, appuie sur edukatchat.org et choisis « Autoriser ». Puis recharge cette page.</p>');
     }
     function pourIphone() {
         dessiner('<p><strong>Sur iPhone</strong></p><p class="petit">Ajoute d\'abord EdukaTchat à l\'écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil »), ouvre-le depuis l\'icône, puis reviens ici pour activer les notifications.</p>');
