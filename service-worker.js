@@ -15,7 +15,7 @@
 // style.css pour forcer les appareils déjà installés à récupérer la
 // nouvelle version (sinon ils resteraient sur une version mise en cache).
 
-const CACHE_VERSION = 'edukatchat-shell-v361';
+const CACHE_VERSION = 'edukatchat-shell-v362';
 
 // ❖ Images (schémas, illustrations) : cache d'abord (09/11/2026), pour économiser les données mobiles de l'élève —
 // un schéma déjà vu ne se retélécharge plus et reste visible hors connexion. Cache SÉPARÉ de la coquille
@@ -105,5 +105,37 @@ self.addEventListener('fetch', (event) => {
                 return reponse;
             })
             .catch(() => caches.match(event.request))
+    );
+});
+
+// ❖ Notifications push (06/12/2026, essai « défi de la semaine ») : le serveur envoie {titre, corps, url, tag} ;
+// aucune donnée personnelle. Un appui ouvre (ou ramène au premier plan) la page indiquée, sur ce site uniquement.
+self.addEventListener('push', (event) => {
+    let d = {};
+    try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
+    event.waitUntil(self.registration.showNotification(d.titre || 'EdukaTchat', {
+        body: d.corps || '',
+        icon: '/icon-192.png',
+        badge: '/favicon.png',
+        tag: d.tag || 'edukatchat',
+        lang: 'fr',
+        data: { url: d.url || '/' }
+    }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    let cible = new URL('/', self.location.origin);
+    try {
+        const u = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin);
+        if (u.origin === self.location.origin) cible = u;   // jamais de lien vers un autre site
+    } catch (e) {}
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((fenetres) => {
+            for (const f of fenetres) {
+                if (f.url.split('?')[0] === cible.href.split('?')[0] && 'focus' in f) return f.focus();
+            }
+            return self.clients.openWindow(cible.href);
+        })
     );
 });
