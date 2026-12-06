@@ -49,15 +49,21 @@
     function erreur(msg) {
         var p = boite.querySelector('.push-txt');
         if (p) p.insertAdjacentHTML('beforeend', '<p class="petit" style="color:var(--ko)">' + esc(msg) + '</p>');
-        var b = document.getElementById('push-oui'); if (b) b.disabled = false;
+        var b = document.getElementById('push-oui'); if (b) { b.disabled = false; b.textContent = '🔔 Me prévenir chaque lundi'; }
     }
 
     async function activer() {
-        var bouton = document.getElementById('push-oui'); if (bouton) bouton.disabled = true;
+        var bouton = document.getElementById('push-oui'); if (bouton) { bouton.disabled = true; bouton.textContent = 'Un instant…'; }
         try {
             // La permission est demandée D'ABORD, directement au clic (exigé par Safari et Firefox).
             var perm = await Notification.requestPermission();
-            if (perm !== 'granted') { if (perm === 'denied') bloque(); else proposer(); return; }
+            if (perm !== 'granted') {
+                if (perm === 'denied') { bloque(); return; }
+                // « default » : le navigateur n'a pas affiché la demande (fréquent dans l'onglet intégré ouvert depuis WhatsApp).
+                proposer();
+                erreur('Ton navigateur n\'a pas affiché la demande d\'autorisation. Ouvre cette page directement dans Chrome (menu ⋮ puis « Ouvrir dans Chrome »), puis réessaie.');
+                return;
+            }
             var reg = await navigator.serviceWorker.register('/service-worker.js');
             await navigator.serviceWorker.ready;
             var rc = await fetch(API + '/cle'); var jc = await rc.json();
