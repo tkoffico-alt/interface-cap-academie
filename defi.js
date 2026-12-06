@@ -230,7 +230,7 @@
       var moi = (j.pseudo !== null && j.pseudo === etat.pseudo);
       var li = document.createElement('li');
       li.className = 'rang' + (moi ? ' moi' : '');
-      var rang = document.createElement('span'); rang.className = 'rang-n'; rang.textContent = rangTexte(j.rang);
+      var rang = document.createElement('span'); rang.className = 'rang-n' + (j.rang <= 3 ? ' m' + j.rang : ''); rang.textContent = j.rang; rang.setAttribute('aria-label', rangTexte(j.rang));
       var nom = document.createElement('span'); nom.className = 'rang-nom' + (j.masque ? ' masque' : '');
       nom.textContent = j.masque ? 'Pseudonyme masqué' : (j.pseudo + (moi ? ' (toi)' : ''));
       var score = document.createElement('span'); score.className = 'rang-score'; score.textContent = j.score + '/' + d.nb_questions;
