@@ -11,5 +11,6 @@ Disallow: /relais.html
 Disallow: /emploi-du-temps.html
 Disallow: /essai-enseignant.html
 Disallow: /defi.html
+Disallow: /bulletin.html
 
 Sitemap: https://edukatchat.org/sitemap.xml
