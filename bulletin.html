@@ -7,6 +7,7 @@
 <title>Bulletin et priorités — EdukaTchat</title>
 <link rel="icon" href="favicon.png">
 <style>
+  [hidden]{display:none !important}
   body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f7ff;margin:0;padding:1rem;color:#0f1b3d}
   .boite{max-width:620px;margin:1rem auto;background:#fff;border-radius:18px;padding:1.5rem 1.2rem;box-shadow:0 8px 30px rgba(29,63,168,.12)}
   .logo{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
@@ -73,7 +74,7 @@
     </div>
     <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
     <input id="photoGal" type="file" accept="image/*" hidden>
-    <div id="apercuPhoto" class="apercu" hidden><img id="miniature" alt="Aperçu de la photo choisie"><span class="petit" id="nomPhoto"></span></div>
+    <div id="apercuPhoto" class="apercu" hidden><img id="miniature" alt="Aperçu de la photo choisie" hidden><span class="petit" id="nomPhoto"></span></div>
     <button id="lire">Lire le bulletin</button>
     <div class="err" id="err2"></div>
     <p class="petit">La photo n'est jamais conservée : elle sert uniquement à lire les chiffres, puis elle est oubliée.</p>
@@ -112,16 +113,21 @@
       .then(function(r){if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();});
   }
 
-  // Photo allégée (côté navigateur) : plus rapide à envoyer, et toujours lisible.
-  function reduire(fichier){
-    return new Promise(function(ok){
-      if(!fichier.type||fichier.type.indexOf('image/')!==0||typeof createImageBitmap!=='function'){ok(fichier);return;}
+  // Photo préparée par le navigateur : version allégée pour l'envoi + petite vignette d'aperçu.
+  // Si le navigateur ne sait pas lire l'image (format non pris en charge), on le dit tout de suite.
+  function preparer(fichier){
+    return new Promise(function(ok,ko){
+      if(typeof createImageBitmap!=='function'){ok({blob:fichier,vignette:''});return;}
       createImageBitmap(fichier).then(function(img){
-        var m=2000,k=Math.min(1,m/Math.max(img.width,img.height));
+        var k=Math.min(1,2000/Math.max(img.width,img.height));
         var c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        c.toBlob(function(b){ok(b||fichier);},'image/jpeg',0.88);
-      }).catch(function(){ok(fichier);});
+        var t=document.createElement('canvas'),kv=Math.min(1,160/Math.max(img.width,img.height));
+        t.width=Math.max(1,Math.round(img.width*kv));t.height=Math.max(1,Math.round(img.height*kv));
+        t.getContext('2d').drawImage(img,0,0,t.width,t.height);
+        var vignette=t.toDataURL('image/jpeg',0.7);
+        c.toBlob(function(b){ok({blob:b||fichier,vignette:vignette});},'image/jpeg',0.88);
+      }).catch(function(){ko(new Error('format'));});
     });
   }
 
@@ -164,31 +170,37 @@
   }
 
   // ---- étape 2 : photo (appareil photo ou galerie) ----
-  var fichier=null,urlApercu='';
+  var pret=null,jeton=0;
   function choisir(champ,autre){
     champ.onchange=function(){
       var f=champ.files&&champ.files[0];
       if(!f)return;
-      autre.value='';fichier=f;
-      if(urlApercu){try{URL.revokeObjectURL(urlApercu);}catch(e){}}
-      try{urlApercu=URL.createObjectURL(f);$('miniature').src=urlApercu;}catch(e){urlApercu='';}
-      $('nomPhoto').textContent='Photo choisie ('+Math.max(1,Math.round(f.size/1024))+' Ko). Vérifiez qu\'elle est nette, puis lisez-la.';
-      $('apercuPhoto').hidden=false;$('err2').textContent='';
+      autre.value='';pret=null;var moi=++jeton;
+      $('err2').textContent='';$('apercuPhoto').hidden=false;$('miniature').hidden=true;$('lire').disabled=true;
+      $('nomPhoto').textContent='Préparation de la photo…';
+      preparer(f).then(function(p){
+        if(moi!==jeton)return;
+        pret=p;$('lire').disabled=false;
+        if(p.vignette){$('miniature').src=p.vignette;$('miniature').hidden=false;}
+        $('nomPhoto').textContent='Photo prête ('+Math.max(1,Math.round(p.blob.size/1024))+' Ko). Vérifiez qu\'elle est nette, puis lisez-la.';
+      }).catch(function(){
+        if(moi!==jeton)return;
+        champ.value='';$('lire').disabled=false;$('apercuPhoto').hidden=true;
+        $('err2').textContent='Cette photo ne peut pas être lue (format non pris en charge). Utilisez « Prendre une photo », ou choisissez une photo au format JPG ou PNG.';
+      });
     };
   }
   choisir($('photoCam'),$('photoGal'));choisir($('photoGal'),$('photoCam'));
   $('btnCamera').onclick=function(){$('photoCam').click();};
   $('btnGalerie').onclick=function(){$('photoGal').click();};
-  function oublierPhoto(){fichier=null;$('photoCam').value='';$('photoGal').value='';$('apercuPhoto').hidden=true;$('miniature').removeAttribute('src');}
+  function oublierPhoto(){pret=null;jeton++;$('photoCam').value='';$('photoGal').value='';$('apercuPhoto').hidden=true;$('miniature').removeAttribute('src');}
   $('lire').onclick=function(){
-    var f=fichier;
     $('err2').textContent='';
-    if(!f){$('err2').textContent='Prenez ou choisissez d\'abord la photo du bulletin.';return;}
+    if(!pret){$('err2').textContent='Prenez ou choisissez d\'abord la photo du bulletin.';return;}
     $('lire').disabled=true;$('lire').textContent='Lecture en cours…';
-    reduire(f).then(function(blob){
-      var fd=new FormData();fd.append('matricule',matricule);fd.append('photo',blob,'bulletin.jpg');
-      return fetch(API+'/lire_photo',{method:'POST',body:fd}).then(function(r){
-        if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();});
+    var fd=new FormData();fd.append('matricule',matricule);fd.append('photo',pret.blob,'bulletin.jpg');
+    fetch(API+'/lire_photo',{method:'POST',body:fd}).then(function(r){
+      if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();
     }).then(function(d){
       $('lire').disabled=false;$('lire').textContent='Lire le bulletin';
       if(d.status==='apercu'||d.status==='a_corriger'){bulletin=d.bulletin;oublierPhoto();afficherTableau(d);}
