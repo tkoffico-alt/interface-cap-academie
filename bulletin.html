@@ -31,6 +31,10 @@
   td input{padding:.45rem;font-size:.95rem;border-radius:8px}
   td.n input{width:5.2rem}td.c input{width:3.4rem}td.x{width:2rem;text-align:right}
   td.nom input{min-width:6rem}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .deux button{margin:0;padding:.8rem .4rem;font-size:.95rem}
+  .apercu{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;background:#f3f7ff;border-radius:12px;padding:.6rem}
+  .apercu img{height:64px;width:64px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1}
   .retirer{width:auto;margin:0;padding:.3rem .5rem;background:none;color:#b91c1c;font-size:1.1rem;border:0}
   .ajout{width:auto;margin:.6rem 0 0;background:none;color:#1d3fa8;border:0;padding:0;text-decoration:underline;font-weight:600}
   .totaux{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.8rem}
@@ -62,8 +66,14 @@
     <div class="note">Cadrez le <b>tableau des disciplines en entier</b> (notes, coefficients, totaux), bien droit, sans reflet. Pas besoin de la photo d'identité ni du nom.</div>
     <label for="trimestre">Période</label>
     <select id="trimestre"><option value="T1">1er trimestre</option><option value="T2">2e trimestre</option><option value="T3">3e trimestre</option><option value="S1">1er semestre</option><option value="S2">2e semestre</option></select>
-    <label for="photo">Photo du bulletin</label>
-    <input id="photo" type="file" accept="image/*">
+    <label>Photo du bulletin</label>
+    <div class="deux">
+      <button type="button" class="second" id="btnCamera">📷 Prendre une photo</button>
+      <button type="button" class="second" id="btnGalerie">🖼️ Choisir dans la galerie</button>
+    </div>
+    <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="photoGal" type="file" accept="image/*" hidden>
+    <div id="apercuPhoto" class="apercu" hidden><img id="miniature" alt="Aperçu de la photo choisie"><span class="petit" id="nomPhoto"></span></div>
     <button id="lire">Lire le bulletin</button>
     <div class="err" id="err2"></div>
     <p class="petit">La photo n'est jamais conservée : elle sert uniquement à lire les chiffres, puis elle est oubliée.</p>
@@ -153,11 +163,27 @@
     };
   }
 
-  // ---- étape 2 : photo ----
+  // ---- étape 2 : photo (appareil photo ou galerie) ----
+  var fichier=null,urlApercu='';
+  function choisir(champ,autre){
+    champ.onchange=function(){
+      var f=champ.files&&champ.files[0];
+      if(!f)return;
+      autre.value='';fichier=f;
+      if(urlApercu){try{URL.revokeObjectURL(urlApercu);}catch(e){}}
+      try{urlApercu=URL.createObjectURL(f);$('miniature').src=urlApercu;}catch(e){urlApercu='';}
+      $('nomPhoto').textContent='Photo choisie ('+Math.max(1,Math.round(f.size/1024))+' Ko). Vérifiez qu\'elle est nette, puis lisez-la.';
+      $('apercuPhoto').hidden=false;$('err2').textContent='';
+    };
+  }
+  choisir($('photoCam'),$('photoGal'));choisir($('photoGal'),$('photoCam'));
+  $('btnCamera').onclick=function(){$('photoCam').click();};
+  $('btnGalerie').onclick=function(){$('photoGal').click();};
+  function oublierPhoto(){fichier=null;$('photoCam').value='';$('photoGal').value='';$('apercuPhoto').hidden=true;$('miniature').removeAttribute('src');}
   $('lire').onclick=function(){
-    var f=$('photo').files&&$('photo').files[0];
+    var f=fichier;
     $('err2').textContent='';
-    if(!f){$('err2').textContent='Choisissez d\'abord la photo du bulletin.';return;}
+    if(!f){$('err2').textContent='Prenez ou choisissez d\'abord la photo du bulletin.';return;}
     $('lire').disabled=true;$('lire').textContent='Lecture en cours…';
     reduire(f).then(function(blob){
       var fd=new FormData();fd.append('matricule',matricule);fd.append('photo',blob,'bulletin.jpg');
@@ -165,7 +191,7 @@
         if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();});
     }).then(function(d){
       $('lire').disabled=false;$('lire').textContent='Lire le bulletin';
-      if(d.status==='apercu'||d.status==='a_corriger'){bulletin=d.bulletin;afficherTableau(d);}
+      if(d.status==='apercu'||d.status==='a_corriger'){bulletin=d.bulletin;oublierPhoto();afficherTableau(d);}
       else{$('err2').textContent=d.message||'Lecture impossible. Réessayez avec une photo plus nette.';}
     }).catch(function(e){$('lire').disabled=false;$('lire').textContent='Lire le bulletin';$('err2').textContent=e.message||'Envoi impossible. Réessayez.';});
   };
@@ -251,7 +277,7 @@
     }).catch(function(e){$('valider').disabled=false;$('err3').textContent=e.message||'Connexion impossible.';});
   };
 
-  $('quitter').onclick=function(){matricule='';bulletin=null;$('code').value='';$('photo').value='';montrer('e1');};
+  $('quitter').onclick=function(){matricule='';bulletin=null;$('code').value='';oublierPhoto();montrer('e1');};
 })();
 </script>
 </body>
