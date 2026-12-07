@@ -29,7 +29,10 @@
   th,td{text-align:left;padding:.35rem .25rem;border-bottom:1px solid #e2e8f0}
   th{color:#475569;font-size:.8rem}
   td input{padding:.45rem;font-size:.95rem;border-radius:8px}
-  td.n input{width:5.2rem}td.c input{width:3.4rem}
+  td.n input{width:5.2rem}td.c input{width:3.4rem}td.x{width:2rem;text-align:right}
+  td.nom input{min-width:6rem}
+  .retirer{width:auto;margin:0;padding:.3rem .5rem;background:none;color:#b91c1c;font-size:1.1rem;border:0}
+  .ajout{width:auto;margin:.6rem 0 0;background:none;color:#1d3fa8;border:0;padding:0;text-decoration:underline;font-weight:600}
   .totaux{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.8rem}
   .totaux label{margin:0 0 .2rem;font-size:.8rem}
   .prio{display:flex;justify-content:space-between;gap:.6rem;background:#f3f7ff;border-radius:12px;padding:.7rem .8rem;margin:.5rem 0}
@@ -57,8 +60,8 @@
   <section id="e2" hidden>
     <h1>Photographiez le tableau du bulletin</h1>
     <div class="note">Cadrez le <b>tableau des disciplines en entier</b> (notes, coefficients, totaux), bien droit, sans reflet. Pas besoin de la photo d'identité ni du nom.</div>
-    <label for="trimestre">Trimestre</label>
-    <select id="trimestre"><option value="T1">1er trimestre</option><option value="T2">2e trimestre</option><option value="T3">3e trimestre</option></select>
+    <label for="trimestre">Période</label>
+    <select id="trimestre"><option value="T1">1er trimestre</option><option value="T2">2e trimestre</option><option value="T3">3e trimestre</option><option value="S1">1er semestre</option><option value="S2">2e semestre</option></select>
     <label for="photo">Photo du bulletin</label>
     <input id="photo" type="file" accept="image/*">
     <button id="lire">Lire le bulletin</button>
@@ -68,9 +71,11 @@
 
   <section id="e3" hidden>
     <h1>Relisez les chiffres</h1>
-    <p class="petit">Comparez avec le bulletin papier et corrigez ce qui est faux. Les totaux en bas doivent être ceux du bulletin.</p>
+    <p class="petit">Comparez avec le bulletin papier et corrigez ce qui est faux.</p>
     <div id="alertes"></div>
-    <table id="tab"><thead><tr><th>Matière</th><th>Note /20</th><th>Coef.</th></tr></thead><tbody></tbody></table>
+    <table id="tab"><thead><tr><th>Matière</th><th>Note /20</th><th>Coef.</th><th></th></tr></thead><tbody></tbody></table>
+    <button class="ajout" id="ajouter">+ Ajouter une matière oubliée</button>
+    <p class="petit">Une ligne en trop (par exemple un détail du Français) ? Retirez-la avec ✕. Les totaux ci-dessous sont facultatifs : laissez-les vides si votre bulletin ne les indique pas.</p>
     <div class="totaux">
       <div><label for="tc">Total coefficients</label><input id="tc" type="number" step="1" inputmode="numeric"></div>
       <div><label for="tp">Total des points</label><input id="tp" type="number" step="0.01" inputmode="decimal"></div>
@@ -166,58 +171,82 @@
   };
 
   // ---- étape 3 : relecture ----
+  function ligne(m){
+    var tr=document.createElement('tr');tr.dataset.rang=m.rang||'';
+    tr.innerHTML='<td class="nom"><input type="text" value="'+esc(m.nom)+'" aria-label="Matière"></td>'+
+      '<td class="n"><input type="number" step="0.01" inputmode="decimal" value="'+esc(m.note)+'" aria-label="Note"></td>'+
+      '<td class="c"><input type="number" step="1" inputmode="numeric" value="'+esc(m.coef)+'" aria-label="Coefficient"></td>'+
+      '<td class="x"><button class="retirer" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></td>';
+    tr.querySelector('.retirer').onclick=function(){tr.remove();};
+    return tr;
+  }
   function afficherTableau(d){
     var tb=$('tab').querySelector('tbody');tb.innerHTML='';
-    bulletin.matieres.forEach(function(m,i){
-      var tr=document.createElement('tr');tr.dataset.i=i;
-      tr.innerHTML='<td>'+esc(m.nom)+'</td><td class="n"><input type="number" step="0.01" inputmode="decimal" value="'+esc(m.note)+'"></td><td class="c"><input type="number" step="1" inputmode="numeric" value="'+esc(m.coef)+'"></td>';
-      tb.appendChild(tr);
-    });
+    bulletin.matieres.forEach(function(m){tb.appendChild(ligne(m));});
     $('tc').value=bulletin.total_coefs==null?'':bulletin.total_coefs;
     $('tp').value=bulletin.total_points==null?'':bulletin.total_points;
     $('mo').value=bulletin.moyenne==null?'':bulletin.moyenne;
     $('accord').checked=false;$('err3').textContent='';
     montrer('e3');
-    if(d.status==='a_corriger'){alertes(d.anomalies,true);}else{alertes([],false);}
+    alertes(d.status==='a_corriger'?d.anomalies:[],d.controle||niveau(lireFormulaire()));
   }
-  function alertes(liste,mauvais){
-    $('alertes').innerHTML=liste.length
-      ?'<div class="alerte"><b>À vérifier :</b><br>'+liste.map(esc).join('<br>')+'<br><span class="petit">Comparez avec le bulletin papier et corrigez les chiffres concernés.</span></div>'
-      :'<div class="ok">Les totaux correspondent au bulletin.</div>';
+  $('ajouter').onclick=function(){$('tab').querySelector('tbody').appendChild(ligne({nom:'',note:'',coef:'',rang:''}));};
+  function alertes(liste,niv){
+    if(liste.length){
+      $('alertes').innerHTML='<div class="alerte"><b>À vérifier :</b><br>'+liste.map(esc).join('<br>')+'<br><span class="petit">Comparez avec le bulletin papier et corrigez les chiffres concernés.</span></div>';
+    }else if(niv==='complet'){
+      $('alertes').innerHTML='<div class="ok">Les totaux correspondent au bulletin.</div>';
+    }else if(niv==='partiel'){
+      $('alertes').innerHTML='<div class="ok">La moyenne correspond (contrôle partiel : le bulletin n\'imprime pas tous les totaux). Relisez avec soin.</div>';
+    }else{
+      $('alertes').innerHTML='<div class="alerte">Ce bulletin n\'imprime ni totaux ni moyenne : aucun contrôle automatique n\'est possible. <b>Relisez chaque ligne avec soin</b> avant de valider.</div>';
+    }
   }
   function lireFormulaire(){
     var lignes=[].slice.call($('tab').querySelectorAll('tbody tr')).map(function(tr){
-      var m=bulletin.matieres[+tr.dataset.i],c=tr.querySelectorAll('input');
-      return {nom:m.nom,note:c[0].value,coef:c[1].value,rang:m.rang||''};
-    });
+      var c=tr.querySelectorAll('input');
+      return {nom:c[0].value.trim(),note:c[1].value,coef:c[2].value,rang:tr.dataset.rang||''};
+    }).filter(function(m){return m.nom||m.note!==''||m.coef!=='';});
     return {matieres:lignes,total_coefs:$('tc').value,total_points:$('tp').value,moyenne:$('mo').value,
-            moyenne_classe:bulletin.moyenne_classe,rang_general:bulletin.rang_general};
+            moyenne_classe:bulletin&&bulletin.moyenne_classe,rang_general:bulletin&&bulletin.rang_general};
   }
+  function num(v){var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;}
+  function niveau(b){
+    var n=[b.total_coefs,b.total_points,b.moyenne].filter(function(v){return num(v)!==null;}).length;
+    return n===3?'complet':(n>0?'partiel':'aucun');
+  }
+  // Même contrôle que le serveur : seuls les totaux imprimés sur le bulletin sont vérifiés.
   function verifierLocal(b){
     var a=[],sc=0,sp=0;
+    if(!b.matieres.length)return ['Ajoutez au moins une matière.'];
     b.matieres.forEach(function(m){
-      var n=parseFloat(String(m.note).replace(',','.')),c=parseFloat(String(m.coef).replace(',','.'));
-      if(isNaN(n)||isNaN(c)){a.push(m.nom+' : note ou coefficient manquant.');return;}
-      if(n<0||n>20)a.push(m.nom+' : la note doit être entre 0 et 20.');
+      var n=num(m.note),c=num(m.coef),nom=m.nom||'Une ligne';
+      if(!m.nom){a.push('Une ligne n\'a pas de nom de matière.');return;}
+      if(n===null||c===null){a.push(nom+' : note ou coefficient manquant.');return;}
+      if(n<0||n>20)a.push(nom+' : la note doit être entre 0 et 20.');
+      if(c<=0||c!==Math.round(c))a.push(nom+' : coefficient invalide.');
       sc+=c;sp+=n*c;
     });
-    var tc=parseFloat(b.total_coefs),tp=parseFloat(b.total_points),mo=parseFloat(b.moyenne);
-    if(isNaN(tc)||isNaN(tp)||isNaN(mo)){a.push('Les totaux ou la moyenne du bulletin sont manquants.');return a;}
-    if(sc!==tc)a.push('La somme des coefficients ('+fr(sc)+') ne correspond pas au total du bulletin ('+fr(tc)+').');
-    if(Math.abs(sp-tp)>TOL_PTS)a.push('La somme des totaux ('+fr(sp)+') ne correspond pas au total du bulletin ('+fr(tp)+').');
-    if(tc>0&&Math.abs(tp/tc-mo)>TOL_MOY)a.push('La moyenne recalculée ('+fr(tp/tc)+') ne correspond pas à la moyenne du bulletin ('+fr(mo)+').');
+    if(a.length)return a;
+    var tc=num(b.total_coefs),tp=num(b.total_points),mo=num(b.moyenne);
+    if(tc!==null&&sc!==tc)a.push('La somme des coefficients ('+fr(sc)+') ne correspond pas au total du bulletin ('+fr(tc)+').');
+    if(tp!==null&&Math.abs(sp-tp)>TOL_PTS)a.push('La somme des totaux ('+fr(sp)+') ne correspond pas au total du bulletin ('+fr(tp)+').');
+    if(mo!==null){
+      var pts=tp!==null?tp:sp,cfs=tc!==null?tc:sc,tol=niveau(b)==='complet'?TOL_MOY:0.05;
+      if(cfs>0&&Math.abs(pts/cfs-mo)>tol)a.push('La moyenne recalculée ('+fr(pts/cfs)+') ne correspond pas à la moyenne du bulletin ('+fr(mo)+').');
+    }
     return a;
   }
   $('valider').onclick=function(){
     $('err3').textContent='';
     var b=lireFormulaire(),a=verifierLocal(b);
-    if(a.length){alertes(a,true);$('err3').textContent='Corrigez d\'abord les chiffres signalés.';return;}
+    if(a.length){alertes(a,niveau(b));$('err3').textContent='Corrigez d\'abord les chiffres signalés.';return;}
     if(!$('accord').checked){$('err3').textContent='Cochez l\'autorisation pour enregistrer les notes.';return;}
     $('valider').disabled=true;
     api('/valider',{matricule:matricule,trimestre:$('trimestre').value,bulletin:b,consentement:true}).then(function(d){
       $('valider').disabled=false;
       if(d.status==='success'){afficherPlan(d,true);}
-      else if(d.status==='a_corriger'){alertes(d.anomalies||[],true);$('err3').textContent=d.message||'';}
+      else if(d.status==='a_corriger'){alertes(d.anomalies||[],niveau(b));$('err3').textContent=d.message||'';}
       else{$('err3').textContent=d.message||'Enregistrement impossible.';}
     }).catch(function(e){$('valider').disabled=false;$('err3').textContent=e.message||'Connexion impossible.';});
   };
