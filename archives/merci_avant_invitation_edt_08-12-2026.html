@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merci — Votre Code d'accès EdukaTchat</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f1f5f9;margin:0;padding:1.5rem;color:#0f172a}
+  .boite{max-width:480px;margin:2rem auto;background:#fff;border-radius:16px;padding:2rem 1.5rem;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center}
+  h1{font-size:1.3rem;margin:0 0 .5rem}
+  p{line-height:1.5;color:#334155}
+  .code{font-size:2rem;font-weight:800;letter-spacing:.08em;background:#ecfdf5;color:#047857;border:2px dashed #10b981;border-radius:12px;padding:1rem;margin:1.2rem 0;user-select:all}
+  button,a.btn{display:inline-block;background:#3b82f6;color:#fff;border:0;border-radius:10px;padding:.75rem 1.2rem;font-size:1rem;cursor:pointer;text-decoration:none;margin:.3rem}
+  a.btn.vert{background:#10b981}
+  button.enreg{background:#047857;font-weight:700;font-size:1.05rem;padding:.9rem 1.4rem}
+  button.sec{background:#e2e8f0;color:#0f172a}
+  .petit{font-size:.85rem;color:#64748b}
+  .enfant{border:1px solid #d1fae5;border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;background:#f0fdf4;text-align:left}
+  .enfant b{display:block;margin-bottom:.2rem}
+  .enfant .code{font-size:1.4rem;margin:.4rem 0;padding:.5rem}
+</style>
+</head>
+<body>
+<div class="boite" id="boite">
+  <h1>⏳ Confirmation de votre paiement…</h1>
+  <p>Merci ! Nous préparons votre Code d'accès. Cela prend quelques secondes.</p>
+</div>
+<script>
+(function(){
+  var API = 'https://api.edukatchat.org/api/paiement/code';
+  var p = new URLSearchParams(location.search);
+  var ref = p.get('reference') || p.get('trxref') || '';
+  var boite = document.getElementById('boite');
+  // ❖ 01/12/2026 : date lisible (2026-12-31 -> 31/12/2026)
+  function dateFr(d){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(d||''));return m?m[3]+'/'+m[2]+'/'+m[1]:String(d||'');}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  if(!ref){
+    boite.innerHTML = '<h1>Merci !</h1><p>Votre Code d\'accès vous est envoyé par WhatsApp. Sans nouvelle, écrivez-nous au +225 01 42 67 43 15.</p><a class="btn" href="/">Retour à EdukaTchat</a>';
+    return;
+  }
+  var essais = 0;
+  // ❖ 01/12/2026 : « Enregistrer mon code » (fichier texte) + « Partager » (WhatsApp, Notes…) pour ne jamais perdre le code.
+  function texteCodes(lignes, fin){
+    return 'EdukaTchat — Code d\'accès\n' + lignes.join('\n') + '\nValable jusqu\'au ' + fin + '\nÀ saisir dans votre espace sur https://edukatchat.org\nAide : +225 01 42 67 43 15';
+  }
+  function brancherEnregistrement(lignes, fin, nomFichier){
+    var texte = texteCodes(lignes, fin);
+    var bE = document.getElementById('enreg'), bP = document.getElementById('partager');
+    if(bE) bE.onclick = function(){
+      try{
+        var blob = new Blob([texte], {type:'text/plain;charset=utf-8'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = nomFichier;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);}, 4000);
+        bE.textContent = 'Code enregistré ✓';
+      }catch(e){
+        (navigator.clipboard ? navigator.clipboard.writeText(texte) : Promise.reject()).then(function(){bE.textContent='Code copié ✓';}).catch(function(){bE.textContent='Notez le code ci-dessus';});
+      }
+    };
+    if(bP){
+      if(navigator.share){
+        bP.onclick = function(){ navigator.share({title:'Mon code EdukaTchat', text:texte}).catch(function(){}); };
+      } else { bP.style.display = 'none'; }
+    }
+  }
+  var BOUTONS_ENREG = '<div><button id="enreg" class="enreg">💾 Enregistrer mon code</button><br><button id="partager" class="sec">📤 Me l\'envoyer (WhatsApp, Notes…)</button></div>';
+  function afficherFamille(enfants, fin){
+    fin = dateFr(fin);
+    var cartes = enfants.map(function(e){
+      if(e.renouvele || !e.sceau){
+        return '<div class="enfant"><b>' + esc(e.prenom) + '</b><p class="petit">Abonnement prolongé : son Code d\'accès habituel reste le même.</p></div>';
+      }
+      return '<div class="enfant"><b>' + esc(e.prenom) + '</b><div class="code">' + esc(e.sceau) + '</div></div>';
+    }).join('');
+    boite.innerHTML = '<h1>✅ Paiement confirmé — merci !</h1>' +
+      '<p>Voici l\'état de chaque enfant :</p>' + cartes +
+      '<p>Valables jusqu\'au <b>' + esc(fin) + '</b>.<br>Chaque enfant entre son propre code dans l\'Espace Élève sur EdukaTchat.</p>' +
+      BOUTONS_ENREG +
+      '<a class="btn vert" href="/">Aller sur EdukaTchat</a>' +
+      '<p class="petit">Notez bien chaque code avec le prénom de l\'enfant : il sert aussi de clé pour son Carnet de progression. Les codes vous sont aussi envoyés par WhatsApp.</p>';
+    var lignes = enfants.filter(function(e){return e.sceau && !e.renouvele;}).map(function(e){return e.prenom + ' : ' + e.sceau;});
+    if(lignes.length){ brancherEnregistrement(lignes, fin, 'EdukaTchat_codes.txt'); }
+    else { var z = document.getElementById('enreg'); if(z && z.parentNode) z.parentNode.style.display='none'; }
+  }
+  function afficherRenouvellement(fin){
+    fin = dateFr(fin);
+    boite.innerHTML = '<h1>✅ Paiement confirmé — merci !</h1>' +
+      '<p>Votre abonnement est prolongé jusqu\'au <b>' + esc(fin) + '</b>.</p>' +
+      '<p>Votre Code d\'accès <b>reste le même</b> : utilisez celui que vous avez déjà. Pour votre sécurité, il ne s\'affiche pas ici ; il vous est aussi envoyé par WhatsApp et par e-mail.</p>' +
+      '<a class="btn vert" href="/">Aller sur EdukaTchat</a>' +
+      '<p class="petit">Code introuvable ? Écrivez-nous au +225 01 42 67 43 15 en indiquant votre numéro.</p>';
+  }
+  function afficher(sceau, fin){
+    fin = dateFr(fin);
+    var esp = sceau.indexOf('ENS-') === 0 ? 'l\'Espace Enseignant' : 'l\'Espace Élève (Académie / Espace de Préparation)';
+    boite.innerHTML = '<h1>✅ Paiement confirmé — merci !</h1>' +
+      '<p>Voici votre Code d\'accès :</p><div class="code" id="code">' + esc(sceau) + '</div>' +
+      '<button id="copier" class="sec">Copier le code</button>' + BOUTONS_ENREG +
+      '<p>Valable jusqu\'au <b>' + esc(fin) + '</b>.<br>Entrez-le dans ' + esc(esp) + ' sur EdukaTchat.</p>' +
+      '<a class="btn vert" href="/">Aller sur EdukaTchat</a>' +
+      '<p class="petit">Conservez-le précieusement : sans lui, impossible de retrouver votre espace. Il sert aussi de clé pour le Carnet de progression. Si vous avez donné un numéro, il vous est aussi envoyé par WhatsApp.</p>';
+    document.getElementById('copier').onclick = function(){
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(sceau) : Promise.reject()).then(function(){b.textContent='Copié ✓';}).catch(function(){b.textContent='Sélectionnez le code ci-dessus';});
+    };
+    brancherEnregistrement(['Code d\'accès : ' + sceau], fin, 'EdukaTchat_code_' + sceau + '.txt');
+  }
+  function interroger(){
+    essais++;
+    fetch(API + '?reference=' + encodeURIComponent(ref)).then(function(r){return r.json();}).then(function(d){
+      if(d.status === 'success'){ if(d.enfants && d.enfants.length > 1){ afficherFamille(d.enfants, d.date_fin); } else if(d.renouvellement || !d.sceau){ afficherRenouvellement(d.date_fin); } else { afficher(d.sceau, d.date_fin); } return; }
+      if(d.status === 'error'){ fin(); return; }
+      if(essais < 20){ setTimeout(interroger, 3000); } else { fin(); }
+    }).catch(function(){ if(essais < 20){ setTimeout(interroger, 3000); } else { fin(); } });
+  }
+  function fin(){
+    boite.innerHTML = '<h1>Paiement reçu — merci !</h1><p>Votre Code d\'accès est en cours d\'envoi par WhatsApp. S\'il n\'arrive pas dans quelques minutes, écrivez-nous au +225 01 42 67 43 15 en indiquant votre numéro.</p><a class="btn" href="/">Retour à EdukaTchat</a>';
+  }
+  interroger();
+})();
+</script>
+</body>
+</html>

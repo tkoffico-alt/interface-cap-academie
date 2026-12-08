@@ -15,6 +15,8 @@
   button.enreg{background:#047857;font-weight:700;font-size:1.05rem;padding:.9rem 1.4rem}
   button.sec{background:#e2e8f0;color:#0f172a}
   .petit{font-size:.85rem;color:#64748b}
+  .etape-edt{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:.7rem .9rem;margin:1rem 0;text-align:left;font-size:.92rem;color:#1e3a8a;line-height:1.5}
+  .etape-edt b{display:block;margin-bottom:.2rem}
   .enfant{border:1px solid #d1fae5;border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;background:#f0fdf4;text-align:left}
   .enfant b{display:block;margin-bottom:.2rem}
   .enfant .code{font-size:1.4rem;margin:.4rem 0;padding:.5rem}
@@ -39,6 +41,9 @@
     return;
   }
   var essais = 0;
+  // ❖ 08/12/2026 : l'emploi du temps n'est plus demandé avant le paiement ; on invite le parent à le faire maintenant.
+  var ETAPE_EDT = '<div class="etape-edt"><b>📅 Dernière étape : 2 minutes</b>Sur EdukaTchat, entrez le code, puis touchez le bouton 📅 à côté de la zone de message et prenez en photo l\'emploi du temps de la classe. L\'Académie organisera les révisions autour des vrais cours.</div>';
+  var ETAPE_EDT_FAMILLE = '<div class="etape-edt"><b>📅 Dernière étape : 2 minutes par enfant</b>Chaque enfant entre son propre code sur EdukaTchat, puis touche le bouton 📅 à côté de la zone de message et prend en photo l\'emploi du temps de sa classe.</div>';
   // ❖ 01/12/2026 : « Enregistrer mon code » (fichier texte) + « Partager » (WhatsApp, Notes…) pour ne jamais perdre le code.
   function texteCodes(lignes, fin){
     return 'EdukaTchat — Code d\'accès\n' + lignes.join('\n') + '\nValable jusqu\'au ' + fin + '\nÀ saisir dans votre espace sur https://edukatchat.org\nAide : +225 01 42 67 43 15';
@@ -76,6 +81,7 @@
     boite.innerHTML = '<h1>✅ Paiement confirmé — merci !</h1>' +
       '<p>Voici l\'état de chaque enfant :</p>' + cartes +
       '<p>Valables jusqu\'au <b>' + esc(fin) + '</b>.<br>Chaque enfant entre son propre code dans l\'Espace Élève sur EdukaTchat.</p>' +
+      ETAPE_EDT_FAMILLE +
       BOUTONS_ENREG +
       '<a class="btn vert" href="/">Aller sur EdukaTchat</a>' +
       '<p class="petit">Notez bien chaque code avec le prénom de l\'enfant : il sert aussi de clé pour son Carnet de progression. Les codes vous sont aussi envoyés par WhatsApp.</p>';
@@ -98,6 +104,7 @@
       '<p>Voici votre Code d\'accès :</p><div class="code" id="code">' + esc(sceau) + '</div>' +
       '<button id="copier" class="sec">Copier le code</button>' + BOUTONS_ENREG +
       '<p>Valable jusqu\'au <b>' + esc(fin) + '</b>.<br>Entrez-le dans ' + esc(esp) + ' sur EdukaTchat.</p>' +
+      (sceau.indexOf('ELV-') === 0 ? ETAPE_EDT : '') +
       '<a class="btn vert" href="/">Aller sur EdukaTchat</a>' +
       '<p class="petit">Conservez-le précieusement : sans lui, impossible de retrouver votre espace. Il sert aussi de clé pour le Carnet de progression. Si vous avez donné un numéro, il vous est aussi envoyé par WhatsApp.</p>';
     document.getElementById('copier').onclick = function(){

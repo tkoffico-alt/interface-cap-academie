@@ -735,6 +735,34 @@ function fermerPlanningModal() {
     document.getElementById('planning-modal').classList.remove('active');
     const zoneRel = document.getElementById('planning-relecture');
     if (zoneRel) zoneRel.style.display = 'none';
+    try { majInvitationEdt(); } catch (e) { /* bandeau facultatif */ }
+}
+
+// ❖ 08/12/2026 : INVITATION À ENVOYER L'EMPLOI DU TEMPS (après paiement) ❖
+// L'abonnement ne demande plus la photo avant de payer. Tant que l'élève n'a pas d'emploi du temps enregistré,
+// un bandeau l'y invite dans le Sas. « Plus tard » le cache pour la session ; il revient à la visite suivante.
+function masquerInvitationEdt() {
+    const b = document.getElementById('sas-invitation-edt');
+    if (b) b.style.display = 'none';
+    try { sessionStorage.setItem('eduka_edt_invit_masquee', '1'); } catch (e) { /* stockage indisponible */ }
+}
+async function majInvitationEdt() {
+    const b = document.getElementById('sas-invitation-edt');
+    if (!b) return;
+    let sceau = '';
+    try { sceau = localStorage.getItem('eduka_sceau') || ''; } catch (e) {}
+    let masquee = false;
+    try { masquee = sessionStorage.getItem('eduka_edt_invit_masquee') === '1'; } catch (e) {}
+    if (!/^ELV-/i.test(sceau) || masquee) { b.style.display = 'none'; return; }
+    try {
+        const r = await fetch('https://api.edukatchat.org/api/planning/consulter', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ matricule: sceau })
+        });
+        const d = await r.json();
+        // On n'affiche le bandeau que si le serveur confirme qu'aucun emploi du temps n'existe (en cas de doute : rien).
+        b.style.display = (d.status === 'success' && Array.isArray(d.creneaux) && d.creneaux.length === 0) ? 'block' : 'none';
+    } catch (e) { b.style.display = 'none'; }
 }
 
 // =======================================================================
@@ -797,7 +825,7 @@ function parentAboEtape(etape) {
     } else if (etape === 'progression') {
         cible = 'parent-abo-etape-progression';
         preAboSousEcran('a');
-        texte = 'ÉTAPE 3 / 5';
+        texte = 'ÉTAPE 3 / 4';
     } else if (etape === 'tally') {
         cible = 'parent-abo-etape-tally';
         texte = 'ÉTAPE 3 / 3';
@@ -818,11 +846,11 @@ function preAboSousEcran(nom) {
     if (b) b.style.display = (nom === 'b') ? '' : 'none';
     if (c && nom !== 'c') c.style.display = 'none';
     const ind = document.getElementById('parent-abo-indicateur');
-    if (ind) ind.textContent = 'ÉTAPE ' + ({ a: 3, b: 4, c: 5 }[nom] || 3) + ' / 5';
+    if (ind) ind.textContent = 'ÉTAPE ' + ({ a: 3, b: 4 }[nom] || 3) + ' / 4';
     const fb = document.getElementById('pre-abo-feedback');
     if (fb && nom !== 'c') fb.textContent = '';
 }
-function preAboAllerPhoto() {
+function preAboAllerPaiement() {
     const telephone = document.getElementById('pre-abo-telephone').value.trim();
     const nomEleve = document.getElementById('pre-abo-nom-eleve').value.trim();
     const feedback = document.getElementById('pre-abo-feedback');
@@ -833,7 +861,35 @@ function preAboAllerPhoto() {
         const rf = preAboEnfantsFamille(nomEleve);
         if (rf.erreur) { erreur(rf.erreur); return; }
     }
+    // ❖ 08/12/2026 : plus de photo avant le paiement. On affiche un récapitulatif, puis durée et paiement.
+    const recap = document.getElementById('pre-abo-recap');
+    if (recap) {
+        const nb = preAboMode === 'famille' ? preAboEnfantsFamille(nomEleve).enfants : null;
+        recap.textContent = (nb && nb.length > 1)
+            ? ('Enfants : ' + nb.map(e => (e.prenom + ' ' + e.nom).trim()).join(', ') + ' · WhatsApp du parent : ' + telephone)
+            : ('Élève : ' + nomEleve + ' · WhatsApp du parent : ' + telephone);
+    }
     preAboSousEcran('b');
+}
+// ❖ 08/12/2026 : paiement direct (l'emploi du temps se renseigne après, dans l'Espace Élève, bouton 📅).
+async function preAboPayerDirect() {
+    const telephone = document.getElementById('pre-abo-telephone').value.trim();
+    const nomEleve = document.getElementById('pre-abo-nom-eleve').value.trim();
+    const feedback = document.getElementById('pre-abo-feedback');
+    const bouton = document.getElementById('btn-pre-abo-payer');
+    if (!telephone) { feedback.textContent = 'Le numéro WhatsApp du parent est requis.'; feedback.style.color = '#F59E0B'; return; }
+    if (!nomEleve) { feedback.textContent = "Le nom de l'élève est requis."; feedback.style.color = '#F59E0B'; return; }
+    if (preAboMode === 'famille') {
+        const rf = preAboEnfantsFamille(nomEleve);
+        if (rf.erreur) { feedback.textContent = rf.erreur; feedback.style.color = '#F59E0B'; return; }
+    }
+    if (bouton) bouton.disabled = true;
+    feedback.textContent = 'Ouverture du paiement...';
+    feedback.style.color = '#10B981';
+    let ok = false;
+    try { ok = await preAboOuvrirPaiement(nomEleve, telephone, feedback); }
+    catch (err) { feedback.textContent = 'Le réseau est instable. Réessayez dans un instant.'; feedback.style.color = '#F87171'; }
+    if (!ok && bouton) bouton.disabled = false;
 }
 function preAboRetour() {
     if (preAboSousCourant === 'c') { preAboReprendrePhoto(); return; }
@@ -1101,6 +1157,8 @@ async function preAboOuvrirPaiement(nomEleve, telephone, feedback) {
     return await ouvrirPaiementAbonnement(donnees, feedback);
 }
 
+// ❖ 08/12/2026 : le parcours ne demande plus la photo avant le paiement. Les fonctions de relecture ci-dessous
+// (preAboValiderEtPayer, envoyerPhotoPreAbonnement…) sont conservées mais ne sont plus appelées par l'écran.
 // ❖ RELECTURE DU PLANNING PAR LE PARENT AVANT PAIEMENT (27/10/2026) ❖
 function preAboAfficherRelecture(creneaux) {
     relectureAfficher('pre-abo', creneaux);
@@ -9304,3 +9362,15 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () { try { ouvrirEnseignantAboModal(); } catch (e) { /* jamais bloquant */ } }, 500);
     } catch (e) { /* jamais bloquant */ }
 });
+
+// ❖ 08/12/2026 : le bandeau « emploi du temps » se met à jour à chaque entrée dans un espace (le code peut venir d'être saisi).
+(function () {
+    if (typeof openSpace !== 'function') return;
+    const ouvrirOriginal = openSpace;
+    openSpace = async function () {
+        const retour = await ouvrirOriginal.apply(this, arguments);
+        try { majInvitationEdt(); } catch (e) { /* facultatif */ }
+        return retour;
+    };
+    document.addEventListener('DOMContentLoaded', function () { try { majInvitationEdt(); } catch (e) {} });
+})();
