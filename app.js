@@ -1090,7 +1090,9 @@ async function preAboApercuTarif() {
     const premier = ((document.getElementById('pre-abo-nom-eleve') || {}).value || '').trim();
     const fam = preAboMode === 'famille';
     const duree = (document.getElementById('pre-abo-duree') || {}).value || 'mensuel';
+    const noteTarif = document.getElementById('pre-abo-note-tarif');
     if (zone) zone.style.display = 'none';
+    if (noteTarif && !fam) noteTarif.style.display = '';   // ❖ 08/12/2026 : la note générale revient si le tarif réel n'est pas affiché
     if (tel.replace(/\D/g, '').length < 10 || !premier || (!fam && duree !== 'mensuel')) { return; }
     const noms = [premier];
     if (fam) document.querySelectorAll('#pre-abo-enfants-sup .pre-abo-enfant-nom').forEach(i => { if (i.value.trim()) noms.push(i.value.trim()); });
@@ -1110,6 +1112,7 @@ async function preAboApercuTarif() {
             const rg = e.rang === 1 ? '' : ' (' + e.rang + (e.rang === 2 ? 'ᵉ' : 'ᵉ') + ' enfant du numéro' + (e.rang === 2 ? ', −15 %' : ', −25 %') + ')';
             zone.textContent = 'Tarif pour cet élève : ' + f(e.montant) + ' FCFA' + rg;
             zone.style.display = 'block';
+            if (noteTarif) noteTarif.style.display = 'none';   // le tarif réel est affiché : la note générale devient redondante
         }
     } catch (err) { /* silencieux : le prix de base reste affiché */ }
 }
