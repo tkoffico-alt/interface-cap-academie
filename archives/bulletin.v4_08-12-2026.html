@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bulletin et priorités — EdukaTchat</title>
+<link rel="icon" href="favicon.png">
+<style>
+  [hidden]{display:none !important}
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f3f7ff;margin:0;padding:1rem;color:#0f1b3d}
+  .boite{max-width:620px;margin:1rem auto;background:#fff;border-radius:18px;padding:1.5rem 1.2rem;box-shadow:0 8px 30px rgba(29,63,168,.12)}
+  .logo{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem}
+  .logo img{height:44px}
+  .logo b{font-size:1.2rem}
+  h1{font-size:1.2rem;margin:.2rem 0 .6rem}
+  label{display:block;font-weight:600;margin:.8rem 0 .25rem;font-size:.95rem}
+  input[type=text],input[type=number],select{width:100%;box-sizing:border-box;padding:.7rem;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1rem;background:#fff}
+  button{margin-top:1rem;width:100%;background:#1d3fa8;color:#fff;border:0;border-radius:10px;padding:.85rem;font-size:1rem;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  button.second{background:#fff;color:#1d3fa8;border:1.5px solid #1d3fa8}
+  .lien{background:none;color:#1d3fa8;border:0;width:auto;margin:.8rem 0 0;padding:0;text-decoration:underline;font-weight:600}
+  .lien.rouge{color:#b91c1c}
+  .err{color:#b91c1c;margin-top:.7rem;min-height:1.2em;line-height:1.4}
+  .petit{font-size:.85rem;color:#64748b;line-height:1.45}
+  .note{background:#f3f7ff;border-radius:12px;padding:.8rem;margin:.8rem 0;font-size:.92rem;line-height:1.45}
+  .alerte{background:#fff7ed;border:1.5px solid #fdba74;border-radius:12px;padding:.8rem;margin:.8rem 0;font-size:.92rem;line-height:1.5;color:#9a3412}
+  .ok{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:.8rem;margin:.8rem 0;font-size:.92rem;color:#047857}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.5rem}
+  th,td{text-align:left;padding:.35rem .25rem;border-bottom:1px solid #e2e8f0}
+  th{color:#475569;font-size:.8rem}
+  td input{padding:.45rem;font-size:.95rem;border-radius:8px}
+  td.n input{width:5.2rem}td.c input{width:3.4rem}td.x{width:2rem;text-align:right}
+  td.nom input{min-width:6rem}
+  .deux{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .deux button{margin:0;padding:.8rem .4rem;font-size:.95rem}
+  .apercu{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;background:#f3f7ff;border-radius:12px;padding:.6rem}
+  .apercu img{height:64px;width:64px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1}
+  .retirer{width:auto;margin:0;padding:.3rem .5rem;background:none;color:#b91c1c;font-size:1.1rem;border:0}
+  .ajout{width:auto;margin:.6rem 0 0;background:none;color:#1d3fa8;border:0;padding:0;text-decoration:underline;font-weight:600}
+  .totaux{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-top:.8rem}
+  .totaux label{margin:0 0 .2rem;font-size:.8rem}
+  .prio{display:flex;justify-content:space-between;gap:.6rem;background:#f3f7ff;border-radius:12px;padding:.7rem .8rem;margin:.5rem 0}
+  .prio b{display:block}
+  .prio .g{color:#047857;font-weight:700;white-space:nowrap}
+  .case{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0 0;font-weight:400;font-size:.9rem;line-height:1.4}
+  .case input{margin-top:.2rem;width:auto}
+</style>
+</head>
+<body>
+<div class="boite">
+  <div class="logo"><img src="logo-entete.png" alt=""><b>EdukaTchat · Bulletin</b></div>
+
+  <section id="e1">
+    <h1>Où travailler en priorité ?</h1>
+    <p class="petit">Photographiez le bulletin de votre enfant : EdukaTchat repère les matières où chaque point gagné fait le plus monter la moyenne, et s'en sert pour mieux l'accompagner.</p>
+    <label for="code">Code de votre enfant</label>
+    <input id="code" type="text" placeholder="ELV-XXXXX" autocapitalize="characters" autocomplete="off">
+    <button id="continuer">Continuer</button>
+    <div class="err" id="err1"></div>
+  </section>
+
+  <section id="plan" hidden></section>
+
+  <section id="e2" hidden>
+    <h1>Photographiez le tableau du bulletin</h1>
+    <div class="note">Cadrez le <b>tableau des disciplines en entier</b> (notes, coefficients, totaux), bien droit, sans reflet. Pas besoin de la photo d'identité ni du nom.</div>
+    <label for="trimestre">Période</label>
+    <select id="trimestre"><option value="T1">1er trimestre</option><option value="T2">2e trimestre</option><option value="T3">3e trimestre</option><option value="S1">1er semestre</option><option value="S2">2e semestre</option></select>
+    <label>Photo du bulletin</label>
+    <div class="deux">
+      <button type="button" class="second" id="btnCamera">📷 Prendre une photo</button>
+      <button type="button" class="second" id="btnGalerie">🖼️ Choisir dans la galerie</button>
+    </div>
+    <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+    <input id="photoGal" type="file" accept="image/*" hidden>
+    <div id="apercuPhoto" class="apercu" hidden><img id="miniature" alt="Aperçu de la photo choisie" hidden><span class="petit" id="nomPhoto"></span></div>
+    <button id="lire">Lire le bulletin</button>
+    <div class="err" id="err2"></div>
+    <p class="petit">La photo n'est jamais conservée : elle sert uniquement à lire les chiffres, puis elle est oubliée.</p>
+  </section>
+
+  <section id="e3" hidden>
+    <h1>Relisez les chiffres</h1>
+    <p class="petit">Comparez avec le bulletin papier et corrigez ce qui est faux.</p>
+    <div id="alertes"></div>
+    <table id="tab"><thead><tr><th>Matière</th><th>Note /20</th><th>Coef.</th><th></th></tr></thead><tbody></tbody></table>
+    <button class="ajout" id="ajouter">+ Ajouter une matière oubliée</button>
+    <p class="petit">Une ligne en trop (par exemple un détail du Français) ? Retirez-la avec ✕. Les totaux ci-dessous sont facultatifs : laissez-les vides si votre bulletin ne les indique pas.</p>
+    <div class="totaux">
+      <div><label for="tc">Total coefficients</label><input id="tc" type="number" step="1" inputmode="numeric"></div>
+      <div><label for="tp">Total des points</label><input id="tp" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label for="mo">Moyenne</label><input id="mo" type="number" step="0.01" inputmode="decimal"></div>
+    </div>
+    <label class="case"><input type="checkbox" id="accord"> J'autorise EdukaTchat à enregistrer ces notes (sans le nom ni la photo) pour adapter ses conseils de travail. Je peux les supprimer à tout moment.</label>
+    <button id="valider">Valider</button>
+    <div class="err" id="err3"></div>
+  </section>
+
+  <button class="lien" id="quitter" hidden>Quitter</button>
+</div>
+<script>
+(function(){
+  var API='https://api.edukatchat.org/api/bulletin';
+  var $=function(i){return document.getElementById(i);};
+  var matricule='', bulletin=null;
+  var TOL_PTS=0.06, TOL_MOY=0.011;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function fr(x){return (Math.round(x*100)/100).toString().replace('.',',');}
+  function montrer(id){['e1','plan','e2','e3'].forEach(function(s){$(s).hidden=(s!==id);});$('quitter').hidden=(id==='e1');}
+  function api(chemin,corps){
+    return fetch(API+chemin,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)})
+      .then(function(r){if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();});
+  }
+
+  // Photo préparée par le navigateur : version allégée pour l'envoi + petite vignette d'aperçu.
+  // Si le navigateur ne sait pas lire l'image (format non pris en charge), on le dit tout de suite.
+  function preparer(fichier){
+    return new Promise(function(ok,ko){
+      if(typeof createImageBitmap!=='function'){ok({blob:fichier,vignette:''});return;}
+      createImageBitmap(fichier).then(function(img){
+        var k=Math.min(1,2000/Math.max(img.width,img.height));
+        var c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        var t=document.createElement('canvas'),kv=Math.min(1,160/Math.max(img.width,img.height));
+        t.width=Math.max(1,Math.round(img.width*kv));t.height=Math.max(1,Math.round(img.height*kv));
+        t.getContext('2d').drawImage(img,0,0,t.width,t.height);
+        var vignette=t.toDataURL('image/jpeg',0.7);
+        c.toBlob(function(b){ok({blob:b||fichier,vignette:vignette});},'image/jpeg',0.88);
+      }).catch(function(){ko(new Error('format'));});
+    });
+  }
+
+  // ---- étape 1 : code élève ----
+  $('continuer').onclick=function(){
+    var code=$('code').value.trim().toUpperCase();
+    $('err1').textContent='';
+    if(!/^ELV-/.test(code)){$('err1').textContent='Entrez le code de votre enfant (il commence par ELV-).';return;}
+    $('continuer').disabled=true;
+    api('/plan',{matricule:code}).then(function(d){
+      $('continuer').disabled=false;
+      if(d.status==='error'){$('err1').textContent=d.message||'Code invalide.';return;}
+      matricule=code;
+      if(d.status==='success'){afficherPlan(d,false);}else{montrer('e2');}
+    }).catch(function(e){$('continuer').disabled=false;$('err1').textContent=e.message||'Connexion impossible. Réessayez.';});
+  };
+
+  // ---- plan ----
+  function afficherPlan(d,nouveau){
+    var lignes=(d.priorites||[]).map(function(p){
+      return '<div class="prio"><div><b>'+esc(p.nom)+'</b><span class="petit">'+fr(p.note)+'/20 · coefficient '+esc(p.coef)+'</span></div><div class="g">+'+fr(p.gain)+' pt</div></div>';
+    }).join('');
+    $('plan').innerHTML=
+      '<h1>'+(nouveau?'Bulletin enregistré ✅':'Votre plan de travail')+'</h1>'+
+      '<div class="ok">'+esc(d.texte||'')+'</div>'+
+      (lignes?'<p class="petit">Gain possible sur la moyenne générale en atteignant 13/20 dans chaque matière :</p>'+lignes:'')+
+      '<p class="petit">EdukaTchat s\'appuiera sur ces matières dans les bilans, sans jamais comparer votre enfant aux autres.</p>'+
+      '<button id="autre" class="second">Importer un autre bulletin</button>'+
+      '<button id="effacer" class="lien rouge">Supprimer les bulletins enregistrés</button>'+
+      '<div class="err" id="err4"></div>';
+    montrer('plan');
+    $('autre').onclick=function(){montrer('e2');};
+    $('effacer').onclick=function(){
+      if(!confirm('Supprimer définitivement tous les bulletins enregistrés pour cet élève ?'))return;
+      api('/supprimer',{matricule:matricule}).then(function(r){
+        if(r.status==='success'){$('plan').innerHTML='<h1>Supprimé</h1><div class="ok">Tous les bulletins enregistrés ont été effacés.</div><button id="reimp">Importer un bulletin</button>';$('reimp').onclick=function(){montrer('e2');};}
+        else{$('err4').textContent=r.message||'Suppression impossible.';}
+      }).catch(function(e){$('err4').textContent=e.message;});
+    };
+  }
+
+  // ---- étape 2 : photo (appareil photo ou galerie) ----
+  var pret=null,jeton=0;
+  function choisir(champ,autre){
+    champ.onchange=function(){
+      var f=champ.files&&champ.files[0];
+      if(!f)return;
+      autre.value='';pret=null;var moi=++jeton;
+      $('err2').textContent='';$('apercuPhoto').hidden=false;$('miniature').hidden=true;$('lire').disabled=true;
+      $('nomPhoto').textContent='Préparation de la photo…';
+      preparer(f).then(function(p){
+        if(moi!==jeton)return;
+        pret=p;$('lire').disabled=false;
+        if(p.vignette){$('miniature').src=p.vignette;$('miniature').hidden=false;}
+        $('nomPhoto').textContent='Photo prête ('+Math.max(1,Math.round(p.blob.size/1024))+' Ko). Vérifiez qu\'elle est nette, puis lisez-la.';
+      }).catch(function(){
+        if(moi!==jeton)return;
+        champ.value='';$('lire').disabled=false;$('apercuPhoto').hidden=true;
+        $('err2').textContent='Cette photo ne peut pas être lue (format non pris en charge). Utilisez « Prendre une photo », ou choisissez une photo au format JPG ou PNG.';
+      });
+    };
+  }
+  choisir($('photoCam'),$('photoGal'));choisir($('photoGal'),$('photoCam'));
+  $('btnCamera').onclick=function(){$('photoCam').click();};
+  $('btnGalerie').onclick=function(){$('photoGal').click();};
+  function oublierPhoto(){pret=null;jeton++;$('photoCam').value='';$('photoGal').value='';$('apercuPhoto').hidden=true;$('miniature').removeAttribute('src');}
+  $('lire').onclick=function(){
+    $('err2').textContent='';
+    if(!pret){$('err2').textContent='Prenez ou choisissez d\'abord la photo du bulletin.';return;}
+    $('lire').disabled=true;$('lire').textContent='Lecture en cours…';
+    var fd=new FormData();fd.append('matricule',matricule);fd.append('photo',pret.blob,'bulletin.jpg');
+    fetch(API+'/lire_photo',{method:'POST',body:fd}).then(function(r){
+      if(r.status===429)throw new Error('Trop de demandes. Réessayez dans un moment.');return r.json();
+    }).then(function(d){
+      $('lire').disabled=false;$('lire').textContent='Lire le bulletin';
+      if(d.status==='apercu'||d.status==='a_corriger'){bulletin=d.bulletin;oublierPhoto();afficherTableau(d);}
+      else{$('err2').textContent=d.message||'Lecture impossible. Réessayez avec une photo plus nette.';}
+    }).catch(function(e){$('lire').disabled=false;$('lire').textContent='Lire le bulletin';$('err2').textContent=e.message||'Envoi impossible. Réessayez.';});
+  };
+
+  // ---- étape 3 : relecture ----
+  function ligne(m){
+    var tr=document.createElement('tr');tr.dataset.rang=m.rang||'';
+    tr.innerHTML='<td class="nom"><input type="text" value="'+esc(m.nom)+'" aria-label="Matière"></td>'+
+      '<td class="n"><input type="number" step="0.01" inputmode="decimal" value="'+esc(m.note)+'" aria-label="Note"></td>'+
+      '<td class="c"><input type="number" step="1" inputmode="numeric" value="'+esc(m.coef)+'" aria-label="Coefficient"></td>'+
+      '<td class="x"><button class="retirer" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></td>';
+    tr.querySelector('.retirer').onclick=function(){tr.remove();};
+    return tr;
+  }
+  function afficherTableau(d){
+    var tb=$('tab').querySelector('tbody');tb.innerHTML='';
+    bulletin.matieres.forEach(function(m){tb.appendChild(ligne(m));});
+    $('tc').value=bulletin.total_coefs==null?'':bulletin.total_coefs;
+    $('tp').value=bulletin.total_points==null?'':bulletin.total_points;
+    $('mo').value=bulletin.moyenne==null?'':bulletin.moyenne;
+    $('accord').checked=false;$('err3').textContent='';
+    montrer('e3');
+    alertes(d.status==='a_corriger'?d.anomalies:[],d.controle||niveau(lireFormulaire()));
+  }
+  $('ajouter').onclick=function(){$('tab').querySelector('tbody').appendChild(ligne({nom:'',note:'',coef:'',rang:''}));};
+  function alertes(liste,niv){
+    if(liste.length){
+      $('alertes').innerHTML='<div class="alerte"><b>À vérifier :</b><br>'+liste.map(esc).join('<br>')+'<br><span class="petit">Comparez avec le bulletin papier et corrigez les chiffres concernés.</span></div>';
+    }else if(niv==='complet'){
+      $('alertes').innerHTML='<div class="ok">Les totaux correspondent au bulletin.</div>';
+    }else if(niv==='partiel'){
+      $('alertes').innerHTML='<div class="ok">La moyenne correspond (contrôle partiel : le bulletin n\'imprime pas tous les totaux). Relisez avec soin.</div>';
+    }else{
+      $('alertes').innerHTML='<div class="alerte">Ce bulletin n\'imprime ni totaux ni moyenne : aucun contrôle automatique n\'est possible. <b>Relisez chaque ligne avec soin</b> avant de valider.</div>';
+    }
+  }
+  function lireFormulaire(){
+    var lignes=[].slice.call($('tab').querySelectorAll('tbody tr')).map(function(tr){
+      var c=tr.querySelectorAll('input');
+      return {nom:c[0].value.trim(),note:c[1].value,coef:c[2].value,rang:tr.dataset.rang||''};
+    }).filter(function(m){return m.nom||m.note!==''||m.coef!=='';});
+    return {matieres:lignes,total_coefs:$('tc').value,total_points:$('tp').value,moyenne:$('mo').value,
+            moyenne_classe:bulletin&&bulletin.moyenne_classe,rang_general:bulletin&&bulletin.rang_general};
+  }
+  function num(v){var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;}
+  function niveau(b){
+    var n=[b.total_coefs,b.total_points,b.moyenne].filter(function(v){return num(v)!==null;}).length;
+    return n===3?'complet':(n>0?'partiel':'aucun');
+  }
+  // Même contrôle que le serveur : seuls les totaux imprimés sur le bulletin sont vérifiés.
+  function verifierLocal(b){
+    var a=[],sc=0,sp=0;
+    if(!b.matieres.length)return ['Ajoutez au moins une matière.'];
+    b.matieres.forEach(function(m){
+      var n=num(m.note),c=num(m.coef),nom=m.nom||'Une ligne';
+      if(!m.nom){a.push('Une ligne n\'a pas de nom de matière.');return;}
+      if(n===null||c===null){a.push(nom+' : note ou coefficient manquant.');return;}
+      if(n<0||n>20)a.push(nom+' : la note doit être entre 0 et 20.');
+      if(c<=0||c!==Math.round(c))a.push(nom+' : coefficient invalide.');
+      sc+=c;sp+=n*c;
+    });
+    if(a.length)return a;
+    var tc=num(b.total_coefs),tp=num(b.total_points),mo=num(b.moyenne);
+    if(tc!==null&&sc!==tc)a.push('La somme des coefficients ('+fr(sc)+') ne correspond pas au total du bulletin ('+fr(tc)+').');
+    if(tp!==null&&Math.abs(sp-tp)>TOL_PTS)a.push('La somme des totaux ('+fr(sp)+') ne correspond pas au total du bulletin ('+fr(tp)+').');
+    if(mo!==null){
+      var pts=tp!==null?tp:sp,cfs=tc!==null?tc:sc,tol=niveau(b)==='complet'?TOL_MOY:0.05;
+      if(cfs>0&&Math.abs(pts/cfs-mo)>tol)a.push('La moyenne recalculée ('+fr(pts/cfs)+') ne correspond pas à la moyenne du bulletin ('+fr(mo)+').');
+    }
+    return a;
+  }
+  $('valider').onclick=function(){
+    $('err3').textContent='';
+    var b=lireFormulaire(),a=verifierLocal(b);
+    if(a.length){alertes(a,niveau(b));$('err3').textContent='Corrigez d\'abord les chiffres signalés.';return;}
+    if(!$('accord').checked){$('err3').textContent='Cochez l\'autorisation pour enregistrer les notes.';return;}
+    $('valider').disabled=true;
+    api('/valider',{matricule:matricule,trimestre:$('trimestre').value,bulletin:b,consentement:true}).then(function(d){
+      $('valider').disabled=false;
+      if(d.status==='success'){afficherPlan(d,true);}
+      else if(d.status==='a_corriger'){alertes(d.anomalies||[],niveau(b));$('err3').textContent=d.message||'';}
+      else{$('err3').textContent=d.message||'Enregistrement impossible.';}
+    }).catch(function(e){$('valider').disabled=false;$('err3').textContent=e.message||'Connexion impossible.';});
+  };
+
+  $('quitter').onclick=function(){matricule='';bulletin=null;$('code').value='';oublierPhoto();montrer('e1');};
+})();
+</script>
+</body>
+</html>
