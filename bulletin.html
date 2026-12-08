@@ -119,6 +119,28 @@
   var TOL_PTS=0.06, TOL_MOY=0.011;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function fr(x){return (Math.round(x*100)/100).toString().replace('.',',');}
+  // ---- série : limitée au niveau du profil de l'élève et mémorisée sur cet appareil ----
+  var SERIES=['2nde A','2nde C','1ère A1','1ère A2','1ère C','1ère D','Tle A1','Tle A2','Tle C','Tle D'];
+  function niveauProfil(){
+    try{
+      var p=JSON.parse(localStorage.getItem('eduka_profil_eleve')||'null');
+      var c=String((p&&p.classe)||'').toLowerCase();
+      if(c.indexOf('2nde')===0||c.indexOf('seconde')===0)return '2nde';
+      if(c.indexOf('1ère')===0||c.indexOf('1ere')===0||c.indexOf('première')===0||c.indexOf('premiere')===0)return '1ère';
+      if(c.indexOf('terminale')===0||c.indexOf('tle')===0)return 'Tle';
+    }catch(e){}
+    return '';
+  }
+  function serieMemorisee(){try{return localStorage.getItem('eduka_bulletin_serie')||'';}catch(e){return '';}}
+  function memoriserSerie(v){try{if(v)localStorage.setItem('eduka_bulletin_serie',v);}catch(e){}}
+  function remplirSerie(choix){
+    var niv=niveauProfil(), sel=$('serie'), liste=[];
+    SERIES.forEach(function(x){if(!niv||x.indexOf(niv)===0)liste.push(x);});
+    sel.innerHTML='<option value="">Je ne sais pas / autre</option>'+liste.map(function(x){return '<option>'+x+'</option>';}).join('');
+    var voulu=choix||serieMemorisee();
+    sel.value=(liste.indexOf(voulu)>=0)?voulu:'';
+  }
+  remplirSerie();
   function montrer(id){['e1','plan','e2','e3'].forEach(function(s){$(s).hidden=(s!==id);});$('quitter').hidden=(id==='e1');}
   function api(chemin,corps){
     return fetch(API+chemin,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)})
@@ -153,7 +175,7 @@
       $('continuer').disabled=false;
       if(d.status==='error'){$('err1').textContent=d.message||'Code invalide.';return;}
       matricule=code;
-      if(d.status==='success'){afficherPlan(d,false);}else{montrer('e2');}
+      if(d.status==='success'){if(d.serie){memoriserSerie(d.serie);remplirSerie(d.serie);}afficherPlan(d,false);}else{montrer('e2');}
     }).catch(function(e){$('continuer').disabled=false;$('err1').textContent=e.message||'Connexion impossible. Réessayez.';});
   };
 
@@ -299,13 +321,13 @@
     $('valider').disabled=true;
     api('/valider',{matricule:matricule,trimestre:$('trimestre').value,serie:$('serie').value,bulletin:b,consentement:true}).then(function(d){
       $('valider').disabled=false;
-      if(d.status==='success'){afficherPlan(d,true);}
+      if(d.status==='success'){memoriserSerie($('serie').value);afficherPlan(d,true);}
       else if(d.status==='a_corriger'){alertes(d.anomalies||[],niveau(b));$('err3').textContent=d.message||'';}
       else{$('err3').textContent=d.message||'Enregistrement impossible.';}
     }).catch(function(e){$('valider').disabled=false;$('err3').textContent=e.message||'Connexion impossible.';});
   };
 
-  $('quitter').onclick=function(){matricule='';bulletin=null;$('code').value='';$('serie').value='';$('trimestre').value='T1';oublierPhoto();montrer('e1');};
+  $('quitter').onclick=function(){matricule='';bulletin=null;$('code').value='';remplirSerie();$('trimestre').value='T1';oublierPhoto();montrer('e1');};
 })();
 </script>
 </body>
