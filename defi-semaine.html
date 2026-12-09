@@ -55,10 +55,20 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .classement .bloc:empty{display:none}
 .classement .bloc h2{margin:0 0 2px !important;font-size:1.12rem}
 .classement .bloc .sous{margin:0 0 8px;font-size:.88rem;color:var(--doux)}
-.classement #eltop{border-left-color:#1e3a6e}.classement #eltop h2{color:#1e3a6e}
-.classement #eltab{border-left-color:#2f7d4f}.classement #eltab h2{color:#2f7d4f}
-.classement #elprec{border-left-color:#8a6a1f}.classement #elprec h2{color:#8a6a1f}
-@media(prefers-color-scheme:dark){.classement #eltop h2{color:#8fb0ff}.classement #eltop{border-left-color:#8fb0ff}.classement #eltab h2{color:#6fd49a}.classement #eltab{border-left-color:#6fd49a}.classement #elprec h2{color:#e0b85a}.classement #elprec{border-left-color:#e0b85a}}
+/* 09/12/2026 : une couleur par carte (bleu = établissements, vert = cette semaine, violet = semaine dernière) */
+.classement #eltop{--c:#1e3a6e;--f:#eaf1fd}
+.classement #eltab{--c:#2f7d4f;--f:#e6f5ec}
+.classement #elprec{--c:#6d4aa8;--f:#f0eafa}
+.classement #eltop,.classement #eltab,.classement #elprec{background:var(--f);border-color:var(--c);border-left-width:8px}
+.classement #eltop h2,.classement #eltab h2,.classement #elprec h2{color:var(--c)}
+.classement #eltop h2+*,.classement #eltab h2+*,.classement #elprec h2+*{color:var(--doux)}
+.classement #eltop tr.or,.classement #eltab tr.or,.classement #elprec tr.or{background:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.classement #eltab .sousonglets button[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.classement #eltop .sous::after,.classement #eltab .sous::after,.classement #elprec .sous::after{background:var(--c)}
+@media(prefers-color-scheme:dark){
+.classement #eltop{--c:#8fb0ff;--f:#1b2540}
+.classement #eltab{--c:#6fd49a;--f:#16301f}
+.classement #elprec{--c:#c3a6f2;--f:#2a2140}}
 @media(prefers-color-scheme:dark){.classement .onglets button[aria-pressed=true]{color:#10151f}}
 .classement .sousonglets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .classement .sousonglets button{padding:6px 12px;min-height:36px;border:1px solid var(--bord);border-radius:99px;background:var(--carte);font-size:.9rem}
