@@ -2672,10 +2672,10 @@ body:not(.espace-ens):not(.dark-theme) .toolbar-outils { background: #BFD3FA; bo
 body:not(.espace-ens):not(.dark-theme) .toolbar-outils .btn-icon-groupe:not(#btn-theme) { color: #14275F; }
 body:not(.espace-ens):not(.dark-theme) .toolbar-outils .btn-icon-groupe:not(#btn-theme):hover { background-color: rgba(255,255,255,.6); box-shadow: 0 0 0 1px #8FB1EE; color: #14275F; }
 body:not(.espace-ens):not(.dark-theme) #btn-menu-nav,
-body:not(.espace-ens):not(.dark-theme) #btn-theme { background: #1D3FA8; border: none; color: #FFFFFF; box-shadow: 0 3px 10px rgba(29,63,168,.35); }
+body:not(.espace-ens):not(.dark-theme) #btn-theme { background: #1A44D6; border: none; color: #FFFFFF; box-shadow: 0 3px 10px rgba(26,68,214,.35); }
 body:not(.espace-ens):not(.dark-theme) #btn-menu-nav:hover,
 body:not(.espace-ens):not(.dark-theme) #btn-menu-nav[aria-expanded="true"],
-body:not(.espace-ens):not(.dark-theme) #btn-theme:hover { background: #2A52C9; color: #FFFFFF; }
+body:not(.espace-ens):not(.dark-theme) #btn-theme:hover { background: #3568EC; color: #FFFFFF; }
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel { background-color: #BFD3FA; border: 1px solid #8FB1EE; box-shadow: 0 12px 32px rgba(20,39,95,.25), 0 2px 6px rgba(20,39,95,.12); }
 body:not(.espace-ens):not(.dark-theme) .menu-nav-item { color: #14275F; }
 body:not(.espace-ens):not(.dark-theme) .menu-nav-item:hover { background-color: rgba(255,255,255,.6); }
@@ -2835,9 +2835,9 @@ body.dark-theme .info-box li a, body.dark-theme .info-box li a:visited { color: 
 /* 09/12/2026 : menu déroulant en bleu profond « verre brillant » (même bleu que le rond de la lune), mode clair, espace élève.
    Aplat de bleu pur, sans dégradé ni reflet (la pureté de la couleur fait l'effet). Retour arrière : archives/style.avant_menu_bleu_brillant_09-12-2026.css */
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel {
-    background: #1D3FA8;
-    border: 1px solid #1D3FA8;
-    box-shadow: 0 12px 30px rgba(29,63,168,.35);
+    background: #1A44D6;
+    border: 1px solid #1A44D6;
+    box-shadow: 0 12px 30px rgba(26,68,214,.35);
 }
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel .menu-nav-item { color: #FFFFFF; }
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel .menu-nav-item:hover { background-color: rgba(255,255,255,.18); }
