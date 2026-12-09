@@ -19,8 +19,14 @@
     'html.fetes.fetes-logo header::before{left:0;background-image:url(fetes-gauche.webp);}' +
     'html.fetes.fetes-logo header::after{right:0;background-image:url(fetes-droite.webp);}' +
     'html.fetes.fetes-logo header .brand{position:relative;z-index:1;}' +
-    'html.fetes.fetes-logo body:not(.dark-theme) header{background:linear-gradient(90deg,#F6DFA8 0%,#FBEED0 32%,#FCF2DA 68%,#F6DFA8 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none;}' +
-    'html.fetes.fetes-logo header{border-bottom:3px solid #C9A55C !important;box-shadow:0 12px 26px -14px rgba(176,138,62,.65) !important;}' +
+    'html.fetes.fetes-logo header{background:radial-gradient(ellipse at 50% 58%,rgba(255,140,130,.30) 0%,rgba(255,140,130,0) 62%),linear-gradient(90deg,#6A0E20 0%,#A11D31 30%,#B2243A 50%,#A11D31 70%,#6A0E20 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:3px solid #D9B45E !important;box-shadow:0 14px 30px -12px rgba(106,14,32,.60) !important;}' +
+    'html.fetes.fetes-logo body.dark-theme header{background:radial-gradient(ellipse at 50% 58%,rgba(255,120,120,.16) 0%,rgba(255,120,120,0) 62%),linear-gradient(90deg,#3A0813 0%,#6A1226 30%,#7A162C 50%,#6A1226 70%,#3A0813 100%) !important;}' +
+    'html.fetes.fetes-logo header::before,html.fetes.fetes-logo header::after{mix-blend-mode:multiply;}' +
+    'html.fetes.fetes-logo header .brand-text h1,html.fetes.fetes-logo header .brand-text h1 span,html.fetes.fetes-logo header .brand-text p{color:#FFF4DC !important;}' +
+    'html.fetes.fetes-logo header .logo-t svg,html.fetes.fetes-logo header .logo-t svg *{fill:#FFF4DC !important;}' +
+    'html.fetes.fetes-logo header .marque-tm{color:#F3D58C !important;}' +
+    'html.fetes.fetes-logo header .fetes-btn img{filter:brightness(1.75) saturate(1.35) !important;}' +
+    
     '.fetes-etincelles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;display:none;}' +
     'html.fetes.fetes-logo .fetes-etincelles{display:block;}' +
     'body.dark-theme .fetes-etincelles{display:none !important;}' +
