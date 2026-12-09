@@ -2900,3 +2900,54 @@ html body.espace-ens:not(.dark-theme) .menu-navigation-panel .menu-nav-titre { c
 body.espace-ens:not(.dark-theme) #btn-menu-nav { background: #13505C; box-shadow: 0 3px 10px rgba(19,80,92,.38); }
 body.espace-ens:not(.dark-theme) #btn-menu-nav:hover,
 body.espace-ens:not(.dark-theme) #btn-menu-nav[aria-expanded="true"] { background: #1F7E76; }
+
+/* 09/12/2026 : ESSAI cartes de l'accueil en « verre clair à profondeur » (CSS seul, aucun texte/bouton touché).
+   Chaque carte garde sa teinte (--h) : dégradé léger, liseré lumineux en haut, ombres étagées, pastille d'icône en relief.
+   Retour arrière : archives/style.avant_cartes_accueil_profondeur_09-12-2026.css (ou supprimer ce bloc). */
+.door-card { --h: 100,116,139; }
+.door-card.sas { --h: 16,185,129; }
+.door-card.eleve { --h: 59,130,246; }
+.door-card.enseignant { --h: 168,85,247; }
+.door-card.parents { --h: 71,105,190; }
+.door-card.philo { --h: 79,70,229; }
+.door-card.sciences { --h: 5,150,105; }
+.door-card.boussole { --h: 245,158,11; }
+.door-card.elan { --h: 244,63,94; }
+.door-card.boussole-univ { --h: 20,184,166; }
+
+.glass-card.door-card {
+    background-image: linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(var(--h),.05) 52%, rgba(var(--h),.16) 100%);
+    border-color: rgba(var(--h),.30);
+    box-shadow: 0 1px 0 rgba(255,255,255,.95) inset,
+                0 -3px 0 rgba(var(--h),.10) inset,
+                0 2px 4px rgba(15,23,42,.06),
+                0 14px 26px -8px rgba(15,23,42,.16),
+                0 26px 44px -20px rgba(var(--h),.38);
+}
+.door-card .icon-wrapper {
+    background-image: radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0%, rgba(var(--h),.16) 78%);
+    box-shadow: 0 2px 0 rgba(255,255,255,.85) inset, 0 -2px 0 rgba(var(--h),.14) inset, 0 6px 12px -3px rgba(var(--h),.35);
+}
+body.dark-theme .glass-card.door-card {
+    background-image: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(var(--h),.10) 55%, rgba(var(--h),.22) 100%);
+    border-color: rgba(var(--h),.38);
+    box-shadow: 0 1px 0 rgba(255,255,255,.10) inset,
+                0 -3px 0 rgba(0,0,0,.25) inset,
+                0 14px 28px -8px rgba(0,0,0,.55),
+                0 24px 44px -22px rgba(var(--h),.45);
+}
+body.dark-theme .door-card .icon-wrapper {
+    background-image: radial-gradient(circle at 34% 28%, rgba(255,255,255,.22) 0%, rgba(var(--h),.20) 78%);
+    box-shadow: 0 2px 0 rgba(255,255,255,.14) inset, 0 6px 12px -3px rgba(0,0,0,.5);
+}
+/* au survol / toucher : la carte monte déjà (style existant) ; on renforce juste la lueur de sa couleur */
+.glass-card.door-card:hover { border-color: rgba(var(--h),.65); }
+
+/* apparition douce, l'une après l'autre (fill-mode backwards : ne bloque pas l'effet de survol) */
+@keyframes carteAccueilMonte { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.glass-card.door-card { animation: carteAccueilMonte .55s cubic-bezier(.2,.7,.2,1) backwards; }
+.door-card:nth-child(2) { animation-delay: .07s; }
+.door-card:nth-child(3) { animation-delay: .14s; }
+.door-card:nth-child(4) { animation-delay: .21s; }
+.door-card:nth-child(5) { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .glass-card.door-card { animation: none; } }
