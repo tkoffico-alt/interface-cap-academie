@@ -19,7 +19,8 @@
     'html.fetes.fetes-logo header::before{left:0;background-image:url(fetes-gauche.webp);}' +
     'html.fetes.fetes-logo header::after{right:0;background-image:url(fetes-droite.webp);}' +
     'html.fetes.fetes-logo header .brand{position:relative;z-index:1;}' +
-    'html.fetes.fetes-logo body:not(.dark-theme) header{background:linear-gradient(90deg,#EAF5FB 0%,#EFF6FA 35%,#F3F7F9 65%,#F5F7F8 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none;}' +
+    'html.fetes.fetes-logo body:not(.dark-theme) header{background:linear-gradient(90deg,#F6DFA8 0%,#FBEED0 32%,#FCF2DA 68%,#F6DFA8 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none;}' +
+    'html.fetes.fetes-logo header{border-bottom:3px solid #C9A55C !important;box-shadow:0 12px 26px -14px rgba(176,138,62,.65) !important;}' +
     '.fetes-etincelles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;display:none;}' +
     'html.fetes.fetes-logo .fetes-etincelles{display:block;}' +
     'body.dark-theme .fetes-etincelles{display:none !important;}' +
