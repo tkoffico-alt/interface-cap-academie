@@ -2890,13 +2890,13 @@ body.espace-ens #btn-menu-nav[aria-expanded="true"] { background: #9A4333; color
 /* 09/12/2026 : Espace Enseignant, MODE CLAIR : le menu reprend le vert de la barre d'outils, en plus profond et tirant vers le bleu nuit de la lune
    (même verre translucide à profondeur). Le mode sombre enseignant garde la brique. */
 html body.espace-ens:not(.dark-theme) .menu-navigation-panel {
-    background: linear-gradient(180deg, rgba(26,104,96,.90) 0%, rgba(15,66,72,.92) 45%, rgba(9,34,52,.95) 100%);
-    border: 1px solid rgba(160,222,206,.48);
+    background: linear-gradient(180deg, rgba(22,86,92,.90) 0%, rgba(13,48,74,.93) 42%, rgba(9,25,60,.96) 100%);
+    border: 1px solid rgba(150,205,225,.48);
     box-shadow: 0 22px 44px rgba(4,24,34,.55), 0 8px 16px rgba(4,24,34,.35), 0 0 24px rgba(70,175,155,.28),
                 inset 0 1px 0 rgba(200,245,232,.38), inset 0 0 36px rgba(0,16,24,.42);
 }
 html body.espace-ens:not(.dark-theme) .menu-navigation-panel .menu-nav-item { color: #F2FBF8; }
 html body.espace-ens:not(.dark-theme) .menu-navigation-panel .menu-nav-titre { color: #A5E0CF; }
-body.espace-ens:not(.dark-theme) #btn-menu-nav { background: #15605A; box-shadow: 0 3px 10px rgba(21,96,90,.38); }
+body.espace-ens:not(.dark-theme) #btn-menu-nav { background: #13505C; box-shadow: 0 3px 10px rgba(19,80,92,.38); }
 body.espace-ens:not(.dark-theme) #btn-menu-nav:hover,
 body.espace-ens:not(.dark-theme) #btn-menu-nav[aria-expanded="true"] { background: #1F7E76; }
