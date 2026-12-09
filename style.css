@@ -2833,15 +2833,11 @@ body.dark-theme .info-box li a, body.dark-theme .info-box li a:visited { color: 
 .pastille-salle.pastille-coin { position: absolute; top: -4px; right: -4px; margin: 0; }
 
 /* 09/12/2026 : menu déroulant en bleu profond « verre brillant » (même bleu que le rond de la lune), mode clair, espace élève.
-   Essai : reflet de lumière en haut (dégradé blanc translucide) + liseré lumineux. Retour arrière : archives/style.avant_menu_bleu_brillant_09-12-2026.css */
+   Aplat de bleu pur, sans dégradé ni reflet (la pureté de la couleur fait l'effet). Retour arrière : archives/style.avant_menu_bleu_brillant_09-12-2026.css */
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel {
-    background-color: #1D3FA8;
-    background-image:
-        linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 14%, rgba(255,255,255,0) 34%),
-        linear-gradient(155deg, #3560E0 0%, #1D3FA8 42%, #112872 100%);
-    border: 1px solid rgba(255,255,255,.35);
-    box-shadow: 0 14px 34px rgba(17,40,114,.45), 0 2px 6px rgba(17,40,114,.25),
-                inset 0 1px 0 rgba(255,255,255,.60), inset 0 0 0 1px rgba(255,255,255,.10);
+    background: #1D3FA8;
+    border: 1px solid #1D3FA8;
+    box-shadow: 0 12px 30px rgba(29,63,168,.35);
 }
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel .menu-nav-item { color: #FFFFFF; }
 body:not(.espace-ens):not(.dark-theme) .menu-navigation-panel .menu-nav-item:hover { background-color: rgba(255,255,255,.18); }
