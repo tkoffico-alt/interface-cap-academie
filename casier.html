@@ -40,6 +40,12 @@
 #ecran-liste .cal-ligne.jour{background:#1D4ED8;color:#fff;font-weight:700}
 #ecran-liste .cal-bloc .btn-petit{margin:6px 0 2px;width:100%;white-space:normal;text-align:center}
 [data-theme="dark"] #ecran-liste .cal-bloc{background:rgba(59,130,246,.14);border-color:rgba(147,197,253,.4);color:#DBEAFE}
+  .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; width: fit-content; }
+  @media (min-width: 900px) {
+    #ecran-liste { max-width: 980px; }
+    #ecran-liste .liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    #ecran-fiche { max-width: 820px; margin-left: auto; margin-right: auto; }
+  }
 </style>
 </head>
 <body>
@@ -112,6 +118,7 @@
       </div>
     </section>
   </main>
+  <a class="retour-bas no-print" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
   <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive</footer>
 </div>
 <script src="casier.js?v=17"></script>
