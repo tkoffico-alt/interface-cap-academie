@@ -75,6 +75,8 @@ h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 4px;color:var(--tc)}
 .rappel .lib small{display:block;font-weight:400;color:var(--doux)}
 .vide{color:var(--doux)}
 #pied{margin-top:16px}
+.etapes{width:100%;margin:6px 0 4px}
+.etapes td:last-child{white-space:normal}
 @media(min-width:900px){
 .page{max-width:1120px;padding:20px 32px 80px}
 #contenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
@@ -90,7 +92,7 @@ h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 4px;color:var(--tc)}
 <div class="filtres" id="filtres" role="group" aria-label="Choisis une rubrique"></div>
 <div id="contenu" aria-live="polite"><p class="vide">Chargement…</p></div>
 <p class="petit" id="pied"></p>
-<p class="petit"><span class="badge officiel">Source officielle</span> Information lue sur un site de l'administration.</p>
+<p class="petit"><span class="badge officiel">Source officielle</span> Information lue sur un site ou une page officielle de l'administration.</p>
 <p class="petit"><span class="badge relais">À confirmer</span> Communiqué relayé par la presse : vérifie sur le site officiel indiqué.</p>
 <p class="petit">Les sites officiels ont parfois du retard : fie-toi toujours à la date du communiqué.</p>
 <a class="retour retour-bas" href="https://edukatchat.org/" data-retour>← Retour</a>
@@ -127,7 +129,11 @@ function carte(i){
   return '<section class="carte t-'+esc(i.theme)+'"><div class="tete"><span class="icone" aria-hidden="true">'+(ICONE[i.theme]||"ℹ️")+'</span><div class="titre"><h2>'+esc(i.titre)+'</h2>'
    +'<span class="badge '+esc(i.niveau)+'">'+esc(BADGE[i.niveau]||"")+'</span></div>'+(i.echeance?pastille(i.echeance):'')+'</div>'
    +(i.echeance?'<p class="ech">📌 '+(jours(i.echeance)<0?'Date passée : ':'À retenir : ')+esc(fmtj(i.echeance))+'</p>':'')
-   +'<p class="texte">'+esc(i.texte)+'</p>'+pied(i)+'</section>'}
+   +'<p class="texte">'+esc(i.texte)+'</p>'+(i.etapes?etapes(i.etapes):'')+pied(i)+'</section>'}
+function etapes(L){
+  const T=cle(auj());let prochaine=L.findIndex(x=>(x.fin||x.debut)>=T);
+  const date=x=>x.fin?fmtc(x.debut)+' → '+fmt(x.fin):fmtj(x.debut)+(x.heure?' à '+esc(x.heure):'');
+  return '<table class="periodes etapes"><thead><tr><th colspan="2">Dates à retenir</th></tr></thead><tbody>'+L.map((x,k)=>'<tr class="'+((x.fin||x.debut)<T?'passe':(k===prochaine?'courant':''))+'"><td>'+esc(x.nom)+'</td><td>'+date(x)+'</td></tr>').join("")+'</tbody></table>'}
 function evenements(){
   const T=cle(auj()),ev=[];
   DATA.infos.forEach(i=>{if(i.echeance&&i.echeance>=T)ev.push({d:i.echeance,t:i.theme,l:i.court||i.titre,s:"Échéance"})});
