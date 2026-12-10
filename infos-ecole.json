@@ -1,0 +1,128 @@
+{
+  "maj": "2026-12-10",
+  "annee": {
+    "titre": "Découpage de l'année scolaire 2026-2027",
+    "rentree": "2026-09-14",
+    "periodes": [
+      {"type": "trimestre", "nom": "1er trimestre", "debut": "2026-09-14", "fin": "2026-12-04"},
+      {"type": "trimestre", "nom": "2e trimestre", "debut": "2026-12-07", "fin": "2027-03-12"},
+      {"type": "trimestre", "nom": "3e trimestre", "debut": "2027-03-15", "fin": "2027-06-11"},
+      {"type": "conge", "nom": "Congé de la Toussaint", "debut": "2026-10-23", "fin": "2026-11-01"},
+      {"type": "conge", "nom": "Congé de Noël et du Nouvel An", "debut": "2026-12-18", "fin": "2027-01-03"},
+      {"type": "conge", "nom": "Congé de février", "debut": "2027-02-05", "fin": "2027-02-14"},
+      {"type": "conge", "nom": "Congé de Pâques", "debut": "2027-03-19", "fin": "2027-04-04"},
+      {"type": "conge", "nom": "Grandes vacances", "debut": "2027-07-30", "fin": "2027-09-12"}
+    ],
+    "niveau": "relais",
+    "sources": [
+      {"nom": "Koaci, 04/09/2026 (cérémonie de rentrée du ministère)", "url": "https://www.koaci.com/article/2026/09/04/cote-divoire/societe/cote-divoire-rentree-scolaire-2026-2027-voici-le-decoupage-de-lannee-dates-des-conges-et-vacances_200209.html"},
+      {"nom": "Afrique-Sur7", "url": "https://www.afrique-sur7.fr/decoupage-annee-scolaire-2026-2027-cote-divoire"}
+    ],
+    "officiel": {"nom": "education.gouv.ci", "url": "https://www.education.gouv.ci"},
+    "verifie": "2026-12-10"
+  },
+  "infos": [
+    {
+      "id": "inscription-examens-2027",
+      "theme": "examens",
+      "titre": "Inscription aux examens 2027 (CEPE, BEPC et test d'orientation en seconde, BAC)",
+      "texte": "Les inscriptions sont ouvertes du 12 octobre au 18 décembre 2026. La DECO parle de « délai de rigueur » et demande à chaque candidat de vérifier son inscription sur son site.",
+      "echeance": "2026-12-18",
+      "niveau": "relais",
+      "sources": [
+        {"nom": "Koaci, 27/10/2026 (communiqué de la DECO du 26/10)", "url": "https://www.koaci.com/article/2026/10/27/cote-divoire/societe/cote-divoire-examens-scolaires-2027-cepe-bepctest-dorientation-en-seconde-et-baccalaureat-les-inscriptions-ouvertes-du-12-octobre-au-18-decembre_202014.html"}
+      ],
+      "officiel": {"nom": "men-deco.org", "url": "https://www.men-deco.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "droits-examen-2027",
+      "theme": "examens",
+      "titre": "Droits d'examen 2027 : paiement en ligne",
+      "texte": "Les droits d'examen se paient en ligne via TrésorPay (code 7602*3#), au plus tard le vendredi 25 décembre 2026.",
+      "echeance": "2026-12-25",
+      "niveau": "relais",
+      "sources": [
+        {"nom": "Yop L-Frii (calendrier DECO session 2027)", "url": "https://yop.l-frii.com/s/99j3u4x"}
+      ],
+      "officiel": {"nom": "men-deco.org", "url": "https://www.men-deco.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "bac-2027",
+      "theme": "examens",
+      "titre": "Baccalauréat 2027 : dates des épreuves",
+      "texte": "Épreuves orales et pratiques du 9 au 12 juin 2027, épreuves écrites du 14 au 18 juin 2027. Le calendrier de la session 2027 a été publié par la DECO le 2 novembre 2026. Pour le CEPE et le BEPC, consulte le calendrier complet de la DECO.",
+      "echeance": "2027-06-09",
+      "niveau": "relais",
+      "sources": [
+        {"nom": "Afrique-Sur7 (calendrier DECO du 02/11/2026)", "url": "https://www.afrique-sur7.fr/inscription-bepc-bac-2027-cote-divoire"},
+        {"nom": "Koaci, 03/11/2026", "url": "https://www.koaci.com/article/2026/11/03/cote-divoire/societe/cote-divoire-examens-scolaires-cepe-bepc-bac-session-2027-les-calendriers-officiels-devoiles_202232.html"}
+      ],
+      "officiel": {"nom": "men-deco.org", "url": "https://www.men-deco.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "inscription-en-ligne-2026-2027",
+      "theme": "inscription",
+      "titre": "Inscription en ligne 2026-2027 (enseignement secondaire général)",
+      "texte": "Que l'élève soit affecté ou non par l'État, l'inscription en ligne le concerne. Frais indiqués : 6 000 FCFA dans le public, 3 000 FCFA dans le privé. Le reçu d'inscription authentique s'imprime sur le site de la DESPS.",
+      "niveau": "relais",
+      "sources": [
+        {"nom": "Yop L-Frii (affiche de la DESPS)", "url": "https://yop.l-frii.com/s/4fnrexq"}
+      ],
+      "officiel": {"nom": "mena-desps.org", "url": "https://www.mena-desps.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "transfert-gratuit",
+      "theme": "inscription",
+      "titre": "Transfert d'élève : la procédure est gratuite",
+      "texte": "Aucun paiement ne doit être demandé aux parents. L'établissement d'origine initie la demande et donne son accord, puis la DRENA d'accueil décide, notamment selon les places disponibles.",
+      "niveau": "relais",
+      "sources": [
+        {"nom": "Koaci, 19/08/2026 (rappel de la DELC)", "url": "https://www.koaci.com/article/2026/08/19/cote-divoire/societe/cote-divoire-rentree-scolaire-face-au-racket-observe-rappel-de-la-gratuite-des-operations-de-transfert-des-eleves-les-parents-appeles-a-la-vigilance_199683.html"},
+        {"nom": "Portail des démarches : opérations de transfert d'élèves", "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/537/54"}
+      ],
+      "officiel": {"nom": "men-delc.org", "url": "https://www.men-delc.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "bourses-renouvellement",
+      "theme": "bourses",
+      "titre": "Bourses : renouvellement selon la moyenne annuelle",
+      "texte": "Le renouvellement d'une bourse dépend de la moyenne générale annuelle : au moins 12 au premier cycle et 11 au second cycle. En seconde, la bourse est attribuée à partir de la Moyenne d'Orientation fixée par la commission nationale (CNRAB), selon l'enveloppe budgétaire. Les démarches passent par les Centres d'information et d'orientation des DREN.",
+      "niveau": "officiel",
+      "sources": [
+        {"nom": "Portail des démarches : renouveler une bourse (6e, 5e, 4e)", "url": "https://www.servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/40/www.mendob-ci.org"},
+        {"nom": "Portail des démarches : bourse en classe de seconde", "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/2/38/141"}
+      ],
+      "officiel": {"nom": "mendob-ci.org", "url": "https://mendob-ci.org/"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "faux-50000-affectation",
+      "theme": "faux",
+      "titre": "« Il faut verser 50 000 FCFA pour choisir son affectation d'élève-maître »",
+      "texte": "Faux. La DELC a démenti formellement cette information le 30 juin 2026 et l'a qualifiée de tentative d'escroquerie. Les affectations sont conduites exclusivement par les services du ministère.",
+      "niveau": "faux",
+      "sources": [
+        {"nom": "Koaci, 30/06/2026 (démenti de la DELC)", "url": "https://www.koaci.com/article/2026/06/30/cote-divoire/societe/cote-divoire-les-eleves-maitres-contraints-a-verser-50-000-fcfa-pour-leur-affectation-reaction-de-la-direction-des-ecoles-lycees-et-colleges-delc_198107.html"}
+      ],
+      "officiel": {"nom": "men-delc.org", "url": "https://www.men-delc.org"},
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "faux-transfert-payant",
+      "theme": "faux",
+      "titre": "« Il faut payer quelqu'un pour faire transférer son enfant »",
+      "texte": "Faux. Les opérations de transfert sont entièrement gratuites. Le ministère, par la DELC, a rappelé en août 2026 qu'aucun paiement ne doit être exigé, et appelle les parents à la vigilance.",
+      "niveau": "faux",
+      "sources": [
+        {"nom": "Koaci, 19/08/2026 (rappel de la DELC)", "url": "https://www.koaci.com/article/2026/08/19/cote-divoire/societe/cote-divoire-rentree-scolaire-face-au-racket-observe-rappel-de-la-gratuite-des-operations-de-transfert-des-eleves-les-parents-appeles-a-la-vigilance_199683.html"}
+      ],
+      "officiel": {"nom": "men-delc.org", "url": "https://www.men-delc.org"},
+      "verifie": "2026-12-10"
+    }
+  ]
+}
