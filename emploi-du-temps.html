@@ -159,10 +159,22 @@
     .creneau-heure { width: 118px; flex-shrink: 0; font-size: 0.85em; color: var(--texte-att); font-variant-numeric: tabular-nums; }
     .creneau-matiere { flex: 1; font-size: 0.95em; font-weight: 600; }
     .date-maj { text-align: center; font-size: 0.8em; color: var(--texte-att); margin-bottom: 14px; }
+
+    .retour-haut { display:inline-block; margin:0 0 14px; color:var(--accent); font-weight:700; text-decoration:none; }
+    .retour-lien { display:inline-block; padding:10px 18px; border:1px solid #CBD5E1; border-radius:10px; background:#fff; color:var(--accent); font-weight:700; font-size:0.95em; }
+    .conteneur > .pied-retour { text-align:center; }
+    @media (min-width: 900px) {
+        .conteneur { max-width: 1040px; }
+        .conteneur > .entete, .conteneur > .carte, .conteneur > details { max-width: 640px; margin-left: auto; margin-right: auto; }
+        #resultats { column-count: 2; column-gap: 20px; }
+        #resultats .matiere-bloc { break-inside: avoid; }
+        #resultats .date-maj { column-span: all; }
+    }
 </style>
 </head>
 <body>
 <div class="conteneur">
+    <a class="retour-haut" href="index.html" data-retour>← Retour</a>
     <div class="entete">
         <h1>🗓️ Emploi du temps de la classe</h1>
         <p>Entrez le Code d'accès de l'élève (le même que celui utilisé pour ouvrir l'Espace de Préparation) pour consulter son emploi du temps, en lecture seule.</p>
@@ -192,7 +204,7 @@
 
     <div id="resultats"></div>
 
-    <a class="retour-lien" href="index.html">← Retour à EdukaTchat</a>
+    <p class="pied-retour"><a class="retour-lien" href="index.html" data-retour>← Retour</a></p>
 </div>
 
 <script>
@@ -302,5 +314,6 @@ input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') chargerCarnet();
 });
 </script>
+<script>document.querySelectorAll("[data-retour]").forEach(function(a){a.addEventListener("click",function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}})});</script>
 </body>
 </html>
