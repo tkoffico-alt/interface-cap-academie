@@ -2541,26 +2541,53 @@
          navigateur ne supporte pas les service workers (ex: vieux Safari). -->
     <script>
         if ('serviceWorker' in navigator) {
+            let enregistrement = null;
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/service-worker.js').catch(() => {});
+                navigator.serviceWorker.register('/service-worker.js').then((reg) => {
+                    enregistrement = reg;
+                    // ❖ Une page restée ouverte ne cherche jamais seule une nouvelle version : on la cherche
+                    // toutes les 10 minutes, et dès que l'onglet redevient visible (10/12/2026).
+                    const verifier = () => { try { reg.update().catch(() => {}); } catch (e) {} };
+                    setInterval(verifier, 10 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden) verifier(); });
+                }).catch(() => {});
             });
-            // ❖ Mise à jour automatique : quand une nouvelle version du service
-            // worker prend le contrôle (déploiement), la page se recharge une
-            // fois pour charger le nouveau code -- sauf si l'élève est en train
-            // d'écrire (on attend alors qu'il ait fini). Pas de rechargement à
-            // la toute première installation (aucun contrôleur auparavant).
+            // ❖ Mise à jour : quand une nouvelle version prend le contrôle (déploiement), on évite le
+            // mélange ancien/nouveau code. Onglet en arrière-plan : rechargement tout de suite. Onglet
+            // visible : un bandeau « Nouvelle version » avec un bouton, et rechargement tout seul après
+            // 2 minutes sans aucune action de l'élève ; jamais pendant qu'il écrit. Pas de rechargement
+            // à la toute première installation (aucun contrôleur auparavant).
             const avaitControleur = !!navigator.serviceWorker.controller;
-            let rechargementFait = false;
+            let miseAJourSignalee = false;
+            let derniereAction = Date.now();
+            ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((t) => window.addEventListener(t, () => { derniereAction = Date.now(); }, { passive: true }));
+            function saisieEnCours() {
+                const actif = document.activeElement;
+                return !!(actif && (actif.tagName === 'TEXTAREA' || actif.tagName === 'INPUT' || actif.isContentEditable) && (actif.value || actif.textContent || '').length > 0);
+            }
+            window.signalerMiseAJour = function () {
+                if (miseAJourSignalee) return;
+                miseAJourSignalee = true;
+                if (document.hidden && !saisieEnCours()) { location.reload(); return; }
+                const bandeau = document.createElement('div');
+                bandeau.setAttribute('role', 'status');
+                bandeau.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:12px;background:#1E3A8A;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;justify-content:space-between;font:600 15px/1.35 system-ui,sans-serif';
+                const texte = document.createElement('span');
+                texte.textContent = 'Une nouvelle version d\u2019EdukaTchat est prête.';
+                const bouton = document.createElement('button');
+                bouton.type = 'button';
+                bouton.textContent = 'Actualiser';
+                bouton.style.cssText = 'flex:none;min-height:40px;padding:0 16px;border:0;border-radius:10px;background:#fff;color:#1E3A8A;font:700 15px system-ui,sans-serif;cursor:pointer';
+                bouton.addEventListener('click', () => location.reload());
+                bandeau.appendChild(texte); bandeau.appendChild(bouton);
+                document.body.appendChild(bandeau);
+                const veille = setInterval(() => {
+                    if (Date.now() - derniereAction > 120000 && !saisieEnCours()) { clearInterval(veille); location.reload(); }
+                }, 15000);
+            };
             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (!avaitControleur || rechargementFait) return;
-                rechargementFait = true;
-                const recharger = () => {
-                    const actif = document.activeElement;
-                    const saisie = actif && (actif.tagName === 'TEXTAREA' || actif.tagName === 'INPUT' || actif.isContentEditable) && (actif.value || actif.textContent || '').length > 0;
-                    if (saisie) { setTimeout(recharger, 15000); return; }
-                    location.reload();
-                };
-                recharger();
+                if (!avaitControleur) return;
+                window.signalerMiseAJour();
             });
         }
     </script>
