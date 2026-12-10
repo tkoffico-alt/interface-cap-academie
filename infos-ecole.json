@@ -94,14 +94,17 @@
     {
       "id": "droits-examen-2027",
       "theme": "examens",
-      "titre": "Droits d'examen 2027 : paiement en ligne",
-      "texte": "Les droits d'examen se paient en ligne via TrésorPay (code 7602*3#), au plus tard le vendredi 25 décembre 2026.",
+      "titre": "Paiement des droits d'examen 2027",
+      "texte": "Du lundi 19 octobre au vendredi 25 décembre 2026, en ligne via TrésorPay. Le code à composer figure sur le calendrier publié par la DECO : vérifie-le sur ce calendrier avant de payer.",
       "echeance": "2026-12-25",
       "niveau": "relais",
       "sources": [
         {
-          "nom": "Yop L-Frii (calendrier DECO session 2027)",
-          "url": "https://yop.l-frii.com/s/99j3u4x"
+          "nom": "Calendriers DECO, session 2027 (publiés le 02/11/2026), relayés par Koaci",
+          "url": "https://www.koaci.com/article/2026/11/03/cote-divoire/societe/cote-divoire-examens-scolaires-cepe-bepc-bac-session-2027-les-calendriers-officiels-devoiles_202232.html"
+        },
+        {
+          "nom": "Calendrier général des examens scolaires, session 2027 (graphique diffusé en ligne)"
         }
       ],
       "officiel": {
@@ -112,20 +115,65 @@
       "court": "Droits d'examen à payer"
     },
     {
-      "id": "bac-2027",
+      "id": "cepe-2027",
       "theme": "examens",
-      "titre": "Baccalauréat 2027 : dates des épreuves",
-      "texte": "Épreuves orales et pratiques du 9 au 12 juin 2027, épreuves écrites du 14 au 18 juin 2027. Le calendrier de la session 2027 a été publié par la DECO le 2 novembre 2026. Pour le CEPE et le BEPC, consulte le calendrier complet de la DECO.",
-      "echeance": "2027-06-09",
+      "titre": "CEPE 2027 : dates des épreuves",
+      "court": "CEPE : début des épreuves",
+      "texte": "Épreuves physiques et sportives du mardi 16 au jeudi 18 mars 2027. Épreuves écrites le lundi 7 juin 2027. Proclamation des résultats le lundi 21 juin 2027 à 14 h.",
+      "echeance": "2027-03-16",
       "niveau": "relais",
       "sources": [
         {
-          "nom": "Afrique-Sur7 (calendrier DECO du 02/11/2026)",
-          "url": "https://www.afrique-sur7.fr/inscription-bepc-bac-2027-cote-divoire"
+          "nom": "Calendriers DECO, session 2027 (publiés le 02/11/2026), relayés par Koaci",
+          "url": "https://www.koaci.com/article/2026/11/03/cote-divoire/societe/cote-divoire-examens-scolaires-cepe-bepc-bac-session-2027-les-calendriers-officiels-devoiles_202232.html"
         },
         {
-          "nom": "Koaci, 03/11/2026",
+          "nom": "Calendrier général des examens scolaires, session 2027 (graphique diffusé en ligne)"
+        }
+      ],
+      "officiel": {
+        "nom": "men-deco.org",
+        "url": "https://www.men-deco.org"
+      },
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "bepc-2027",
+      "theme": "examens",
+      "titre": "BEPC 2027 et test d'orientation : dates des épreuves",
+      "court": "BEPC : début des épreuves",
+      "texte": "Épreuves physiques et sportives du 26 avril au 7 mai 2027. Épreuves orales et pratiques du 30 juin au 3 juillet 2027. Épreuves écrites du 5 au 9 juillet 2027. Proclamation des résultats le lundi 26 juillet 2027 à 14 h.",
+      "echeance": "2027-04-26",
+      "niveau": "relais",
+      "sources": [
+        {
+          "nom": "Calendriers DECO, session 2027 (publiés le 02/11/2026), relayés par Koaci",
           "url": "https://www.koaci.com/article/2026/11/03/cote-divoire/societe/cote-divoire-examens-scolaires-cepe-bepc-bac-session-2027-les-calendriers-officiels-devoiles_202232.html"
+        },
+        {
+          "nom": "Calendrier général des examens scolaires, session 2027 (graphique diffusé en ligne)"
+        }
+      ],
+      "officiel": {
+        "nom": "men-deco.org",
+        "url": "https://www.men-deco.org"
+      },
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "bac-2027",
+      "theme": "examens",
+      "titre": "Baccalauréat 2027 : dates des épreuves",
+      "texte": "Épreuves orales et pratiques : Bac technique du 1er au 12 juin, Bac artistique du 7 au 12 juin, Bac général du 9 au 12 juin 2027. Épreuves écrites du 14 au 18 juin 2027. Proclamation des résultats le lundi 5 juillet 2027 à 14 h.",
+      "echeance": "2027-06-01",
+      "niveau": "relais",
+      "sources": [
+        {
+          "nom": "Calendriers DECO, session 2027 (publiés le 02/11/2026), relayés par Koaci",
+          "url": "https://www.koaci.com/article/2026/11/03/cote-divoire/societe/cote-divoire-examens-scolaires-cepe-bepc-bac-session-2027-les-calendriers-officiels-devoiles_202232.html"
+        },
+        {
+          "nom": "Calendrier général des examens scolaires, session 2027 (graphique diffusé en ligne)"
         }
       ],
       "officiel": {
@@ -134,6 +182,24 @@
       },
       "verifie": "2026-12-10",
       "court": "BAC : début des épreuves"
+    },
+    {
+      "id": "plateforme-deco",
+      "theme": "examens",
+      "titre": "Site de la DECO : plateforme unifiée BEPC et BAC, session 2027",
+      "texte": "La page d'accueil du site de la DECO présente, depuis le 16 novembre 2026, le portail des services AGCE pour la session 2027 : inscription en ligne et documents des candidats officiels et des candidats libres. L'accès rapide propose aussi les plateformes AGCE, AGCEPE et ePEDAGO 2026, les sanctions liées aux examens et les attestations de levée de sanction.",
+      "niveau": "officiel",
+      "sources": [
+        {
+          "nom": "Site de la DECO, page d'accueil consultée le 10/12/2026",
+          "url": "https://www.men-deco.org"
+        }
+      ],
+      "officiel": {
+        "nom": "men-deco.org",
+        "url": "https://www.men-deco.org"
+      },
+      "verifie": "2026-12-10"
     },
     {
       "id": "inscription-en-ligne-2026-2027",
@@ -167,6 +233,24 @@
         {
           "nom": "Portail des démarches : opérations de transfert d'élèves",
           "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/537/54"
+        }
+      ],
+      "officiel": {
+        "nom": "men-delc.org",
+        "url": "https://www.men-delc.org"
+      },
+      "verifie": "2026-12-10"
+    },
+    {
+      "id": "site-delc",
+      "theme": "inscription",
+      "titre": "Site de la DELC : ce qu'on y trouve pour le secondaire",
+      "texte": "La rubrique Secondaire propose notamment : la capacité d'accueil en 6e et en 2nde, le calendrier des pièces périodiques, la fiche de transfert, le résultat des transferts, la décision de régularisation et de réintégration, les conditions d'entrée en 4e au lycée scientifique et l'autorisation de sortie du territoire.",
+      "niveau": "officiel",
+      "sources": [
+        {
+          "nom": "Site de la DELC, rubrique Secondaire, consultée le 10/12/2026",
+          "url": "https://www.men-delc.org"
         }
       ],
       "officiel": {
