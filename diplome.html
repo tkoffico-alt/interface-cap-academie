@@ -19,13 +19,14 @@ body{margin:0;background:var(--fond);color:var(--txt);font:16px/1.5 system-ui,-a
 .btn.sec{background:#fff;color:#1e3a8a}
 /* --- Le diplôme : proportions A4 paysage (297 × 210) --- */
 .feuille{width:100%;aspect-ratio:297/210;background:var(--papier);border:2px solid var(--nuit);position:relative;box-shadow:0 10px 30px rgba(16,32,63,.18);container-type:inline-size}
-.cadre{position:absolute;inset:2.2cqw;border:.35cqw solid var(--or);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3cqw 5cqw 2.4cqw;text-align:center}
+.cadre{position:absolute;inset:2.2cqw;border:.35cqw solid var(--or);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1.8cqw 5cqw 2.2cqw;text-align:center}
 .cadre::before{content:"";position:absolute;inset:.7cqw;border:.12cqw solid var(--nuit2);pointer-events:none}
+.logo{display:block;height:8cqw;width:auto;margin:0 auto .4cqw}
 .marque{font:700 1.5cqw Georgia,serif;letter-spacing:.35cqw;color:var(--nuit2)}
 h1{margin:.4cqw 0 0;font:700 5.2cqw/1.05 Georgia,"Times New Roman",serif;color:var(--nuit)}
 .sous{margin:.6cqw 0 0;font:italic 1.9cqw Georgia,serif;color:var(--or)}
 .decerne{margin:1.4cqw 0 0;font:1.7cqw Georgia,serif;color:var(--doux)}
-.prenom{margin:.5cqw 0 0;font:italic 700 6.4cqw/1.1 Georgia,serif;color:var(--nuit);border-bottom:.2cqw solid var(--or);padding:0 3cqw .5cqw;min-width:30cqw;overflow-wrap:anywhere}
+.prenom{margin:.5cqw 0 0;font:italic 700 5.2cqw/1.1 Georgia,serif;color:var(--nuit);border-bottom:.2cqw solid var(--or);padding:0 3cqw .5cqw;min-width:30cqw;overflow-wrap:anywhere}
 .motif{margin:1.4cqw 5cqw 0;font:1.9cqw/1.5 Georgia,serif;color:var(--txt);max-width:70cqw}
 .motif b{color:var(--nuit)}
 .bas{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:2cqw;margin-top:1.4cqw}
@@ -58,6 +59,7 @@ h1{margin:.4cqw 0 0;font:700 5.2cqw/1.05 Georgia,"Times New Roman",serif;color:v
     <div class="filigrane" id="filigrane" aria-hidden="true">APERÇU</div>
     <div class="cadre">
       <div>
+        <img class="logo" src="logo-entete.png" alt="Logo EdukaTchat">
         <div class="marque">ACADÉMIE EDUKATCHAT</div>
         <h1>Diplôme d'excellence</h1>
         <p class="sous" id="d-defi">Défi de la semaine</p>
@@ -122,7 +124,7 @@ document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click"
 (function(){
   if(params.get("demo")==="1"){
     statut("info","Aperçu avec des données fictives : ce n'est pas un vrai diplôme.");
-    afficher({prenom:"Awa",rang:1,niveau:"3e",trimestre:"2ᵉ trimestre",annee:"2026-2027",etablissement:"Lycée Moderne d'Anyama",points:742,semaines:9,delivre:"2027-03-15",code:"K7M2-9QXA"},"demo");
+    afficher({prenom:"Awa Koffi Kouassi",rang:1,niveau:"3e",trimestre:"2ᵉ trimestre",annee:"2026-2027",etablissement:"Lycée Moderne d'Anyama",points:742,semaines:9,delivre:"2027-03-15",code:"K7M2-9QXA"},"demo");
     return}
   const code=(params.get("code")||"").trim().toUpperCase();
   if(!code){statut("ko","Aucun diplôme à afficher. Un diplôme se vérifie avec son code ou en scannant son QR.");return}
