@@ -29,6 +29,7 @@ a{color:var(--bleu)}
 :focus-visible{outline:3px solid var(--bleu);outline-offset:2px;border-radius:8px}
 .retour{display:inline-flex;align-items:center;color:var(--bleu);text-decoration:none;font-weight:650;font-size:.95rem;min-height:40px}
 .retour-bas{margin-top:18px;padding:0 16px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}
+.alerte-info{margin:0 0 14px;padding:12px 14px;border-left:5px solid var(--ko);background:var(--ko-fond);color:var(--txt);border-radius:0 10px 10px 0}.alerte-info strong{color:var(--ko)}
 .avis{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--or);background:var(--or-fond);border-radius:0 10px 10px 0;font-size:.92rem}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .filtres button{padding:6px 14px;min-height:42px;border:2px solid var(--tc,var(--bord));border-radius:99px;background:var(--carte);font-size:.93rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
@@ -89,6 +90,7 @@ h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 4px;color:var(--tc)}
 <h1>Infos école officielles</h1>
 <p class="sous">Dates, démarches et démentis, avec la source de chaque information.</p>
 <p class="avis"><strong>Service indépendant, non officiel.</strong> Les informations viennent des directions du ministère de l'Éducation nationale ou de leurs communiqués relayés par la presse. Avant toute démarche, vérifie sur le site de la direction concernée.</p>
+<div id="alerte" role="status"></div>
 <div class="filtres" id="filtres" role="group" aria-label="Choisis une rubrique"></div>
 <div id="contenu" aria-live="polite"><p class="vide">Chargement…</p></div>
 <p class="petit" id="pied"></p>
@@ -181,7 +183,9 @@ $("#contenu").addEventListener("click",e=>{const b=e.target.closest(".rappel but
 document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{
   try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));
 fetch("infos-ecole.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
-  DATA=j;rendre();$("#pied").textContent="Dernière mise à jour : "+fmt(j.maj)+"."
+  DATA=j;
+  const al=j.alerte;if(al&&al.texte&&(!al.jusqu_au||al.jusqu_au>=cle(auj())))$("#alerte").innerHTML='<p class="alerte-info"><strong>'+esc(al.titre||"À savoir")+' :</strong> '+esc(al.texte)+(al.date?' <span class="petit">(info du '+esc(fmt(al.date))+')</span>':'')+'</p>';
+  rendre();$("#pied").textContent="Dernière mise à jour : "+fmt(j.maj)+"."
 }).catch(()=>{$("#contenu").innerHTML='<p class="vide">Impossible de charger les informations. Réessaie dans un instant.</p>'});
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
