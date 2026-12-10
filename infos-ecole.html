@@ -5,65 +5,100 @@
 <meta name="description" content="Calendrier de l'année scolaire, examens, inscriptions, transferts et bourses en Côte d'Ivoire : chaque information cite sa source et sa date de vérification.">
 <style>
 :root{--bg:#f3f5f9;--carte:#fff;--txt:#1b2335;--doux:#657088;--bleu:#1e3a6e;--bleu-clair:#e7eefb;--bord:#dde2ec;
-  --ok:#1d7a4c;--ok-fond:#e4f4ec;--ko:#b3392f;--ko-fond:#fbeceb;--or:#b08a3e;--or-fond:#f7f0df;--teal:#1f6e64;--ombre:0 1px 2px rgba(20,30,60,.06)}
+  --ok:#15803d;--ok-fond:#dcf5e5;--ko:#dc2626;--ko-fond:#fde3e3;--or:#a16207;--or-fond:#fdf0cf;--ombre:0 1px 2px rgba(20,30,60,.06)}
 @media(prefers-color-scheme:dark){:root{--bg:#10151f;--carte:#1a2130;--txt:#e8ecf4;--doux:#97a1b6;--bleu:#8fb0ff;--bleu-clair:#1f2c4a;--bord:#2b344a;
-  --ok:#52c48c;--ok-fond:#14332a;--ko:#f08a80;--ko-fond:#3a1d1f;--or:#d4b06a;--or-fond:#2a2517;--teal:#4fc4b3;--ombre:none}}
+  --ok:#4ade80;--ok-fond:#143323;--ko:#ff8a80;--ko-fond:#3d1d1f;--or:#fbbf24;--or-fond:#33290f;--ombre:none}}
+.t-calendrier{--tc:#0f766e;--tf:#d5f2ed}
+.t-examens{--tc:#1d4ed8;--tf:#dfe8ff}
+.t-inscription{--tc:#7c3aed;--tf:#ebe2ff}
+.t-bourses{--tc:#15803d;--tf:#d6f4e1}
+.t-faux{--tc:#dc2626;--tf:#fde0e0}
+@media(prefers-color-scheme:dark){
+.t-calendrier{--tc:#2dd4bf;--tf:#12332f}
+.t-examens{--tc:#7aa2ff;--tf:#1b2a52}
+.t-inscription{--tc:#b79bff;--tf:#2a2150}
+.t-bourses{--tc:#4ade80;--tf:#143323}
+.t-faux{--tc:#ff8a80;--tf:#3d1d1f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .page{max-width:680px;margin:0 auto;padding:16px 16px 70px}
 h1{font:700 1.7rem/1.2 Georgia,serif;margin:8px 0 2px}
-.sous{color:var(--doux);margin:0 0 14px}.sous::after{content:"";display:block;width:56px;height:3px;border-radius:2px;background:var(--teal);margin-top:10px}
+.sous{color:var(--doux);margin:0 0 14px}.sous::after{content:"";display:block;width:56px;height:4px;border-radius:2px;background:linear-gradient(90deg,#1d4ed8,#7c3aed,#15803d,#0f766e);margin-top:10px}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 a{color:var(--bleu)}
 :focus-visible{outline:3px solid var(--bleu);outline-offset:2px;border-radius:8px}
-.retour{display:inline-block;color:var(--bleu);text-decoration:none;font-size:.92rem;min-height:32px}
+.retour{display:inline-flex;align-items:center;color:var(--bleu);text-decoration:none;font-weight:650;font-size:.95rem;min-height:40px}
+.retour-bas{margin-top:18px;padding:0 16px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}
 .avis{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--or);background:var(--or-fond);border-radius:0 10px 10px 0;font-size:.92rem}
-.filtres{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.filtres button{padding:6px 14px;min-height:40px;border:1px solid var(--bord);border-radius:99px;background:var(--carte);font-size:.92rem}
-.filtres button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff;font-weight:700}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.filtres button{padding:6px 14px;min-height:42px;border:2px solid var(--tc,var(--bord));border-radius:99px;background:var(--carte);font-size:.93rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.filtres button[aria-pressed=true]{background:var(--tc,var(--bleu));color:#fff}
 @media(prefers-color-scheme:dark){.filtres button[aria-pressed=true]{color:#10151f}}
-.carte{background:var(--carte);border:1px solid var(--bord);border-left-width:6px;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:var(--ombre)}
-.carte.officiel{border-left-color:var(--ok)}
-.carte.relais{border-left-color:var(--or)}
-.carte.faux{border-left-color:var(--ko)}
-.carte.annee{border-left-color:var(--teal)}
-.tete{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-h2{font:700 1.08rem/1.3 Georgia,serif;margin:0 0 6px;flex:1;min-width:200px}
-.pastille{font-size:.8rem;padding:2px 10px;border-radius:99px;white-space:nowrap;background:var(--bleu-clair);color:var(--bleu);font-weight:650}
-.pastille.urgent{background:var(--ko-fond);color:var(--ko)}
+#contenu{display:block}
+.carte{background:var(--carte);border:1px solid var(--bord);border-left:8px solid var(--tc,var(--bord));border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:var(--ombre)}
+.tete{display:flex;align-items:flex-start;gap:12px}
+.icone{flex:0 0 42px;height:42px;border-radius:12px;background:var(--tf);display:grid;place-items:center;font-size:1.35rem}
+.titre{flex:1;min-width:0}
+h2{font:700 1.1rem/1.3 Georgia,serif;margin:0 0 4px;color:var(--tc)}
+.pastille{font-size:.82rem;padding:3px 11px;border-radius:99px;white-space:nowrap;background:var(--tc);color:#fff;font-weight:700;align-self:flex-start}
+@media(prefers-color-scheme:dark){.pastille{color:#10151f}}
+.pastille.urgent{background:var(--ko);color:#fff}
+@media(prefers-color-scheme:dark){.pastille.urgent{color:#10151f}}
 .pastille.fini{background:transparent;border:1px solid var(--bord);color:var(--doux);font-weight:400}
-.texte{margin:0 0 8px}
-.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;margin:0 6px 6px 0}
+.ech{margin:8px 0;padding:7px 12px;border-radius:10px;background:var(--tf);color:var(--tc);font-weight:700}
+.texte{margin:8px 0}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;margin:0 6px 4px 0}
 .badge.officiel{background:var(--ok-fond);color:var(--ok)}
 .badge.relais{background:var(--or-fond);color:var(--or)}
 .badge.faux{background:var(--ko-fond);color:var(--ko)}
 .petit{color:var(--doux);font-size:.86rem;margin:2px 0}
 .petit a{color:var(--doux)}
-.maintenant{background:var(--bleu-clair);border-radius:10px;padding:10px 12px;margin:0 0 10px}
-.maintenant p{margin:2px 0}
+.maintenant{background:var(--tf);border-radius:10px;padding:10px 12px;margin:8px 0}
+.maintenant p{margin:3px 0}
 .periodes{width:100%;border-collapse:collapse;margin:6px 0 8px;font-size:.95rem}
-.periodes th{text-align:left;font-size:.82rem;color:var(--doux);font-weight:650;padding:8px 4px 4px}
-.periodes td{padding:5px 4px;border-bottom:1px solid var(--bord);vertical-align:top}
+.periodes th{text-align:left;font-size:.84rem;color:#fff;background:var(--tc);padding:6px 10px}
+@media(prefers-color-scheme:dark){.periodes th{color:#10151f}}
+.periodes th.conge{background:#d97706}
+.periodes td{padding:6px 10px;border-bottom:1px solid var(--bord);vertical-align:top}
 .periodes td:last-child{text-align:right;color:var(--doux);white-space:nowrap}
 .periodes tr.passe td{opacity:.5}
-.periodes tr.courant td{font-weight:700;color:var(--teal)}
+.periodes tr.courant td{font-weight:700;color:var(--tc);background:var(--tf)}
+.rappel{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:var(--ombre)}
+.rappel h2{color:var(--txt);margin:0 0 8px;font-size:1.05rem}
+.rappel button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 6px;border-radius:10px;min-height:52px}
+.rappel button:hover{background:var(--bg)}
+.dchip{flex:0 0 52px;text-align:center;border-radius:10px;background:var(--tc);color:#fff;padding:4px 0;line-height:1.1}
+@media(prefers-color-scheme:dark){.dchip{color:#10151f}}
+.dchip b{display:block;font-size:1.3rem}
+.dchip span{font-size:.72rem;text-transform:lowercase}
+.rappel .lib{flex:1;min-width:0;font-weight:650}
+.rappel .lib small{display:block;font-weight:400;color:var(--doux)}
 .vide{color:var(--doux)}
+@media(min-width:900px){
+.page{max-width:1120px;padding:20px 32px 80px}
+#contenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#contenu>.carte,#contenu>.rappel{margin:0}
+#contenu>.annee,#contenu>.rappel,#contenu>.vide{grid-column:1/-1}
+.annee .corps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+}
 </style></head><body><main class="page">
-<a class="retour" href="https://edukatchat.org/">← EdukaTchat</a>
+<a class="retour" href="https://edukatchat.org/" data-retour>← Retour</a>
 <h1>Infos école officielles</h1>
 <p class="sous">Dates, démarches et démentis, avec la source de chaque information.</p>
 <p class="avis"><strong>Service indépendant, non officiel.</strong> Les informations viennent des directions du ministère de l'Éducation nationale ou de leurs communiqués relayés par la presse. Avant toute démarche, vérifie sur le site de la direction concernée.</p>
 <div class="filtres" id="filtres" role="group" aria-label="Choisis une rubrique"></div>
 <div id="contenu" aria-live="polite"><p class="vide">Chargement…</p></div>
 <p class="petit" id="pied"></p>
-<p class="petit"><span class="badge officiel">Source officielle</span><br>Information lue sur un site de l'administration.</p>
-<p class="petit"><span class="badge relais">À confirmer</span><br>Communiqué relayé par la presse : vérifie sur le site officiel indiqué.</p>
+<p class="petit"><span class="badge officiel">Source officielle</span> Information lue sur un site de l'administration.</p>
+<p class="petit"><span class="badge relais">À confirmer</span> Communiqué relayé par la presse : vérifie sur le site officiel indiqué.</p>
 <p class="petit">Les sites officiels ont parfois du retard : fie-toi toujours à la date du communiqué.</p>
+<a class="retour retour-bas" href="https://edukatchat.org/" data-retour>← Retour</a>
 </main>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const RUBRIQUES=[["tout","Tout"],["calendrier","Calendrier de l'année"],["examens","Examens"],["inscription","Inscription et transferts"],["bourses","Bourses"],["faux","Vrai ou faux"]];
+const RUBRIQUES=[["tout","Tout","","🗂️"],["calendrier","Calendrier de l'année","t-calendrier","📅"],["examens","Examens","t-examens","✏️"],["inscription","Inscription et transferts","t-inscription","🏫"],["bourses","Bourses","t-bourses","🎓"],["faux","Vrai ou faux","t-faux","🚫"]];
+const ICONE={calendrier:"📅",examens:"✏️",inscription:"🏫",bourses:"🎓",faux:"🚫"};
 const BADGE={officiel:"Source officielle",relais:"À confirmer · relayé par la presse",faux:"Faux"};
 let DATA=null,filtre="tout";
 const ymd=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
@@ -71,6 +106,7 @@ const pad=n=>String(n).padStart(2,"0");
 const auj=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const cle=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const fmt=s=>ymd(s).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const fmtj=s=>ymd(s).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const fmtc=s=>ymd(s).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 const jours=s=>Math.round((ymd(s)-auj())/86400000);
 const lendemain=s=>{const d=ymd(s);d.setDate(d.getDate()+1);return cle(d)};
@@ -84,14 +120,24 @@ function pastille(e){
 function pied(i){
   let h='<p class="petit">';
   if(i.sources&&i.sources.length)h+='Source : '+i.sources.map(s=>lien(s.url,s.nom)).join(" · ")+'<br>';
-  if(i.officiel&&i.niveau!=="officiel")h+='À vérifier sur le site officiel : '+lien(i.officiel.url,i.officiel.nom)+'<br>';
-  if(i.officiel&&i.niveau==="officiel")h+='Site de la direction : '+lien(i.officiel.url,i.officiel.nom)+'<br>';
-  h+='Vérifié le '+fmt(i.verifie)+'</p>';
-  return h}
+  if(i.officiel)h+=(i.niveau==="officiel"?'Site de la direction : ':'À vérifier sur le site officiel : ')+lien(i.officiel.url,i.officiel.nom)+'<br>';
+  return h+'Vérifié le '+fmt(i.verifie)+'</p>'}
 function carte(i){
-  return '<section class="carte '+esc(i.niveau)+'"><div class="tete"><h2>'+esc(i.titre)+'</h2>'+(i.echeance?pastille(i.echeance):'')+'</div>'
-   +'<span class="badge '+esc(i.niveau)+'">'+esc(BADGE[i.niveau]||"")+'</span>'
+  return '<section class="carte t-'+esc(i.theme)+'"><div class="tete"><span class="icone" aria-hidden="true">'+(ICONE[i.theme]||"ℹ️")+'</span><div class="titre"><h2>'+esc(i.titre)+'</h2>'
+   +'<span class="badge '+esc(i.niveau)+'">'+esc(BADGE[i.niveau]||"")+'</span></div>'+(i.echeance?pastille(i.echeance):'')+'</div>'
+   +(i.echeance?'<p class="ech">📌 '+(jours(i.echeance)<0?'Date passée : ':'À retenir : ')+esc(fmtj(i.echeance))+'</p>':'')
    +'<p class="texte">'+esc(i.texte)+'</p>'+pied(i)+'</section>'}
+function evenements(){
+  const T=cle(auj()),ev=[];
+  DATA.infos.forEach(i=>{if(i.echeance&&i.echeance>=T)ev.push({d:i.echeance,t:i.theme,l:i.court||i.titre,s:"Échéance"})});
+  const c=DATA.annee.periodes.filter(p=>p.type==="conge"&&p.debut>=T).sort((a,b)=>a.debut<b.debut?-1:1)[0];
+  if(c)ev.push({d:c.debut,t:"calendrier",l:c.nom,s:"jusqu'au "+fmt(c.fin)});
+  return ev.sort((a,b)=>a.d<b.d?-1:1).slice(0,4)}
+function rappel(){
+  const ev=evenements();if(!ev.length)return"";
+  return '<section class="rappel"><h2>⏰ À retenir en priorité</h2>'+ev.map(e=>{const d=jours(e.d);
+   return '<button type="button" class="t-'+esc(e.t)+'" data-r="'+esc(e.t)+'"><span class="dchip"><b>'+ymd(e.d).getDate()+'</b><span>'+ymd(e.d).toLocaleDateString("fr-FR",{month:"short"})+'</span></span>'
+    +'<span class="lib">'+esc(e.l)+'<small>'+esc(e.s)+' · '+(d===0?"aujourd'hui":d===1?"demain":"dans "+d+" jours")+'</small></span></button>'}).join("")+'</section>'}
 function annee(){
   const A=DATA.annee,T=cle(auj()),P=A.periodes;
   const conge=P.find(p=>p.type==="conge"&&p.debut<=T&&T<=p.fin);
@@ -105,15 +151,15 @@ function annee(){
   const ligne=p=>'<tr class="'+(p.fin<T?'passe':(p.debut<=T&&T<=p.fin?'courant':''))+'"><td>'+esc(p.nom)+'</td><td>'+fmtc(p.debut)+' → '+fmt(p.fin)+'</td></tr>';
   const tris=P.filter(p=>p.type==="trimestre").sort((a,b)=>a.debut<b.debut?-1:1);
   const cgs=P.filter(p=>p.type==="conge").sort((a,b)=>a.debut<b.debut?-1:1);
-  return '<section class="carte annee"><div class="tete"><h2>'+esc(A.titre)+'</h2></div>'
-   +'<span class="badge '+esc(A.niveau)+'">'+esc(BADGE[A.niveau]||"")+'</span>'
+  return '<section class="carte annee t-calendrier"><div class="tete"><span class="icone" aria-hidden="true">📅</span><div class="titre"><h2>'+esc(A.titre)+'</h2>'
+   +'<span class="badge '+esc(A.niveau)+'">'+esc(BADGE[A.niveau]||"")+'</span></div></div>'
    +'<div class="maintenant">'+m+'</div>'
-   +'<p class="texte">La rentrée des élèves a eu lieu le '+fmt(A.rentree)+'.</p>'
-   +'<table class="periodes"><thead><tr><th colspan="2">Trimestres</th></tr></thead><tbody>'+tris.map(ligne).join("")+'</tbody>'
-   +'<thead><tr><th colspan="2">Congés et vacances</th></tr></thead><tbody>'+cgs.map(ligne).join("")+'</tbody></table>'
-   +pied(A)+'</section>'}
+   +'<div class="corps"><table class="periodes"><thead><tr><th colspan="2">Trimestres</th></tr></thead><tbody>'+tris.map(ligne).join("")+'</tbody></table>'
+   +'<table class="periodes"><thead><tr><th class="conge" colspan="2">Congés et vacances</th></tr></thead><tbody>'+cgs.map(ligne).join("")+'</tbody></table></div>'
+   +'<p class="petit">La rentrée des élèves a eu lieu le '+fmt(A.rentree)+'.</p>'+pied(A)+'</section>'}
 function rendre(){
   let h="";
+  if(filtre==="tout")h+=rappel();
   if(filtre==="tout"||filtre==="calendrier")h+=annee();
   if(filtre!=="calendrier"){
     const l=DATA.infos.filter(i=>filtre==="tout"||i.theme===filtre);
@@ -121,8 +167,12 @@ function rendre(){
     if(!l.length)h+='<p class="vide">Rien dans cette rubrique pour le moment.</p>'}
   $("#contenu").innerHTML=h;
   document.querySelectorAll("#filtres button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===filtre?"true":"false"))}
-$("#filtres").innerHTML=RUBRIQUES.map(r=>'<button type="button" data-r="'+r[0]+'" aria-pressed="'+(r[0]==="tout")+'">'+esc(r[1])+'</button>').join("");
-$("#filtres").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!DATA)return;filtre=b.dataset.r;rendre()});
+function choisir(r){filtre=r;rendre();if(r!=="tout")window.scrollTo({top:0,behavior:"smooth"})}
+$("#filtres").innerHTML=RUBRIQUES.map(r=>'<button type="button" class="'+r[2]+'" data-r="'+r[0]+'" aria-pressed="'+(r[0]==="tout")+'"><span aria-hidden="true">'+r[3]+'</span>'+esc(r[1])+'</button>').join("");
+$("#filtres").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&DATA)choisir(b.dataset.r)});
+$("#contenu").addEventListener("click",e=>{const b=e.target.closest(".rappel button");if(b&&DATA)choisir(b.dataset.r)});
+document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{
+  try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));
 fetch("infos-ecole.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   DATA=j;rendre();$("#pied").textContent="Dernière mise à jour : "+fmt(j.maj)+"."
 }).catch(()=>{$("#contenu").innerHTML='<p class="vide">Impossible de charger les informations. Réessaie dans un instant.</p>'});
