@@ -924,19 +924,25 @@ function codeRelaisMemorise() {
     } catch (e) {}
     return '';
 }
+// ❖ 11/12/2026 : le champ « code relais » existe aussi dans l'Espace Enseignant
+// (ids ens-abo-code-relais / ens-abo-code-relais-msg) : même mémorisation, même vérification.
 function preAboPrechargerCodeRelais() {
-    const champ = document.getElementById('pre-abo-code-relais');
-    if (champ && !champ.value) { const m = codeRelaisMemorise(); if (m) { champ.value = m; preAboVerifierCodeRelais(); } }
+    [['pre-abo-code-relais', 'pre-abo-code-relais-msg', 'pre-abo-telephone'],
+     ['ens-abo-code-relais', 'ens-abo-code-relais-msg', 'ens-abo-telephone']].forEach(function (ids) {
+        const champ = document.getElementById(ids[0]);
+        if (champ && !champ.value) { const m = codeRelaisMemorise(); if (m) { champ.value = m; preAboVerifierCodeRelais(ids); } }
+    });
 }
 document.addEventListener('DOMContentLoaded', preAboPrechargerCodeRelais);
-async function preAboVerifierCodeRelais() {
-    const champ = document.getElementById('pre-abo-code-relais');
-    const msg = document.getElementById('pre-abo-code-relais-msg');
+async function preAboVerifierCodeRelais(ids) {
+    ids = ids || ['pre-abo-code-relais', 'pre-abo-code-relais-msg', 'pre-abo-telephone'];
+    const champ = document.getElementById(ids[0]);
+    const msg = document.getElementById(ids[1]);
     if (!champ || !msg) return;
     const code = champ.value.trim().toUpperCase();
     if (!code) { msg.textContent = ''; return; }
     try {
-        const tel = (document.getElementById('pre-abo-telephone') || {}).value || '';
+        const tel = (document.getElementById(ids[2]) || {}).value || '';
         const r = await fetch('https://api.edukatchat.org/api/relais/verifier', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code: code, telephone: tel })
@@ -949,6 +955,7 @@ async function preAboVerifierCodeRelais() {
 }
 document.addEventListener('change', function (ev) {
     if (ev.target && ev.target.id === 'pre-abo-code-relais') preAboVerifierCodeRelais();
+    if (ev.target && ev.target.id === 'ens-abo-code-relais') preAboVerifierCodeRelais(['ens-abo-code-relais', 'ens-abo-code-relais-msg', 'ens-abo-telephone']);
 });
 
 async function ouvrirPaiementAbonnement(donnees, feedback, repli) {
@@ -997,7 +1004,9 @@ async function payerAbonnementEnseignant() {
     bouton.disabled = true;
     feedback.textContent = "Ouverture du paiement...";
     feedback.style.color = "#60A5FA";
-    const ok = await ouvrirPaiementAbonnement({ profil: 'enseignant', duree, prenom, nom, telephone }, feedback);
+    const champRelais = document.getElementById('ens-abo-code-relais');
+    const code_relais = ((champRelais && champRelais.value) || '').trim().toUpperCase() || codeRelaisMemorise();
+    const ok = await ouvrirPaiementAbonnement({ profil: 'enseignant', duree, prenom, nom, telephone, code_relais }, feedback);
     if (!ok) bouton.disabled = false;
 }
 
