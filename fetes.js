@@ -2,9 +2,24 @@
 // boules dorées et argentées dans les deux coins de l'en-tête, « Joyeuses fêtes » en écriture dorée au-dessus du logo.
 // Images : fetes-gauche.webp, fetes-droite.webp, fetes-voeux.webp (≈ 10 Ko chacune). Pas d'animation.
 // Un appui sur « Joyeuses fêtes » masque tout (choix mémorisé) ; il reste une petite étoile pour tout remettre.
-// Le 7 janvier, tout disparaît seul. Aperçu hors période : ajouter ?fetes=1 à l'adresse.
+// Le 7 janvier, le décor disparaît seul et l'en-tête bleu reste (11/12/2026). Aperçu hors période : ajouter ?fetes=1 à l'adresse.
 (function () {
   'use strict';
+  // ❖ 11/12/2026 : l'en-tête bleu nuit à liseré doré RESTE toute l'année (décor de fête retiré le 7 janvier, bleu conservé).
+  (function () {
+    var hd0 = document.querySelector('header');
+    if (!hd0 || !hd0.querySelector('.logo-signature')) return;
+    document.documentElement.classList.add('entete-bleu');
+    var cb =
+      'html.entete-bleu header{background:radial-gradient(ellipse at 50% 55%,rgba(70,110,230,.34) 0%,rgba(70,110,230,0) 62%),linear-gradient(180deg,#10246A 0%,#0B1A55 55%,#081240 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:3px solid #D9B45E !important;box-shadow:0 14px 30px -12px rgba(8,18,64,.6) !important;}' +
+      'html.entete-bleu body.dark-theme header{background:radial-gradient(ellipse at 50% 55%,rgba(60,90,200,.24) 0%,rgba(60,90,200,0) 62%),linear-gradient(180deg,#0A1750 0%,#071039 55%,#050B2A 100%) !important;}' +
+      'html.entete-bleu header .brand-text h1,html.entete-bleu header .brand-text h1 span,html.entete-bleu header .brand-text p{color:#FFFFFF !important;}' +
+      'html.entete-bleu header .brand-text h1 .logo-eduka,html.entete-bleu header .brand-text h1 .logo-chat,html.entete-bleu header .brand-text h1 .logo-t{color:#FFFFFF !important;-webkit-text-fill-color:#FFFFFF !important;text-shadow:0 1px 8px rgba(5,11,42,.55);}' +
+      'html.entete-bleu header .logo-t svg,html.entete-bleu header .logo-t svg *{fill:#FFFFFF !important;}' +
+      'html.entete-bleu header .marque-tm{color:#F3D58C !important;}';
+    var sb = document.createElement('style'); sb.textContent = cb; document.head.appendChild(sb);
+  })();
+
   var maintenant = new Date(), m = maintenant.getMonth() + 1, j = maintenant.getDate();
   var enPeriode = (m === 12) || (m === 1 && j <= 6);
   var forcer = /[?&]fetes=1(&|$)/.test(location.search);

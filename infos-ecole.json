@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-10",
+  "maj": "2026-12-11",
   "annee": {
     "titre": "Découpage de l'année scolaire 2026-2027",
     "rentree": "2026-09-14",
@@ -53,22 +53,27 @@
         "fin": "2027-09-12"
       }
     ],
-    "niveau": "relais",
+    "niveau": "officiel",
     "sources": [
+      {
+        "nom": "Site officiel du Gouvernement (bilan.gouv.ci) : « Année scolaire 2026-2027 : le découpage officiel et le calendrier des congés et vacances présentés », 05/09/2026",
+        "url": "https://www.bilan.gouv.ci"
+      },
+      {
+        "nom": "AIP (Agence ivoirienne de presse) : l'année scolaire 2026-2027 s'étend du 14 septembre 2026 au 30 juillet 2027",
+        "url": "https://www.aip.ci/cote-divoire-aip-lannee-scolaire-2026-2027-setend-du-14-septembre-2026-au-30-juillet-2027-ministere/"
+      },
       {
         "nom": "Koaci, 04/09/2026 (cérémonie de rentrée du ministère)",
         "url": "https://www.koaci.com/article/2026/09/04/cote-divoire/societe/cote-divoire-rentree-scolaire-2026-2027-voici-le-decoupage-de-lannee-dates-des-conges-et-vacances_200209.html"
-      },
-      {
-        "nom": "Afrique-Sur7",
-        "url": "https://www.afrique-sur7.fr/decoupage-annee-scolaire-2026-2027-cote-divoire"
       }
     ],
     "officiel": {
-      "nom": "education.gouv.ci",
-      "url": "https://www.education.gouv.ci"
+      "nom": "bilan.gouv.ci (site officiel du Gouvernement)",
+      "url": "https://www.bilan.gouv.ci"
     },
-    "verifie": "2026-12-10"
+    "verifie": "2026-12-11",
+    "note": "L'année s'achève le vendredi 30 juillet 2027 : 32 semaines et 3 jours d'enseignement, plus la période d'examens (1 304 heures au secondaire). Les congés commencent le vendredi après les cours du soir."
   },
   "infos": [
     {
