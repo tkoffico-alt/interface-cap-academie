@@ -139,9 +139,9 @@ async function appel(chemin,corps){
   let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.detail||"Erreur "+r.status);return j}
 let etat={vue:"accueil",mat:null};
 try{etat.mat=localStorage.getItem("excellence_matiere")}catch(e){}
-function aller(v){etat.vue=v;rendre()}
+function aller(v){if(v==="diplomes"){location.href="diplomes-admin.html";return}etat.vue=v;rendre()}
 function menu(){const t=[["accueil","Verrous"],["honneur","Honneur"],["proposer","Proposer"]];
-  if(etat.cat&&etat.cat.admin)t.push(["avis_admin","Avis"]);
+  if(etat.cat&&etat.cat.admin){t.push(["avis_admin","Avis"]);t.push(["diplomes","🎓 Diplômes"])}
   return `<nav class="nav" aria-label="Sections">`+t.map(([k,l])=>`<button ${etat.vue===k?'aria-current="page"':""} onclick="aller('${k}')">${l}</button>`).join("")+`</nav>`}
 function demanderCode(){$("#app").innerHTML=`<div class="carte"><h2>Accès réservé</h2><p class="meta">Cap Excellence n'est pas encore ouvert à tous. Entre ton code d'accès pour continuer.</p>
   <label class="l" for="code">Code d'accès</label><input class="champ" id="code" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')validerCode()">
