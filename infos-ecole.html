@@ -309,7 +309,7 @@ function rendre(){
     h+=bandeau(filtre,l.length)+(l.length?'<div class="grille">'+l.map(carte).join("")+'</div>':'<p class="vide">Rien dans cette rubrique pour le moment.</p>')}
   $("#contenu").innerHTML=h;
   document.querySelectorAll("#filtres button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===filtre?"true":"false"))}
-function choisir(r){filtre=r;rendre();window.scrollTo({top:0,behavior:"smooth"})}
+function choisir(r){if(r!==filtre){try{history.pushState({v:r,n:((history.state&&history.state.n)||0)+1},"")}catch(x){}}filtre=r;rendre();window.scrollTo({top:0,behavior:"smooth"})}
 function filtres(){
   $("#filtres").innerHTML=RUBRIQUES.map(r=>'<button type="button" class="'+r[2]+'" data-r="'+r[0]+'" aria-pressed="'+(r[0]===filtre)+'"><span aria-hidden="true">'+r[3]+'</span>'+esc(r[1])+(DATA&&r[0]!=="tout"?'<span class="nb">'+nombre(r[0])+'</span>':'')+'</button>').join("")}
 (function(){
@@ -321,7 +321,11 @@ function filtres(){
 filtres();
 $("#filtres").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&DATA)choisir(b.dataset.r)});
 $("#contenu").addEventListener("click",e=>{const b=e.target.closest(".rappel button,.sec button");if(b&&DATA)choisir(b.dataset.r)});
+// ❖ 11/12/2026 : chaque rubrique ouverte ajoute une étape à l'historique ; « ← Retour » et le bouton retour du téléphone reviennent d'abord à la vue précédente.
+try{history.replaceState({v:"tout",n:0},"")}catch(x){}
+window.addEventListener("popstate",e=>{filtre=(e.state&&e.state.v)||"tout";if(DATA){rendre();window.scrollTo({top:0})}});
 document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{
+  if(history.state&&history.state.n>0){e.preventDefault();history.back();return}
   try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));
 fetch("infos-ecole.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   DATA=j;

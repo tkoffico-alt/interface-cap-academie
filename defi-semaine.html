@@ -234,7 +234,7 @@ function dessinerEleves(){
   const lib=k=>(NIV.find(x=>x[0]===k)||[0,k])[1];
   $("#eltab").innerHTML=`<h2>⭐ Meilleurs élèves de la semaine</h2><p class="sous">Tous lycées confondus, choisis ton niveau.</p><div class="sousonglets">${niv.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===nivFiltre}">${t}</button>`).join("")}</div>`+
    (l.length?`<table><tr><th>#</th><th>Prénom</th><th>Score</th></tr>${l.map((x,i)=>`<tr class="${["or","argent","bronze"][i]||""} ${etat&&x.pseudo===etat.pseudo?"moi":""}"><td>${rg(i+1)}</td><td>${esc(x.pseudo)}<br><span class="petit">${esc(x.etablissement)} · ${lib(x.niveau)} · ${dureeTxt(x.duree_s)}</span></td><td>${x.score}</td></tr>`).join("")}</table>`:`<p class="petit">Personne dans ce niveau pour le moment.</p>`);
-  document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{nivFiltre=b.dataset.f;dessinerEleves()})}
+  document.querySelectorAll("#eltab .sousonglets button").forEach(b=>b.onclick=()=>{if(nivFiltre!==b.dataset.f){nivFiltre=b.dataset.f;pousserVue()}dessinerEleves()})}
 function dessinerPrec(){
   const l=cl.precedents||[];
   if(!l.length){$("#elprec").innerHTML="";return}
@@ -254,7 +254,11 @@ function dessinerClassement(){
     $("#cltab").innerHTML=`<p class="petit">Le classement des établissements apparaît dès ${cl.min_reussites} réussites dans un même lycée.${pr}</p>`;return}
   const moi=etat&&etat.etablissement;
   $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
-$("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
+// ❖ 11/12/2026 : onglet (semaine / depuis le début) et niveau choisis = étapes de l'historique ; « ← Retour » les défait une à une.
+function pousserVue(){try{history.pushState({o:ong,f:nivFiltre,n:((history.state&&history.state.n)||0)+1},"")}catch(x){}}
+try{history.replaceState({o:"s",f:"tous",n:0},"")}catch(x){}
+window.addEventListener("popstate",e=>{const t=e.state||{};ong=t.o||"s";nivFiltre=t.f||"tous";if(cl)dessinerClassement()});
+$("#ts").onclick=()=>{if(ong!=="s"){ong="s";pousserVue()}if(cl)dessinerClassement()};$("#tc").onclick=()=>{if(ong!=="c"){ong="c";pousserVue()}if(cl)dessinerClassement()};
 
 const DAPI=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence/diplome";
 async function dappel(ch,corps){const r=await fetch(DAPI+ch,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({appareil:appareil()},corps||{}))});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.detail||"Service indisponible. Réessaie dans un instant.");return j}
@@ -289,7 +293,7 @@ else{let c="";try{c=localStorage.getItem("excellence_code")||""}catch(e){}if(c)s
   const u=new URLSearchParams(location.search).get("niveau");
   niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerDiplomes();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
 </script>
-<script>document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));</script>
+<script>document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{if(history.state&&history.state.n>0){e.preventDefault();history.back();return}try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script src="push-defi.js?v=3" defer></script>
 <script src="gardien-chat.js?v=7" defer></script></body></html>
