@@ -86,6 +86,8 @@ th{color:var(--doux);font-weight:600;font-size:.9rem}
 .hero .nav{background:#1a2a4d;border:1px solid #2f4170;border-radius:14px;padding:4px;gap:4px;margin:0 0 14px}
 .hero .nav button{border:0;background:transparent;color:#d6dff1;border-radius:10px}
 .hero .nav button[aria-current=page]{background:#fff;color:var(--nuit)}
+/* ❖ 11/12/2026 : sur téléphone, les 5 onglets (admin) ne tiennent pas sur une ligne : ils passent sur 2 lignes, sans couper les mots. */
+@media(max-width:560px){.nav{flex-wrap:wrap}.nav button{flex:1 1 30%;white-space:nowrap;padding:0 8px;font-size:.9rem}}
 .hero :focus-visible{outline-color:#e3b84a}
 .hero .carte.resume{background:transparent;border:0;box-shadow:none;padding:12px 0 0;margin:0;border-top:1px solid #2f4170;color:#fff;gap:14px;flex-wrap:nowrap}
 .hero .resume .n{color:#fff}.hero .resume .meta{color:#b9c5e0}.hero .resume b{color:#fff}
