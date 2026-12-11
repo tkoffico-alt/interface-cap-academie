@@ -336,8 +336,8 @@
       "id": "inscription-en-ligne-2026-2027",
       "theme": "inscription",
       "titre": "Inscription en ligne 2026-2027 (enseignement secondaire général)",
-      "texte": "Que l'élève soit affecté ou non par l'État, l'inscription en ligne le concerne. Frais indiqués : 6 000 FCFA dans le public, 3 000 FCFA dans le privé. Le reçu d'inscription authentique s'imprime sur le site de la DESPS.",
-      "niveau": "relais",
+      "texte": "Que l'élève soit affecté ou non par l'État, l'inscription en ligne le concerne. Frais confirmés sur des reçus d'inscription de la DESPS : 6 000 FCFA dans un lycée public, 3 000 FCFA dans un établissement privé. Le reçu authentique s'imprime sur le site de la DESPS, et il faut le présenter à l'établissement d'accueil pour finaliser l'inscription.",
+      "niveau": "officiel",
       "sources": [
         {
           "nom": "Yop L-Frii (affiche de la DESPS)",
@@ -348,7 +348,7 @@
         "nom": "mena-desps.org",
         "url": "https://www.mena-desps.org"
       },
-      "verifie": "2026-12-10"
+      "verifie": "2026-12-11"
     },
     {
       "id": "transfert-gratuit",
