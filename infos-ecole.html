@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Infos école officielles — EdukaTchat Académie</title>
 <meta name="description" content="Calendrier de l'année scolaire, examens, inscriptions, transferts et bourses en Côte d'Ivoire : chaque information cite sa source et sa date de vérification.">
+<link rel="canonical" href="https://edukatchat.org/infos-ecole.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="EdukaTchat Académie"><meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://edukatchat.org/infos-ecole.html">
+<meta property="og:title" content="Infos école officielles — EdukaTchat Académie">
+<meta property="og:description" content="Calendrier de l'année, examens, inscriptions, transferts, bourses et démentis : chaque information cite sa source officielle.">
+<meta property="og:image" content="https://edukatchat.org/og-infos-ecole.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f3f5f9;--carte:#fff;--doux-fond:#f7f9fc;--txt:#1b2335;--doux:#657088;--bleu:#1e3a6e;--bleu-clair:#e7eefb;--bord:#dde2ec;--onc:#fff;
   --ok:#15803d;--ok-fond:#dcf5e5;--ko:#dc2626;--ko-fond:#fde3e3;--or:#a16207;--or-fond:#fdf0cf;--ombre:0 1px 2px rgba(20,30,60,.06),0 6px 18px rgba(20,30,60,.06)}
@@ -31,6 +38,9 @@ a{color:var(--bleu)}
 .retour-bas{margin-top:18px;padding:0 16px;border:1px solid var(--bord);border-radius:10px;background:var(--carte)}
 .alerte-info{margin:0 0 14px;padding:12px 14px;border-left:5px solid var(--ko);background:var(--ko-fond);color:var(--txt);border-radius:0 10px 10px 0}.alerte-info strong{color:var(--ko)}
 .avis{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--or);background:var(--or-fond);border-radius:0 10px 10px 0;font-size:.92rem}
+.partage{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.partage a,.partage button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:99px;font-weight:700;font-size:.93rem;text-decoration:none;border:2px solid var(--bord);background:var(--carte);color:var(--txt)}
+.partage .wa{background:#16a34a;border-color:#16a34a;color:#fff}
 .filtres{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .filtres button{padding:6px 14px;min-height:42px;border:2px solid var(--tc,var(--bord));border-radius:99px;background:var(--carte);font-size:.93rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .filtres button[aria-pressed=true]{background:var(--tc,var(--bleu));color:var(--onc)}
@@ -159,6 +169,7 @@ a.chip-src:hover{border-color:var(--tc);color:var(--tc)}
 <h1>Infos école officielles</h1>
 <p class="sous">Dates, démarches et démentis, avec la source de chaque information.</p>
 <p class="avis"><strong>Service indépendant, non officiel.</strong> Les informations viennent des directions du ministère de l'Éducation nationale ou de leurs communiqués relayés par la presse. Avant toute démarche, vérifie sur le site de la direction concernée.</p>
+<div class="partage"><a class="wa" id="pwa" href="#" target="_blank" rel="noopener">💬 Partager sur WhatsApp</a><button type="button" id="pcopie">🔗 Copier le lien</button></div>
 <div id="alerte" role="status"></div>
 <div class="filtres" id="filtres" role="group" aria-label="Choisis une rubrique"></div>
 <div id="contenu" aria-live="polite"><p class="vide">Chargement…</p></div>
@@ -301,6 +312,12 @@ function rendre(){
 function choisir(r){filtre=r;rendre();window.scrollTo({top:0,behavior:"smooth"})}
 function filtres(){
   $("#filtres").innerHTML=RUBRIQUES.map(r=>'<button type="button" class="'+r[2]+'" data-r="'+r[0]+'" aria-pressed="'+(r[0]===filtre)+'"><span aria-hidden="true">'+r[3]+'</span>'+esc(r[1])+(DATA&&r[0]!=="tout"?'<span class="nb">'+nombre(r[0])+'</span>':'')+'</button>').join("")}
+(function(){
+  const url="https://edukatchat.org/infos-ecole.html";
+  const txt="🏛️ Infos école officielles (Côte d'Ivoire) : calendrier de l'année, examens 2027, inscriptions, bourses et démentis, avec la source de chaque information. Gratuit, sans inscription :\n"+url;
+  $("#pwa").href="https://wa.me/?text="+encodeURIComponent(txt);
+  $("#pcopie").onclick=async()=>{const b=$("#pcopie");try{await navigator.clipboard.writeText(url);b.textContent="✔ Lien copié"}catch(e){window.prompt("Copie ce lien :",url)}setTimeout(()=>{b.textContent="🔗 Copier le lien"},2500)}
+})();
 filtres();
 $("#filtres").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&DATA)choisir(b.dataset.r)});
 $("#contenu").addEventListener("click",e=>{const b=e.target.closest(".rappel button,.sec button");if(b&&DATA)choisir(b.dataset.r)});
