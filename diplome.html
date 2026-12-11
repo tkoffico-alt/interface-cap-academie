@@ -80,7 +80,7 @@ h1{margin:.3cqw 0 0;font:700 5.2cqw/1.05 Georgia,"Times New Roman",serif;color:v
         <div class="logo-rond"><img class="logo" src="logo-entete.png" alt="Logo EdukaTchat"></div>
         <div class="titres">
           <div class="marque">ACADÉMIE EDUKATCHAT</div>
-          <h1>Diplôme d'excellence</h1>
+          <h1 id="d-titre">Diplôme d'excellence</h1>
           <p class="sous" id="d-defi">Défi de la semaine</p>
         </div>
       </div>
@@ -125,7 +125,8 @@ function statut(classe,texte){const e=$("#statut");e.className="statut "+classe+
 function afficher(d,mode){
   const niveau=NIVEAUX[d.niveau]||d.niveau;
   $("#d-defi").textContent="Défi de la semaine · "+d.trimestre+" · "+d.annee;
-  $("#d-prenom").textContent=d.prenom;
+  $("#d-titre").textContent=d.titre||"Diplôme d'excellence";
+  $("#d-prenom").textContent=d.nom||d.prenom;
   $("#d-rang").textContent=d.rang;
   const motif=$("#d-motif");motif.textContent="";
   const gras=t=>{const b=document.createElement("b");b.textContent=t;return b};
@@ -138,7 +139,7 @@ function afficher(d,mode){
   try{const q=qrcode(0,"M");q.addData(lien);q.make();$("#d-qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$("#d-qr").textContent=""}
   $("#feuille").classList.remove("cache");$("#actions").classList.remove("cache");
   $("#filigrane").classList.toggle("cache",mode!=="demo");
-  const msg="🏆 "+d.prenom+" : "+rangTexte(d.rang)+" du Défi de la semaine EdukaTchat ("+niveau+", "+d.trimestre+"). Vérifie le diplôme : "+lien;
+  const msg="🏆 "+(d.titre||"Diplôme d'excellence")+" : "+rangTexte(d.rang)+" du Défi de la semaine EdukaTchat ("+niveau+", "+d.trimestre+"). Vérifie le diplôme : "+lien;
   $("#b-whatsapp").href="https://wa.me/?text="+encodeURIComponent(msg);
   $("#d-note").textContent="Le code et le QR renvoient à cette page : n'importe qui peut ainsi vérifier que le diplôme est authentique.";
 }
@@ -148,7 +149,7 @@ document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click"
 (function(){
   if(params.get("demo")==="1"){
     statut("info","Aperçu avec des données fictives : ce n'est pas un vrai diplôme.");
-    afficher({prenom:"Awa Koffi Kouassi",rang:1,niveau:"3e",trimestre:"2ᵉ trimestre",annee:"2026-2027",etablissement:"Lycée Moderne d'Anyama",points:742,semaines:9,delivre:"2027-03-15",code:"K7M2-9QXA"},"demo");
+    afficher({titre:"Diplôme d'excellence",nom:"Awa Koffi Kouassi",rang:1,niveau:"3e",trimestre:"2ᵉ trimestre",annee:"2026-2027",etablissement:"Lycée Moderne d'Anyama",points:742,semaines:9,delivre:"2027-03-15",code:"K7M2-9QXA"},"demo");
     return}
   const code=(params.get("code")||"").trim().toUpperCase();
   if(!code){statut("ko","Aucun diplôme à afficher. Un diplôme se vérifie avec son code ou en scannant son QR.");return}

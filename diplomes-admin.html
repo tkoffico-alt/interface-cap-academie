@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Diplômes du Défi : espace de l'architecte</title>
+<style>
+:root{--bg:#f3f5f9;--carte:#fff;--txt:#1b2335;--doux:#657088;--bord:#dde2ec;--nuit:#10203f;--or:#b8902f;--ok:#15803d;--ko:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:16px 16px 60px}
+.retour{display:inline-block;margin:4px 0 10px;font-weight:700;color:#1e3a8a;text-decoration:none}
+h1{font:700 1.6rem/1.2 Georgia,serif;margin:6px 0}
+h2{font:700 1.15rem/1.3 Georgia,serif;margin:0 0 8px;color:var(--nuit)}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+.petit{color:var(--doux);font-size:.9rem}
+input,select{font:inherit;min-height:44px;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:#fff;max-width:100%}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #1e3a8a;background:#1e3a8a;color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:#fff;color:#1e3a8a}button.ko{background:#fff;color:var(--ko);border-color:var(--ko)}button.ok{background:var(--ok);border-color:var(--ok)}
+.ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th{background:var(--nuit);color:#fff;text-align:left;padding:8px 10px;font-size:.84rem}
+td{padding:8px 10px;border-bottom:1px solid var(--bord);vertical-align:top}
+.puce{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;background:#eef;color:#334}
+.puce.propose{background:#fdf0cf;color:#7a4b00}.puce.reclame{background:#dfe8ff;color:#1d4ed8}.puce.valide{background:#dcf5e5;color:var(--ok)}.puce.refuse{background:#fde3e3;color:var(--ko)}
+.sg{color:var(--ko);font-size:.84rem}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0}.msg.ok{background:#dcf5e5;color:var(--ok)}.msg.ko{background:#fde3e3;color:var(--ko)}.msg.info{background:#fff3cf;color:#6b4a06}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main class="page">
+<a class="retour" href="https://edukatchat.org/" data-retour>← Retour</a>
+<h1>Diplômes du Défi de la semaine</h1>
+<p class="petit">Espace réservé à l'architecte. Rien n'est enregistré tant que tu n'as pas cliqué sur « Enregistrer les podiums ».</p>
+
+<section class="carte" id="acces">
+  <h2>1. Ton code créateur</h2>
+  <div class="ligne"><input id="code" type="password" autocomplete="off" placeholder="Code créateur" aria-label="Code créateur"><button type="button" id="b-code">Enregistrer sur ce navigateur</button></div>
+</section>
+
+<section class="carte">
+  <h2>2. Calculer les podiums</h2>
+  <div class="ligne">
+    <select id="periode" aria-label="Période"></select>
+    <button type="button" class="sec" id="b-simuler">Simuler (ne modifie rien)</button>
+    <button type="button" id="b-enregistrer">Enregistrer les podiums</button>
+  </div>
+  <p class="petit">« Enregistrer » crée un diplôme « proposé » pour chaque gagnant. Les élèves le voient alors sur la page du défi et indiquent leur nom complet. Tu peux relancer le calcul : les dossiers déjà réclamés, validés ou refusés ne sont jamais modifiés.</p>
+  <div id="r-simul"></div>
+</section>
+
+<section class="carte">
+  <h2>3. Vérifier et valider</h2>
+  <div class="ligne"><button type="button" class="sec" id="b-liste">Actualiser la liste</button></div>
+  <p class="petit">Compare le nom et la classe avec la liste du lycée avant de valider. Tu peux corriger l'orthographe du nom dans la case avant de valider.</p>
+  <div id="r-liste"></div>
+</section>
+<a class="retour" href="https://edukatchat.org/" data-retour>← Retour</a>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const API=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence/diplome/admin";
+const NIV={"3e":"3ᵉ","2nde":"2nde","1ere":"1ère","tle":"Terminale"};
+const STAT={propose:"Proposé",reclame:"À valider",valide:"Validé",refuse:"Refusé"};
+function code(){try{return localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){return ""}}
+async function appel(chemin,corps){
+  const r=await fetch(API+chemin,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({matricule:code()},corps||{}))});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===404?"Code créateur non reconnu sur ce navigateur.":(j.detail||"Erreur "+r.status));
+  return j}
+function msg(el,t,c){$(el).innerHTML='<div class="msg '+(c||"info")+'">'+esc(t)+'</div>'}
+$("#b-code").onclick=()=>{const v=$("#code").value.trim();if(v){try{localStorage.setItem("excellence_code",v)}catch(e){}$("#code").value="";msg("#r-simul","Code enregistré sur ce navigateur.","ok");charger()}};
+function tablePodiums(p){
+  let h="";
+  Object.keys(p).forEach(n=>{
+    h+='<h2 style="margin-top:14px">'+esc(NIV[n]||n)+'</h2>';
+    if(!p[n].length){h+='<p class="petit">Personne ne remplit les conditions.</p>';return}
+    h+='<div class="scroll"><table><tr><th>Rang</th><th>Prénom</th><th>Établissement</th><th>Points</th><th>Défis</th><th>Erreurs</th><th>Indices</th><th>Signaux à examiner</th></tr>'
+     +p[n].map(x=>'<tr><td><b>'+x.rang+'</b></td><td>'+esc(x.prenom||"—")+'</td><td>'+esc(x.etablissement||"—")+'</td><td>'+x.points+'</td><td>'+x.semaines+'</td><td>'+x.erreurs+'</td><td>'+x.indices+'</td><td class="sg">'+(x.signaux.length?x.signaux.map(esc).join("<br>"):'<span class="petit">aucun</span>')+'</td></tr>').join("")+'</table></div>'});
+  return h}
+async function calcul(simulation){
+  try{
+    const j=await appel("/preparer",{periode:$("#periode").value,simulation:simulation});
+    $("#r-simul").innerHTML='<div class="msg '+(simulation?"info":"ok")+'">'+(simulation?"Simulation : rien n'est enregistré.":"Podiums enregistrés ("+j.enregistre+" diplôme(s) pour cette période).")+' Minimum : '+j.min_defis+' défi(s) réussi(s). Semaines prises en compte : '+esc(j.semaines.join(", "))+'.</div>'+tablePodiums(j.podiums);
+    if(!simulation)liste()
+  }catch(e){msg("#r-simul",e.message,"ko")}}
+$("#b-simuler").onclick=()=>calcul(true);
+$("#b-enregistrer").onclick=()=>{if(confirm("Enregistrer les podiums de cette période ? Les gagnants verront leur diplôme sur la page du défi."))calcul(false)};
+async function liste(){
+  try{
+    const j=await appel("/liste",{});
+    if(!j.diplomes.length){msg("#r-liste","Aucun diplôme enregistré pour le moment.");return}
+    $("#r-liste").innerHTML='<div class="scroll"><table><tr><th>Période</th><th>Niveau</th><th>Rang</th><th>Prénom (classement)</th><th>Nom complet réclamé</th><th>Classe</th><th>Points</th><th>État</th><th>Action</th></tr>'
+     +j.diplomes.map(x=>'<tr><td>'+esc(x.periode)+'</td><td>'+esc(NIV[x.niveau]||x.niveau)+'</td><td><b>'+x.rang+'</b></td><td>'+esc(x.prenom||"—")+'<br><span class="petit">'+esc(x.etablissement||"")+'</span></td>'
+       +'<td>'+(x.statut==="valide"?esc(x.nom_complet):'<input data-n="'+esc(x.code)+'" value="'+esc(x.nom_complet)+'" placeholder="Pas encore réclamé" aria-label="Nom complet">')+'</td>'
+       +'<td>'+esc(x.classe||"—")+'</td><td>'+x.points+'</td><td><span class="puce '+esc(x.statut)+'">'+esc(STAT[x.statut]||x.statut)+'</span><br><span class="petit">'+esc(x.code)+(x.delivre?" · "+esc(x.delivre):"")+'</span></td>'
+       +'<td>'+(x.statut==="valide"?'<a href="diplome.html?code='+encodeURIComponent(x.code)+'" target="_blank" rel="noopener">Voir le diplôme</a>':(x.statut==="refuse"?'':(x.statut==="reclame"?'<button class="ok" data-v="'+esc(x.code)+'">Valider</button> ':'')+'<button class="ko" data-r="'+esc(x.code)+'">Refuser</button>'))+'</td></tr>').join("")+'</table></div>';
+  }catch(e){msg("#r-liste",e.message,"ko")}}
+async function decider(c,d){
+  const champ=document.querySelector('input[data-n="'+c+'"]');
+  try{await appel("/decider",{code:c,decision:d,nom:champ?champ.value:""});liste()}catch(e){msg("#r-liste",e.message,"ko")}}
+$("#r-liste").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v)decider(b.dataset.v,"valider");
+  else if(b.dataset.r&&confirm("Refuser ce diplôme ?"))decider(b.dataset.r,"refuser")});
+$("#b-liste").onclick=liste;
+function charger(){
+  appel("/liste",{}).then(j=>{$("#periode").innerHTML=j.periodes.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join("");liste()})
+   .catch(e=>{$("#periode").innerHTML='<option value="pionniers-2026-2027">pionniers-2026-2027</option><option value="2026-2027-T2">2026-2027-T2</option><option value="2026-2027-T3">2026-2027-T3</option>';msg("#r-liste",e.message,"ko")})}
+document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{
+  try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));
+charger();
+</script>
+</body>
+</html>
