@@ -54,7 +54,7 @@ td{padding:8px 10px;border-bottom:1px solid var(--bord);vertical-align:top}
 <section class="carte">
   <h2>3. Vérifier et valider</h2>
   <div class="ligne"><button type="button" class="sec" id="b-liste">Actualiser la liste</button></div>
-  <p class="petit">Compare le nom et la classe avec la liste du lycée avant de valider. Tu peux corriger l'orthographe du nom dans la case avant de valider.</p>
+  <p class="petit">Compare le nom, la classe et le matricule (à vérifier sur la plateforme de la DESPS) avant de valider. Le matricule est effacé du serveur dès que tu valides ou refuses. Tu peux corriger l'orthographe du nom dans la case avant de valider.</p>
   <div id="r-liste"></div>
 </section>
 <a class="retour" href="https://edukatchat.org/" data-retour>← Retour</a>
@@ -93,10 +93,10 @@ async function liste(){
   try{
     const j=await appel("/liste",{});
     if(!j.diplomes.length){msg("#r-liste","Aucun diplôme enregistré pour le moment.");return}
-    $("#r-liste").innerHTML='<div class="scroll"><table><tr><th>Période</th><th>Niveau</th><th>Rang</th><th>Prénom (classement)</th><th>Nom complet réclamé</th><th>Classe</th><th>Points</th><th>État</th><th>Action</th></tr>'
+    $("#r-liste").innerHTML='<div class="scroll"><table><tr><th>Période</th><th>Niveau</th><th>Rang</th><th>Prénom (classement)</th><th>Nom complet réclamé</th><th>Classe</th><th>Matricule</th><th>Points</th><th>État</th><th>Action</th></tr>'
      +j.diplomes.map(x=>'<tr><td>'+esc(x.periode)+'</td><td>'+esc(NIV[x.niveau]||x.niveau)+'</td><td><b>'+x.rang+'</b></td><td>'+esc(x.prenom||"—")+'<br><span class="petit">'+esc(x.etablissement||"")+'</span></td>'
        +'<td>'+(x.statut==="valide"?esc(x.nom_complet):'<input data-n="'+esc(x.code)+'" value="'+esc(x.nom_complet)+'" placeholder="Pas encore réclamé" aria-label="Nom complet">')+'</td>'
-       +'<td>'+esc(x.classe||"—")+'</td><td>'+x.points+'</td><td><span class="puce '+esc(x.statut)+'">'+esc(STAT[x.statut]||x.statut)+'</span><br><span class="petit">'+esc(x.code)+(x.delivre?" · "+esc(x.delivre):"")+'</span></td>'
+       +'<td>'+esc(x.classe||"—")+'</td><td>'+(x.matricule?'<b>'+esc(x.matricule)+'</b>':'<span class="petit">non fourni</span>')+'</td><td>'+x.points+'</td><td><span class="puce '+esc(x.statut)+'">'+esc(STAT[x.statut]||x.statut)+'</span><br><span class="petit">'+esc(x.code)+(x.delivre?" · "+esc(x.delivre):"")+'</span></td>'
        +'<td>'+(x.statut==="valide"?'<a href="diplome.html?code='+encodeURIComponent(x.code)+'" target="_blank" rel="noopener">Voir le diplôme</a>':(x.statut==="refuse"?'':(x.statut==="reclame"?'<button class="ok" data-v="'+esc(x.code)+'">Valider</button> ':'')+'<button class="ko" data-r="'+esc(x.code)+'">Refuser</button>'))+'</td></tr>').join("")+'</table></div>';
   }catch(e){msg("#r-liste",e.message,"ko")}}
 async function decider(c,d){
