@@ -16,6 +16,11 @@
     }
   })();
 
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('a[href="https://edukatchat.org/"]') : null;
+    if (t && history.state && history.state.f && history.state.n > 0) { ev.preventDefault(); ev.stopImmediatePropagation(); history.back(); }
+  }, true);
+
   var MATIERES = [
     { cle: 'maths', nom: 'Mathématiques', icone: '📐', sets: ['maths'] },
     { cle: 'physique', nom: 'Physique-Chimie', icone: '⚗️', sets: ['physique', 'chimie', 'physique-chimie'] },
@@ -74,7 +79,9 @@
 
   function ecrireHash() {
     var h = [etat.matiere, etat.niveau, etat.chapitre ? encodeURIComponent(etat.chapitre) : ''].filter(Boolean).join('/');
-    try { history.replaceState(null, '', h ? '#' + h : location.pathname); } catch (e) {}
+    var cible = h ? '#' + h : location.pathname;
+    // ❖ 11/12/2026 : une étape d'historique par choix (matière, niveau, chapitre) pour que « Retour » remonte d'un cran.
+    try { if (cible !== location.hash && !(cible === location.pathname && !location.hash)) history.pushState({ f: 1, n: ((history.state && history.state.n) || 0) + 1 }, '', cible); } catch (e) {}
   }
   function lireHash() {
     var p = (location.hash || '').replace(/^#/, '').split('/');

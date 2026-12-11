@@ -18,7 +18,28 @@
   function ecran(nom) {
     ['chargement', 'erreur', 'liste', 'creation', 'cree', 'tableau'].forEach(function (n) { $('ecran-' + n).classList.toggle('cache', n !== nom); });
     window.scrollTo(0, 0);
+    suivreEcran(nom);
   }
+  // ❖ 11/12/2026 : chaque écran (liste, fiche…) ajoute une étape à l'historique ; « Retour » et le bouton retour du téléphone
+  // reviennent d'abord à l'écran précédent, puis seulement à la page d'où l'élève venait.
+  var _ecranVu = false;
+  function suivreEcran(nom) {
+    if (nom === 'chargement' || nom === 'erreur') return;
+    try {
+      var st = history.state;
+      if (!_ecranVu || !st || st.e === undefined) { history.replaceState({ e: nom, n: 0 }, ''); _ecranVu = true; }
+      else if (st.e !== nom) history.pushState({ e: nom, n: (st.n || 0) + 1 }, '');
+    } catch (x) { /* jamais bloquant */ }
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('#btn-retour-app, .retour-bas, #btn-retour-liste') : null;
+    if (t && history.state && history.state.n > 0) { ev.preventDefault(); ev.stopImmediatePropagation(); history.back(); }
+  }, true);
+  window.addEventListener('popstate', function (ev) {
+    var st = ev.state || {};
+    try { history.replaceState({ e: 'liste', n: st.n || 0 }, ''); } catch (x) {}
+    afficherListe();
+  });
   function erreur(titre, texte) { $('erreur-titre').textContent = titre; $('erreur-texte').textContent = texte; ecran('erreur'); }
   function appel(chemin, corps) {
     if (etat.apercu) return Promise.resolve({ ok: false, statut: 0, donnees: {} }); // aperçu : aucun appel au serveur
