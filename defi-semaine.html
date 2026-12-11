@@ -247,13 +247,14 @@ function dessinerClassement(){
   const moi=etat&&etat.etablissement;
   $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
 $("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
-async function statsAdmin(){
+async function statsAdmin(silence){
   let m="";try{m=localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){}
   try{const j=await appel("/stats",{matricule:m});const c=j.clics||{};
     $("#stats").hidden=false;$("#stats").innerHTML=`<h2>Fréquentation (réservé à l'architecte)</h2><p>Joueurs cette semaine : <b>${j.joueurs_semaine}</b> · depuis le début : <b>${j.joueurs_total}</b><br>Réussites : ${j.reussites_semaine} cette semaine, ${j.reussites_total} au total<br>Établissement renseigné : ${j.avec_etablissement} · pseudo : ${j.avec_pseudo}<br>Clics : abonnement ${c.abonnement||0}, WhatsApp ${c.whatsapp||0}, partage ${c.partage||0}, accueil ${c.accueil||0}</p><p class="petit">Par semaine : ${j.par_semaine.map(x=>x.semaine+" : "+x.joueurs).join(" · ")}<br>Établissements : ${j.etablissements.map(x=>esc(x.nom)+" ("+x.joueurs+")").join(", ")}</p><p><a class="btn" href="diplomes-admin.html">🎓 Gérer les diplômes</a></p>`}
-  catch(e){$("#stats").hidden=false;$("#stats").innerHTML=`<h2>Fréquentation (réservé à l'architecte)</h2><p class="petit">Code non reconnu sur ce navigateur. Saisis ton code créateur :</p><input id="sc" type="password" autocomplete="off" style="min-height:48px;width:100%;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt)"><div class="liens"><button type="button" class="btn" id="sok">Afficher</button></div>`;
+  catch(e){if(silence===true)return;$("#stats").hidden=false;$("#stats").innerHTML=`<h2>Fréquentation (réservé à l'architecte)</h2><p class="petit">Code non reconnu sur ce navigateur. Saisis ton code créateur :</p><input id="sc" type="password" autocomplete="off" style="min-height:48px;width:100%;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:var(--bg);color:var(--txt)"><div class="liens"><button type="button" class="btn" id="sok">Afficher</button></div>`;
     $("#sok").onclick=()=>{try{localStorage.setItem("excellence_code",$("#sc").value.trim())}catch(x){}statsAdmin()}}}
 if(new URLSearchParams(location.search).get("stats")==="1")statsAdmin();
+else{let c="";try{c=localStorage.getItem("excellence_code")||""}catch(e){}if(c)statsAdmin(true)}
 (async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
   const u=new URLSearchParams(location.search).get("niveau");
   niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
