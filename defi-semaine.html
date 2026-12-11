@@ -96,10 +96,17 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 .page{max-width:1120px;padding:20px 32px 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
 .page>.retour,.page>h1,.page>.sous,.page>.niveaux,.page>#pied{grid-column:1/-1}
 .page>.retour-bas{grid-column:1/-1;justify-self:start}
-.page>#defi,.page>#push-defi,.page>#etab,.page>#cta,.page>#stats{grid-column:1}
+.page>#defi,.page>#push-defi,.page>#dip,.page>#etab,.page>#cta,.page>#stats{grid-column:1}
 .page>#cl{grid-column:2;grid-row:5/span 8}
 .niveaux{max-width:560px}
 }
+.dip-mien{border:2px solid #b8902f;background:#fffdf5}
+.dip-mien h2{margin:0 0 6px;font-size:1.2rem}
+.dip-mien .dm{padding:12px 0;border-top:1px dashed #d9c48a}.dip-mien .dm:first-of-type{border-top:0}
+.dip-mien label{display:block;font-weight:650;margin:10px 0 4px;font-size:.95rem}
+.dip-mien input{width:100%;min-height:48px;font:inherit;padding:0 12px;border:1px solid var(--bord);border-radius:10px;background:#fff;color:var(--txt)}
+.dip-mien .btn{margin-top:12px;border:0;cursor:pointer;width:100%}
+.dip-mien .dm-rang{display:inline-block;padding:3px 12px;border-radius:99px;background:#10203f;color:#f3dc8b;font-weight:700;font-size:.9rem}
 .dip-annonce{margin:14px 0;border-radius:16px;overflow:hidden;border:2px solid #b8902f;background:#fffdf5;box-shadow:0 6px 18px rgba(16,32,63,.14)}
 .dip-tete{display:flex;gap:12px;align-items:center;padding:12px 16px;background:linear-gradient(135deg,#10203f,#1b3166);color:#fff}
 .dip-tete b{display:block;font-size:1.08rem;line-height:1.25;color:#f3dc8b}.dip-tete small{display:block;margin-top:2px;color:#dbe4f7;font-size:.88rem}
@@ -118,6 +125,7 @@ h2{font:700 1.2rem/1.3 Georgia,serif;margin:6px 0 10px}
 <div class="dip-pion"><span class="dip-date"><small>avant le</small><b>10</b><small>janv. 2027</small></span><div><b>🏅 Édition de lancement</b><br>Les 3 premiers de chaque niveau recevront un <b>diplôme de Pionnier</b>.</div></div></div>
 </aside>
 <div class="niveaux" id="niveaux" role="group" aria-label="Choisis ton niveau"></div>
+<section class="carte dip-mien" id="dip" hidden aria-live="polite"></section>
 <section class="carte" id="defi" aria-live="polite"><p>Chargement…</p></section>
 <div id="push-defi" hidden></div>
 <section class="carte etab" id="etab" hidden></section>
@@ -247,6 +255,28 @@ function dessinerClassement(){
   const moi=etat&&etat.etablissement;
   $("#cltab").innerHTML=`<table><tr><th>#</th><th>Établissement</th><th>Score</th></tr>${l.map(x=>`<tr class="${["or","argent","bronze"][x.rang-1]||""} ${x.nom===moi?"moi":""}"><td>${rg(x.rang)}</td><td>${esc(x.nom)}</td><td>${x.moyenne}</td></tr>`).join("")}</table>`}
 $("#ts").onclick=()=>{ong="s";if(cl)dessinerClassement()};$("#tc").onclick=()=>{ong="c";if(cl)dessinerClassement()};
+
+const DAPI=(window.SALLE_API||"https://api.edukatchat.org")+"/api/excellence/diplome";
+async function dappel(ch,corps){const r=await fetch(DAPI+ch,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({appareil:appareil()},corps||{}))});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.detail||"Service indisponible. Réessaie dans un instant.");return j}
+const RANGS={1:"1ᵉʳ",2:"2ᵉ",3:"3ᵉ"},NIVL={"3e":"3ᵉ","2nde":"2nde","1ere":"1ère","tle":"Terminale"};
+function dipCarte(d){
+  const t=`<span class="dm-rang">${RANGS[d.rang]||d.rang+"ᵉ"} en ${esc(NIVL[d.niveau]||d.niveau)}</span> <b>${esc(d.titre)}</b> <span class="petit">· ${esc(d.periode)} · ${d.points} points</span>`;
+  if(d.statut==="valide")return `<div class="dm">${t}<div class="msg ok">Ton diplôme est validé. Bravo, ${esc(d.nom)} !</div><p style="margin-top:10px"><a class="btn" href="diplome.html?code=${encodeURIComponent(d.code)}">Voir et imprimer mon diplôme</a></p></div>`;
+  if(d.statut==="reclame")return `<div class="dm">${t}<div class="msg">Dossier reçu pour <b>${esc(d.nom)}</b>${d.classe?` (${esc(d.classe)})`:""}. Il est en cours de vérification : ton diplôme apparaîtra ici dès qu'il sera validé.</div></div>`;
+  return `<div class="dm" data-c="${esc(d.code)}">${t}<p class="petit" style="margin-top:6px">Bravo ! Pour recevoir ton diplôme, écris ton nom complet tel qu'il figure à l'école. Il sera vérifié avant la remise.</p>
+  <label for="dn-${esc(d.code)}">Nom et prénoms</label><input id="dn-${esc(d.code)}" maxlength="80" autocomplete="name" placeholder="Ex. KOUASSI Awa Marie">
+  <label for="dc-${esc(d.code)}">Ta classe</label><input id="dc-${esc(d.code)}" maxlength="20" placeholder="Ex. 3e 4">
+  <label for="dm-${esc(d.code)}">Matricule <span class="petit">(facultatif)</span></label><input id="dm-${esc(d.code)}" maxlength="20" autocomplete="off" placeholder="Pour vérifier ton identité">
+  <p class="petit" style="margin-top:6px">Ton matricule n'est jamais affiché : seul l'architecte le voit, et il est effacé dès que ton dossier est traité.</p>
+  <button type="button" class="btn" data-rec="${esc(d.code)}">Envoyer pour vérification</button><div class="msg ko" id="de-${esc(d.code)}" hidden></div></div>`}
+async function chargerDiplomes(){
+  try{const j=await dappel("/mien");const l=j.diplomes||[];const z=$("#dip");
+    if(!l.length){z.hidden=true;return}
+    z.hidden=false;z.innerHTML=`<h2>🏆 ${l.length>1?"Tes diplômes sont prêts":"Ton diplôme est prêt"}</h2>`+l.map(dipCarte).join("")}
+  catch(e){const z=$("#dip");if(z)z.hidden=true}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-rec]");if(!b)return;const c=b.dataset.rec,er=$("#de-"+c);er.hidden=true;b.disabled=true;
+  try{await dappel("/reclamer",{code:c,nom:$("#dn-"+c).value,classe:$("#dc-"+c).value,matricule:$("#dm-"+c).value});await chargerDiplomes()}
+  catch(x){er.textContent=x.message;er.hidden=false;b.disabled=false}});
 async function statsAdmin(silence){
   let m="";try{m=localStorage.getItem("excellence_code")||localStorage.getItem("eduka_sceau")||""}catch(e){}
   try{const j=await appel("/stats",{matricule:m});const c=j.clics||{};
@@ -257,7 +287,7 @@ if(new URLSearchParams(location.search).get("stats")==="1")statsAdmin();
 else{let c="";try{c=localStorage.getItem("excellence_code")||""}catch(e){}if(c)statsAdmin(true)}
 (async()=>{let n=null;try{n=localStorage.getItem("defi_semaine_niveau")}catch(e){}
   const u=new URLSearchParams(location.search).get("niveau");
-  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
+  niveau=NIV.some(x=>x[0]===u)?u:(NIV.some(x=>x[0]===n)?n:"3e");boutonsNiveaux();await charger();chargerDiplomes();chargerClassement();setInterval(()=>{if(!document.hidden)chargerClassement()},45000)})();
 </script>
 <script>document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click",e=>{try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){e.preventDefault();history.back()}}catch(x){}}));</script>
 <script defer src="/_vercel/insights/script.js"></script>
