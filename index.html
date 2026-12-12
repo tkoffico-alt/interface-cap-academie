@@ -1164,7 +1164,7 @@
         <div class="container-sas">
             <section class="hero">
                 <h2>L'intelligence au service de l'autonomie</h2>
-                <p>Bienvenue sur l'Académie EdukaTchat. Notre accompagnement s'étend désormais à <strong>l'ensemble des disciplines de l'enseignement secondaire général</strong>, de la <strong>6ème à la Terminale</strong>, dans le strict respect de l'Approche Par Compétences (APC) ivoirienne.</p>
+                <p>Bienvenue sur l'Académie EdukaTchat. Notre accompagnement s'étend désormais à <strong>l'ensemble des disciplines de l'enseignement secondaire général</strong>, de la <strong>6ème à la Terminale</strong>, dans le strict respect des <strong>programmes officiels ivoiriens</strong>.</p>
             </section>
            <!-- === ENCART : DÉFI DE LA SEMAINE (public) === -->
             <section id="encart-defi-semaine" style="margin: 1rem 0;">
@@ -1177,47 +1177,48 @@
                     <span style="background: #1E3A6E; color: #FFFFFF; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap;">Relever le défi</span>
                 </a>
             </section>
-           <!-- === ENCART : GRATUIT CHAQUE SEMAINE POUR LES ENSEIGNANTS === -->
-            <section id="encart-enseignant-gratuit" style="margin: 1rem 0;">
-                <a href="essai-enseignant.html" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #D5DCEB; border-left: 5px solid #1E3A6E; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(20,30,60,.08);">
-                    <span style="font-size: 2rem; line-height: 1;" aria-hidden="true">📝</span>
-                    <span style="flex: 1; min-width: 200px;">
-                        <strong style="display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #1E3A6E;">Enseignants : une fiche et une évaluation offertes chaque semaine</strong>
-                        <span style="display: block; color: #4B5563; font-size: .92rem;">Une fiche de leçon et une évaluation conformes aux programmes ivoiriens, gratuites, sans code. Lecture seule ; la copie et l'impression sont réservées aux abonnés.</span>
-                    </span>
-                    <span style="background: #1E3A6E; color: #FFFFFF; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap;">Essayer gratuitement</span>
-                </a>
-            </section>
-           <!-- === ENCART : INFOS ÉCOLE OFFICIELLES (public) === -->
-            <section id="encart-infos-ecole" style="margin: 1rem 0;">
-                <a href="infos-ecole.html" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #CFE3DF; border-left: 5px solid #1F6E64; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(20,30,60,.08);">
-                    <span style="font-size: 2rem; line-height: 1;" aria-hidden="true">🏛️</span>
-                    <span style="flex: 1; min-width: 200px;">
-                        <strong style="display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #1E3A6E;">Infos école officielles</strong>
-                        <span style="display: block; color: #4B5563; font-size: .92rem;">Calendrier de l'année, congés, examens, inscriptions, transferts, bourses. Chaque information cite sa source.</span>
-                    </span>
-                    <span style="background: #1F6E64; color: #FFFFFF; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap;">Consulter</span>
-                </a>
-            </section>
+           <!-- === CHOIX DU PROFIL (12/12/2026) : l'accueil n'affiche que les espaces utiles à chacun === -->
+            <nav id="choix-profil" class="choix-profil" role="tablist" aria-label="Votre profil">
+                <button type="button" role="tab" data-profil="E" aria-selected="true"><span aria-hidden="true">🎒</span>Élève</button>
+                <button type="button" role="tab" data-profil="P" aria-selected="false"><span aria-hidden="true">👨‍👩‍👧</span>Parent</button>
+                <button type="button" role="tab" data-profil="T" aria-selected="false"><span aria-hidden="true">🧑‍🏫</span>Enseignant</button>
+            </nav>
+           
+           
            <!-- === L'ARCHITECTURE DES PÔLES === -->
-            <section class="temple-hierarchy">
+            <section class="temple-hierarchy" id="tuiles-accueil">
+                <!-- Tuiles de lien (remplacent les anciens bandeaux « Enseignants gratuit » et « Infos école ») -->
+                <a data-pf="T" class="glass-card door-card tuile tuile-lien essai" href="essai-enseignant.html" style="--h:5,150,105">
+                    <span class="badge-gratuit">GRATUIT</span>
+                    <div class="icon-wrapper">🎁</div>
+                    <h3>Essai de la semaine</h3>
+                    <span class="court">1 fiche de leçon et 1 évaluation offertes, sans code</span>
+                </a>
+                <a data-pf="E P" class="glass-card door-card tuile tuile-lien infos" href="infos-ecole.html" style="--h:31,110,100">
+                    <div class="icon-wrapper">🏛️</div>
+                    <h3>Infos école officielles</h3>
+                    <span class="court">Dates, démarches, sources</span>
+                </a>
+
 
                 <!-- ✦ PÔLE 1 : LE CŒUR DE L'ACADÉMIE ✦ -->
                 <div class="pole-section">
                     <h3 class="pole-title">Fondations & Apprentissage Continu</h3>
                     <div class="grid-fondamental">
-                        <div class="glass-card door-card sas">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile sas">
                             <div class="icon-wrapper">🧭</div>
                             <h3>Espace de Préparation</h3>
+                            <span class="court">Devoirs, examens blancs, profil</span>
                             <p>Accès gratuit pour préparer sereinement vos devoirs, simuler vos examens et découvrir votre profil d'orientation.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="openSpace('sas')">Accès Libre</button>
                                 <div class="action-footer"></div>
                             </div>
                         </div>
-                        <div class="glass-card door-card eleve">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile eleve">
                             <div class="icon-wrapper">🏛️</div>
                             <h3>L'Académie EdukaTchat</h3>
+                            <span class="court">Assistants et évaluations complètes</span>
                             <p>L'espace académique complet. Accédez aux assistants virtuels pédagogiques et aux évaluations complètes.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="openSpace('eleve')">Déverrouiller l'Accès</button>
@@ -1232,9 +1233,10 @@
                     <div class="grid-trois-piliers">
 
                         <!-- Orateur -->
-                        <div class="glass-card door-card" style="border-color: rgba(17, 24, 39, 0.4);">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile" style="border-color: rgba(17, 24, 39, 0.4);">
                             <div class="icon-wrapper" style="background: rgba(255, 255, 255, 0.1); color: #F8FAFC;">🎙️</div>
                             <h3>Atelier de l'Orateur</h3>
+                            <span class="court">Oraux BEPC et Bac</span>
                             <p>Sculptez votre éloquence. Préparez vos oraux (BEPC/Bac) et affrontez les questions de notre jury virtuel.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirAtelier()" style="background-color: #1E293B; color: white;">Entrer dans l'Atelier</button>
@@ -1242,9 +1244,10 @@
                             </div>
                         </div>
                         <!-- Philosophie -->
-                        <div class="glass-card door-card philo">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile philo">
                             <div class="icon-wrapper">🦉</div>
                             <h3>Atelier de Philosophie</h3>
+                            <span class="court">Dissertations structurées</span>
                             <p>Affûtez votre dialectique. Structurez vos dissertations avec l'exigence des grands penseurs.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirPhilo()" style="background-color: #4F46E5; color: white; border: none;">Entrer dans l'Atelier</button>
@@ -1252,9 +1255,10 @@
                             </div>
                         </div>
                         <!-- Sciences -->
-                        <div class="glass-card door-card sciences">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile sciences">
                             <div class="icon-wrapper">🧬</div>
                             <h3>Atelier des Sciences</h3>
+                            <span class="court">Équations et hypothèses</span>
                             <p>Le laboratoire virtuel. Résolvez vos équations et validez vos hypothèses par la méthode stricte.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirSciences()" style="background-color: #059669; color: white; border: none;">Entrer au Laboratoire</button>
@@ -1262,9 +1266,10 @@
                             </div>
                         </div>
                         <!-- Élan -->
-                        <div class="glass-card door-card elan">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile elan">
                             <div class="icon-wrapper">🚀</div>
                             <h3>Atelier de l'Élan</h3>
+                            <span class="court">Méthode et motivation</span>
                             <p>Ta méthode, ta motivation. Un espace pour trouver comment mieux réviser, te remobiliser après un coup dur, ou fixer tes objectifs.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirElan()" style="background-color: #F43F5E; color: white; border: none;">Entrer dans l'Atelier</button>
@@ -1279,9 +1284,10 @@
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto;">
 
                         <!-- Enseignants -->
-                        <div class="glass-card door-card enseignant">
+                        <div tabindex="0" role="button" data-pf="T" class="glass-card door-card tuile enseignant">
                             <div class="icon-wrapper">🔮</div>
                             <h3>Espace Enseignant</h3>
+                            <span class="court">Fiches de leçon et évaluations APC</span>
                             <p>Vos assistants collaborent avec vous pour concevoir vos fiches de cours et vos évaluations APC.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="openSpace('enseignant')">Accéder au Cabinet</button>
@@ -1293,9 +1299,10 @@
                             </div>
                         </div>
                         <!-- Boussole BEPC -->
-                        <div class="glass-card door-card boussole">
+                        <div tabindex="0" role="button" data-pf="E P" class="glass-card door-card tuile boussole">
                             <div class="icon-wrapper">🧭</div>
                             <h3>Boussole d'Orientation</h3>
+                            <span class="court">Vos chances de passage en 2nde</span>
                             <p>Simulez votre trajectoire scolaire et vos chances de passage en 2nde (A ou C) de façon stratégique.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirBoussole()" style="background-color: #F59E0B; color: white;">Ouvrir le Simulateur</button>
@@ -1303,9 +1310,10 @@
                             </div>
                         </div>
                         <!-- Boussole Universitaire -->
-                        <div class="glass-card door-card boussole-univ">
+                        <div tabindex="0" role="button" data-pf="E" class="glass-card door-card tuile boussole-univ">
     <div class="icon-wrapper">🎓</div>
                             <h3>Boussole Universitaire</h3>
+                            <span class="court">Affectation des nouveaux bacheliers</span>
                             <p>Nouveaux bacheliers, simulez vos affectations dans les universités publiques selon les critères officiels.</p>
                             <div class="card-action-area">
                                 <button class="btn-entrer" onclick="ouvrirBoussoleUniv()" style="background-color: #14B8A6; color: white; border: none;">Ouvrir le Simulateur</button>
@@ -1313,9 +1321,10 @@
                             </div>
                         </div>
                        <!-- Parents -->
-<div class="glass-card door-card parents">
+<div tabindex="0" role="button" data-pf="P" class="glass-card door-card tuile parents">
     <div class="icon-wrapper">🛡️</div>
     <h3>Espace Parents</h3>
+                            <span class="court">Suivi, carnet, emploi du temps, bulletin</span>
     <p>Suivez la progression de votre enfant. Choisissez la méthode d'emploi du temps la mieux adaptée pour activer le suivi pédagogique.</p>
     <div class="card-action-area">
         <button class="btn-entrer" onclick="ouvrirParentsModal()">Accéder au Bureau</button>
@@ -1325,6 +1334,41 @@
                     </div>
                 </div>
             </section>
+<script>
+/* Accueil par profil (12/12/2026) : un seul profil visible à la fois ; le dernier choix est mémorisé. */
+(function(){
+  var bar=document.getElementById('choix-profil'),zone=document.getElementById('tuiles-accueil');
+  if(!bar||!zone)return;
+  var cle='eduka_profil_accueil';
+  function lire(){try{var v=localStorage.getItem(cle);return /^[EPT]$/.test(v)?v:'E'}catch(e){return'E'}}
+  function appliquer(p){
+    bar.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.profil===p?'true':'false')});
+    zone.querySelectorAll('.tuile').forEach(function(t){
+      var ok=(t.getAttribute('data-pf')||'').split(' ').indexOf(p)>-1;
+      t.hidden=!ok;
+    });
+    zone.setAttribute('data-profil',p);
+  }
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-profil]');if(!b)return;
+    try{localStorage.setItem(cle,b.dataset.profil)}catch(x){}
+    appliquer(b.dataset.profil);
+  });
+  /* toute la tuile est cliquable : elle déclenche son bouton d'origine (aucune fonction modifiée) */
+  zone.addEventListener('click',function(e){
+    var t=e.target.closest('.tuile');if(!t||t.tagName==='A')return;
+    if(e.target.closest('a,button'))return;
+    var b=t.querySelector('.btn-entrer');if(b)b.click();
+  });
+  zone.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var t=e.target;if(!t.classList||!t.classList.contains('tuile')||t.tagName==='A')return;
+    e.preventDefault();var b=t.querySelector('.btn-entrer');if(b)b.click();
+  });
+  appliquer(lire());
+})();
+</script>
+
 
             <section class="info-section">
                 <div class="glass-card info-box">
