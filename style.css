@@ -3125,3 +3125,33 @@ body.dark-theme .choix-profil .pf { color: #fff; background: linear-gradient(180
 .choix-profil .pf-ico svg { width: 30px; height: 30px; }
 .choix-profil .pf[aria-selected="true"] .pf-ico { background: #fff; }
 @media (min-width: 900px) { .choix-profil .pf-ico { width: 70px; height: 70px; } .choix-profil .pf-ico svg { width: 36px; height: 36px; } }
+
+/* 12/12/2026 : VRAI EFFET DE VERRE sur les cartes de profil (translucide, flou, reflet, liseré lumineux) */
+.choix-profil .pf {
+    position: relative; overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 45%, rgba(var(--a),.20) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7);
+    border: 1.5px solid rgba(255,255,255,.75);
+    box-shadow: 0 1px 0 rgba(255,255,255,.95) inset, 0 -2px 0 rgba(var(--a),.18) inset,
+                0 0 0 1px rgba(var(--a),.35), 0 18px 34px -14px rgba(var(--a),.55);
+}
+.choix-profil .pf::before {
+    content: ""; position: absolute; left: -10%; top: -45%; width: 120%; height: 75%; pointer-events: none;
+    background: radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.75), rgba(255,255,255,0) 70%);
+    transform: rotate(-8deg); opacity: .8;
+}
+.choix-profil .pf > * { position: relative; z-index: 1; }
+.choix-profil .pf-ico {
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 55%, rgba(var(--a),.22) 100%);
+    border: 1px solid rgba(255,255,255,.8);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.choix-profil .pf[aria-selected="true"] {
+    background: linear-gradient(160deg, rgba(var(--a),.92), rgba(var(--b),.96));
+    border-color: rgba(255,255,255,.55);
+    box-shadow: 0 1px 0 rgba(255,255,255,.5) inset, 0 18px 34px -10px rgba(var(--a),.75), 0 0 0 4px rgba(251,191,36,.75);
+}
+.choix-profil .pf[aria-selected="true"]::before { opacity: .35; }
+.choix-profil .pf[aria-selected="true"] .pf-ico { background: radial-gradient(circle at 32% 26%, #fff, rgba(255,255,255,.88)); }
+body.dark-theme .choix-profil .pf { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(var(--a),.30)); border-color: rgba(255,255,255,.25); }
+.choix-profil .pf small { font-size: .78rem; }
