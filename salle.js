@@ -380,6 +380,7 @@
     });
 
     $('btn-fil-general').textContent = '💬 Discussion de la salle' + (d.nb_fil_general ? ' (' + d.nb_fil_general + ')' : '') + (d.nb_img_general ? ' · 📷 ' + d.nb_img_general : '');
+    majOnglets(d);
     var liste = $('liste-membres'); liste.textContent = '';
     d.membres.forEach(function (m) {
       var li = el('li', 'membre' + (m.moi ? ' moi' : ''));
@@ -642,14 +643,45 @@
       });
     });
   }
+  /* 12/12/2026 : onglets Mon plan / Discussion (la discussion était cachée en bas de page) */
+  function totalEchanges(d) {
+    var n = (d.nb_fil_general || 0) + (d.nb_img_general || 0);
+    (d.plan || []).forEach(function (t) { n += (t.nb_fil || 0) + (t.nb_img || 0); });
+    return n;
+  }
+  function majOnglets(d) {
+    var cle = 'eduka_salle_vu_' + code, total = totalEchanges(d);
+    var enDisc = $('ecran-salle').classList.contains('mode-disc');
+    if (enDisc) { ecrire(cle, String(total)); }
+    var nouveau = Math.max(0, total - (parseInt(lire(cle), 10) || 0));
+    var b = $('badge-disc');
+    b.textContent = nouveau > 99 ? '99+' : String(nouveau);
+    b.classList.toggle('cache', !nouveau || enDisc);
+    var s = $('pf-sujet'), courant = filCourant ? filCourant.index : -1;
+    s.textContent = '';
+    var o0 = el('option', '', 'Toute la salle'); o0.value = '-1'; s.appendChild(o0);
+    (d.plan || []).forEach(function (t, i) {
+      var txt = String(t.texte || ''); if (txt.length > 50) txt = txt.slice(0, 48) + '…';
+      var o = el('option', '', 'Chapitre : ' + txt); o.value = String(i); s.appendChild(o);
+    });
+    s.value = String(courant);
+  }
+  function modeDisc(actif) {
+    $('ecran-salle').classList.toggle('mode-disc', actif);
+    $('onglet-plan').setAttribute('aria-selected', actif ? 'false' : 'true');
+    $('onglet-disc').setAttribute('aria-selected', actif ? 'true' : 'false');
+    if (actif && etat.donnees) { ecrire('eduka_salle_vu_' + code, String(totalEchanges(etat.donnees))); $('badge-disc').classList.add('cache'); }
+  }
   function ouvrirFil(index, titre) {
     fermerPanneaux();
+    modeDisc(true);
+    if ($('pf-sujet')) $('pf-sujet').value = String(index);
     filCourant = { index: index };
     $('pf-titre').textContent = index < 0 ? '💬 Discussion de la salle' : '💬 ' + titre;
     $('pf-msg').textContent = ''; $('pf-saisie').value = ''; $('pf-compteur').textContent = '0 / 300';
     $('pf-liste').textContent = ''; $('pf-photos-liste').textContent = ''; $('pf-photo-msg').textContent = ''; $('pf-photo-legende').value = '';
     $('panneau-fil').classList.remove('cache');
-    $('panneau-fil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('onglets-salle').scrollIntoView({ behavior: 'smooth', block: 'start' });
     chargerFil(false); chargerPhotos();
     filMinuterie = setInterval(function () { if (!document.hidden) chargerFil(true); }, 15000);
   }
@@ -665,7 +697,7 @@
       chargerFil(true); actualiser(true);
     });
   }
-  function fermerPanneaux() { arreterFil(); $('panneau-fil').classList.add('cache'); $('panneau-section').classList.add('cache'); $('panneau-expose').classList.add('cache'); $('panneau-chapitre').classList.add('cache'); $('panneau-jury').classList.add('cache'); }
+  function fermerPanneaux() { modeDisc(false); arreterFil(); $('panneau-fil').classList.add('cache'); $('panneau-section').classList.add('cache'); $('panneau-expose').classList.add('cache'); $('panneau-chapitre').classList.add('cache'); $('panneau-jury').classList.add('cache'); }
 
   /* ---------- Fiche de chapitre générée par l'assistant (créateur Premium ; lue par tous les membres) ---------- */
   function genererFiche(i, regenerer, bouton) {
@@ -1460,7 +1492,13 @@
     $('pe-fermer').addEventListener('click', fermerPanneaux);
     $('pj-fermer').addEventListener('click', fermerPanneaux);
     $('pc-fermer').addEventListener('click', fermerPanneaux);
-    $('pf-fermer').addEventListener('click', fermerPanneaux);
+    $('pf-fermer').addEventListener('click', function () { fermerPanneaux(); $('onglets-salle').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('onglet-plan').addEventListener('click', function () { fermerPanneaux(); $('onglets-salle').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    $('onglet-disc').addEventListener('click', function () { ouvrirFil(-1, ''); });
+    $('pf-sujet').addEventListener('change', function () {
+      var i = parseInt(this.value, 10), p = etat.donnees && etat.donnees.plan;
+      ouvrirFil(i, i >= 0 && p && p[i] ? p[i].texte : '');
+    });
     $('pf-envoyer').addEventListener('click', envoyerFil);
     $('btn-fil-general').addEventListener('click', function () { ouvrirFil(-1, ''); });
     $('pf-photo-btn').addEventListener('click', function () { $('pf-photo-fichier').click(); });
