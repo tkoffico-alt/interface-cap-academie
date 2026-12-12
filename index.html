@@ -1166,23 +1166,18 @@
                 <h2>L'intelligence au service de l'autonomie</h2>
                 <p>Bienvenue sur l'Académie EdukaTchat. Notre accompagnement s'étend désormais à <strong>l'ensemble des disciplines de l'enseignement secondaire général</strong>, de la <strong>6ème à la Terminale</strong>, dans le strict respect des <strong>programmes officiels ivoiriens</strong>.</p>
             </section>
-           <!-- === ENCART : DÉFI DE LA SEMAINE (public) === -->
-            <section id="encart-defi-semaine" style="margin: 1rem 0;">
-                <a href="defi-semaine.html" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E5D9B8; border-left: 5px solid #B08A3E; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(20,30,60,.08);">
-                    <span style="font-size: 2rem; line-height: 1;" aria-hidden="true">🏆</span>
-                    <span style="flex: 1; min-width: 200px;">
-                        <strong style="display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #1E3A6E;">Le défi de la semaine</strong>
-                        <span style="display: block; color: #4B5563; font-size: .92rem;">Un nouveau défi chaque lundi, de la 3ᵉ à la Terminale. Gratuit, sans inscription. Fais gagner ton établissement !</span>
-                    </span>
-                    <span style="background: #1E3A6E; color: #FFFFFF; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap;">Relever le défi</span>
-                </a>
+           <!-- === CHOIX DU PROFIL (12/12/2026) : premier geste de l'accueil === -->
+            <section class="choix-zone" aria-labelledby="choix-titre">
+                <h3 id="choix-titre" class="choix-titre">Qui êtes-vous ?</h3>
+                <nav id="choix-profil" class="choix-profil" role="tablist" aria-label="Votre profil">
+                    <button type="button" role="tab" data-profil="E" class="pf pf-e" aria-selected="false"><span class="pf-ico" aria-hidden="true">🎒</span><b>Élève</b><small>Je révise et je m'entraîne</small></button>
+                    <button type="button" role="tab" data-profil="P" class="pf pf-p" aria-selected="false"><span class="pf-ico" aria-hidden="true">👨‍👩‍👧</span><b>Parent</b><small>Je suis mon enfant</small></button>
+                    <button type="button" role="tab" data-profil="T" class="pf pf-t" aria-selected="false"><span class="pf-ico" aria-hidden="true">🧑‍🏫</span><b>Enseignant</b><small>Je prépare mes cours</small></button>
+                </nav>
+                <p id="choix-aide" class="choix-aide" hidden>👆 Touchez votre profil pour voir vos espaces</p>
             </section>
-           <!-- === CHOIX DU PROFIL (12/12/2026) : l'accueil n'affiche que les espaces utiles à chacun === -->
-            <nav id="choix-profil" class="choix-profil" role="tablist" aria-label="Votre profil">
-                <button type="button" role="tab" data-profil="E" aria-selected="true"><span aria-hidden="true">🎒</span>Élève</button>
-                <button type="button" role="tab" data-profil="P" aria-selected="false"><span aria-hidden="true">👨‍👩‍👧</span>Parent</button>
-                <button type="button" role="tab" data-profil="T" aria-selected="false"><span aria-hidden="true">🧑‍🏫</span>Enseignant</button>
-            </nav>
+           
+           
            
            
            <!-- === L'ARCHITECTURE DES PÔLES === -->
@@ -1340,14 +1335,17 @@
   var bar=document.getElementById('choix-profil'),zone=document.getElementById('tuiles-accueil');
   if(!bar||!zone)return;
   var cle='eduka_profil_accueil';
-  function lire(){try{var v=localStorage.getItem(cle);return /^[EPT]$/.test(v)?v:'E'}catch(e){return'E'}}
+  function lire(){try{var v=localStorage.getItem(cle);return /^[EPT]$/.test(v)?v:''}catch(e){return''}}
+  var aide=document.getElementById('choix-aide');
   function appliquer(p){
     bar.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.profil===p?'true':'false')});
     zone.querySelectorAll('.tuile').forEach(function(t){
-      var ok=(t.getAttribute('data-pf')||'').split(' ').indexOf(p)>-1;
+      var ok=p&&(t.getAttribute('data-pf')||'').split(' ').indexOf(p)>-1;
       t.hidden=!ok;
     });
     zone.setAttribute('data-profil',p);
+    bar.classList.toggle('attend',!p);
+    if(aide)aide.hidden=!!p;
   }
   bar.addEventListener('click',function(e){
     var b=e.target.closest('button[data-profil]');if(!b)return;
@@ -1370,6 +1368,17 @@
 </script>
 
 
+            <!-- === ENCART : DÉFI DE LA SEMAINE (public), placé après les tuiles === -->
+            <section id="encart-defi-semaine" style="margin: 1rem 0;">
+                <a href="defi-semaine.html" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; text-decoration: none; color: inherit; background: #FFFFFF; border: 1px solid #E5D9B8; border-left: 5px solid #B08A3E; border-radius: 14px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(20,30,60,.08);">
+                    <span style="font-size: 2rem; line-height: 1;" aria-hidden="true">🏆</span>
+                    <span style="flex: 1; min-width: 200px;">
+                        <strong style="display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #1E3A6E;">Le défi de la semaine</strong>
+                        <span style="display: block; color: #4B5563; font-size: .92rem;">Un nouveau défi chaque lundi, de la 3ᵉ à la Terminale. Gratuit, sans inscription. Fais gagner ton établissement !</span>
+                    </span>
+                    <span style="background: #1E3A6E; color: #FFFFFF; font-weight: 700; padding: 10px 18px; border-radius: 10px; white-space: nowrap;">Relever le défi</span>
+                </a>
+            </section>
             <section class="info-section">
                 <div class="glass-card info-box">
                     <details class="repli"><summary><h4>📜 Notice & Mode d'emploi</h4></summary>
