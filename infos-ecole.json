@@ -452,7 +452,7 @@
    "id": "orientation-calendrier-2026",
    "theme": "orientation",
    "titre": "Affectation en 6e et orientation en 2nde : le calendrier de la session 2026 (repère)",
-   "texte": "Voici le déroulement de l'an dernier, donné comme repère : les dates de la session 2027 ne sont pas encore annoncées. En 2026, la Direction de l'Orientation et des Bourses (DOB) a présenté les dates le 1er juillet 2026. Affectation en ligne en 6e : du 11 juillet au 27 juillet 2026. Vœux d'orientation en 2nde : du 14 juillet au 27 juillet 2026. Commissions de traitement à Yamoussoukro : du 3 août au 7 août 2026. Résultats publiés le 19 août 2026 à 14 heures. Réclamations : du 21 août au 27 août 2026, selon la filière.",
+   "texte": "Voici le déroulement de l'an dernier, donné comme repère : les dates de la session 2027 ne sont pas encore annoncées. Affectation en ligne en 6e : du 11 juillet au 27 juillet 2026. Vœux d'orientation en 2nde : du 14 juillet au 27 juillet 2026. Commissions de traitement à Yamoussoukro : du 3 août au 7 août 2026. Résultats publiés le 19 août 2026 à 14 heures. Réclamations : du 21 août au 27 août 2026, selon la filière.",
    "niveau": "relais",
    "sources": [
     {
@@ -472,7 +472,8 @@
     "nom": "mendob-ci.org",
     "url": "https://mendob-ci.org/"
    },
-   "verifie": "2026-12-12"
+   "verifie": "2026-12-12",
+   "visibles": 6
   },
   {
    "id": "orientation-plateformes",
@@ -524,7 +525,8 @@
     "nom": "mendob-ci.org",
     "url": "https://mendob-ci.org/"
    },
-   "verifie": "2026-12-12"
+   "verifie": "2026-12-12",
+   "visibles": 2
   },
   {
    "id": "orientation-criteres-2nde",
@@ -542,13 +544,14 @@
     "nom": "mendob-ci.org",
     "url": "https://mendob-ci.org/"
    },
-   "verifie": "2026-12-12"
+   "verifie": "2026-12-12",
+   "visibles": 3
   },
   {
    "id": "fiche-moyennes-desps",
    "theme": "inscription",
    "titre": "Consulter la fiche des moyennes de son enfant sur le site de la DESPS",
-   "texte": "La DESPS permet aux familles de consulter gratuitement la fiche des moyennes d'un élève du secondaire. Chemin : site mena-desps.org, menu « Fichier national élèves », puis « Consultation des moyennes ». Il faut le matricule DESPS, le nom de famille et la date de naissance de l'élève. Matricule inconnu : le même menu propose « Recherche Matricule (Secondaire) ». La fiche vient du Fichier national des élèves et présente les moyennes des trimestres, la moyenne annuelle et la décision de fin d'année. Elle n'apparaît qu'après l'importation des bulletins par l'établissement et leur validation définitive par la DESPS, ce qui peut prendre du temps. Pour corriger une note, il faut s'adresser à l'établissement. Saisissez ces informations uniquement sur le site officiel de la DESPS.",
+   "texte": "La DESPS permet aux familles de consulter gratuitement la fiche des moyennes d'un élève du secondaire. Chemin : site mena-desps.org, menu « Fichier national élèves », puis « Consultation des moyennes ». Il faut le matricule DESPS, le nom de famille et la date de naissance de l'élève. La fiche n'apparaît qu'après l'importation des bulletins par l'établissement et leur validation définitive par la DESPS, ce qui peut prendre du temps. Matricule inconnu : le même menu propose « Recherche Matricule (Secondaire) ». La fiche vient du Fichier national des élèves et présente les moyennes des trimestres, la moyenne annuelle et la décision de fin d'année. Pour corriger une note, il faut s'adresser à l'établissement. Saisissez ces informations uniquement sur le site officiel de la DESPS.",
    "niveau": "officiel",
    "sources": [
     {
@@ -568,7 +571,8 @@
    "action": {
     "nom": "📄 Ouvrir la page de consultation des moyennes",
     "url": "https://agfne.sigfne.net/edit/moyenne/"
-   }
+   },
+   "visibles": 4
   }
  ]
 }
