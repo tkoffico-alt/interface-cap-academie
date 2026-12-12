@@ -160,11 +160,12 @@
   .onglet[aria-selected="true"] { background: #1D3FA8; border-color: #14307F; color: #fff; }
   .onglet .pt { display: inline-block; min-width: 22px; padding: 1px 7px; margin-left: 8px; border-radius: 99px; background: #dc2626; color: #fff; font-size: .78rem; font-weight: 800; }
   .mode-disc #carte-plan, .mode-disc #carte-suivi { display: none; }
-  #panneau-fil { border-top: 5px solid #2563EB; background: linear-gradient(180deg, rgba(37,99,235,.09), rgba(37,99,235,0) 220px), var(--carte); }
-  #pf-liste { background: rgba(59,130,246,.10); border: 1px solid rgba(59,130,246,.35); border-radius: 14px; padding: 10px; min-height: 110px; }
+  #panneau-fil { border-top: 5px solid #2563EB; background: var(--carte); background: color-mix(in srgb, #3b82f6 9%, var(--carte)); }
+  #pf-liste { background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.40); border-radius: 14px; padding: 10px; min-height: 110px; }
   #pf-liste .membre:not(.moi) { background: var(--carte); }
   #pf-saisie { border: 2px solid rgba(59,130,246,.55); }
-  .pf-composer { position: sticky; bottom: 0; background: var(--carte); padding-top: 8px; border-top: 1px solid var(--bord); }
+  #pf-photos { background: var(--carte); }
+  .pf-composer { position: sticky; bottom: 0; background: var(--carte); background: color-mix(in srgb, #3b82f6 9%, var(--carte)); padding-top: 8px; border-top: 1px solid rgba(59,130,246,.35); }
   .salle-colonnes { display: block; }
   @media (min-width: 900px) {
     .salle-colonnes { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
