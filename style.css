@@ -3114,3 +3114,14 @@ body.dark-theme .choix-profil .pf { color: #fff; background: linear-gradient(180
     .choix-profil .pf-ico { font-size: 2.8rem; } .choix-profil .pf b { font-size: 1.3rem; } .choix-profil .pf small { font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .choix-profil.attend .pf { animation: none; } }
+
+/* 12/12/2026 : icônes de profil sobres (trait fin) à la place des émojis */
+.choix-profil .pf-ico {
+    width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 0; filter: none;
+    color: rgb(var(--a));
+    background: radial-gradient(circle at 34% 28%, #fff 0%, rgba(var(--a),.18) 80%);
+    box-shadow: 0 2px 0 rgba(255,255,255,.9) inset, 0 -2px 0 rgba(var(--a),.14) inset, 0 8px 14px -6px rgba(var(--a),.5);
+}
+.choix-profil .pf-ico svg { width: 30px; height: 30px; }
+.choix-profil .pf[aria-selected="true"] .pf-ico { background: #fff; }
+@media (min-width: 900px) { .choix-profil .pf-ico { width: 70px; height: 70px; } .choix-profil .pf-ico svg { width: 36px; height: 36px; } }
