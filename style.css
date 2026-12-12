@@ -3180,3 +3180,11 @@ body.dark-theme .choix-profil .pf { background: linear-gradient(160deg, rgba(255
 }
 body.dark-theme .info-section .glass-card.info-box { background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)) !important; border-color: rgba(255,255,255,.2); }
 body.dark-theme .ico-mini { color: #cdd9ff; }
+/* 12/12/2026 : titre des volets repliables aligné à gauche, à côté de l'icône ; « Afficher » reste à droite */
+.info-box details.repli > summary h4 { justify-content: flex-start; align-items: center; gap: 10px; text-align: left; }
+.info-box details.repli > summary h4 .ico-mini { margin-right: 0; }
+.info-box details.repli > summary h4::after { margin-left: auto; }
+/* profil Parent sur grand écran : 3 tuiles égales sur une seule rangée */
+@media (min-width: 900px) { #tuiles-accueil[data-profil="P"] .tuile.parents { grid-column: auto; } }
+#tuiles-accueil[data-profil="P"] .tuile.infos h3 { flex: none; }
+@media (min-width: 900px) { #tuiles-accueil[data-profil="E"] .tuile.infos h3 { flex: none; } }
