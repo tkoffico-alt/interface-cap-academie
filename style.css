@@ -3048,7 +3048,7 @@ body.dark-theme #tuiles-accueil .tuile .court { color: #94A3B8; }
    Respecte prefers-reduced-motion. Retour arrière : supprimer ce bloc. */
 #home-view .hero { position: relative; isolation: isolate; padding: 1.2rem 0 .4rem; }
 #home-view .hero::before, #home-view .hero::after {
-    content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; filter: blur(46px); opacity: .55;
+    content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; opacity: .55; will-change: transform;
 }
 #home-view .hero::before { width: 260px; height: 260px; left: 4%; top: -30px; background: radial-gradient(circle, rgba(22,62,167,.55), transparent 70%); animation: auroreA 16s ease-in-out infinite alternate; }
 #home-view .hero::after  { width: 220px; height: 220px; right: 6%; top: 10px; background: radial-gradient(circle, rgba(251,191,36,.50), transparent 70%); animation: auroreB 19s ease-in-out infinite alternate; }
@@ -3059,8 +3059,9 @@ body.dark-theme #tuiles-accueil .tuile .court { color: #94A3B8; }
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
 }
 body.dark-theme #home-view .hero h2 { background: linear-gradient(100deg, #fff 0%, #cdd9ff 60%, #fbbf24 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.choix-profil button[aria-selected="true"] { animation: lueurProfil 3.2s ease-in-out infinite; }
-@keyframes lueurProfil { 0%,100% { box-shadow: 0 10px 22px -8px rgba(7,22,78,.6), 0 0 0 3px rgba(251,191,36,.55); } 50% { box-shadow: 0 10px 26px -6px rgba(7,22,78,.7), 0 0 0 5px rgba(251,191,36,.30); } }
+/* anneau doré qui pulse : on anime seulement l'opacité (fluide), pas l'ombre */
+.choix-profil button[aria-selected="true"]::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 6px rgba(251,191,36,.45); animation: lueurProfil 3.2s ease-in-out infinite; }
+@keyframes lueurProfil { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
 /* les tuiles se redressent légèrement et brillent au passage du doigt ou de la souris */
 @media (hover: hover) { #tuiles-accueil .tuile:hover { transform: translateY(-5px) scale(1.015); } }
 #tuiles-accueil .tuile::after {
@@ -3069,7 +3070,7 @@ body.dark-theme #home-view .hero h2 { background: linear-gradient(100deg, #fff 0
 }
 @media (hover: hover) { #tuiles-accueil .tuile:hover::after { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) {
-    #home-view .hero::before, #home-view .hero::after, .choix-profil button[aria-selected="true"] { animation: none; }
+    #home-view .hero::before, #home-view .hero::after, .choix-profil button[aria-selected="true"]::after { animation: none; }
     #tuiles-accueil .tuile::after { display: none; }
 }
 
@@ -3103,9 +3104,9 @@ body.dark-theme .choix-titre { color: #fff; }
     animation: none;
 }
 .choix-profil .pf[aria-selected="true"] small { opacity: .95; }
-.choix-profil.attend .pf { animation: respire 2.6s ease-in-out infinite; }
+.choix-profil.attend .pf { animation: respire 2.6s ease-in-out infinite; will-change: transform; }
 .choix-profil.attend .pf-p { animation-delay: .25s; } .choix-profil.attend .pf-t { animation-delay: .5s; }
-@keyframes respire { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); box-shadow: 0 1px 0 #fff inset, 0 20px 28px -12px rgba(var(--a),.7); } }
+@keyframes respire { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .choix-aide { margin: .7rem 0 0; font-weight: 700; color: #163ea7; }
 body.dark-theme .choix-profil .pf { color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(var(--a),.28)); }
 @media (min-width: 900px) {
@@ -3144,7 +3145,6 @@ body.dark-theme .choix-profil .pf { color: #fff; background: linear-gradient(180
 .choix-profil .pf-ico {
     background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 55%, rgba(var(--a),.22) 100%);
     border: 1px solid rgba(255,255,255,.8);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .choix-profil .pf[aria-selected="true"] {
     background: linear-gradient(160deg, rgba(var(--a),.92), rgba(var(--b),.96));

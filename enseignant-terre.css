@@ -496,3 +496,13 @@ body.espace-ens:not(.dark-theme) .menu-nav-item { color: #2A1D19; }
 body.espace-ens:not(.dark-theme) .menu-nav-item:hover { background-color: rgba(255,255,255,.6); }
 body.espace-ens:not(.dark-theme) .menu-nav-separateur { background-color: #9DBBB0; }
 body.espace-ens:not(.dark-theme) .menu-nav-titre { color: #3E4F4A; }
+
+/* ❖ 12/12/2026 : logo EdukaTchat en filigrane très pâle (fichier léger ~18 Ko), comme sur l'accueil.
+   Une couche de la couleur du fond (92 %) recouvre l'image : elle reste fixe pendant le défilement. */
+#teacher-categorie-chooser, #teacher-atelier-chooser { --t-fond-rgb: 243,237,228; }
+body.dark-theme #teacher-categorie-chooser, body.dark-theme #teacher-atelier-chooser { --t-fond-rgb: 31,23,20; }
+#teacher-categorie-chooser, #teacher-atelier-chooser {
+    background: linear-gradient(rgba(var(--t-fond-rgb), .91), rgba(var(--t-fond-rgb), .91)),
+                url(logo-filigrane.webp) center 58% / min(70vw, 400px) auto no-repeat,
+                var(--t-fond);
+}
