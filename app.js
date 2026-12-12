@@ -9375,6 +9375,15 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (e) { /* jamais bloquant */ }
 });
 
+// ❖ 12/12/2026 : le lien « Ouvrir la Boussole d'Orientation » de la page Infos école arrive ici avec ?ouvrir=boussole.
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        if (new URLSearchParams(location.search).get('ouvrir') !== 'boussole') return;
+        history.replaceState(null, '', location.pathname);
+        setTimeout(function () { try { ouvrirBoussole(); } catch (e) { /* jamais bloquant */ } }, 500);
+    } catch (e) { /* jamais bloquant */ }
+});
+
 // ❖ 08/12/2026 : le bandeau « emploi du temps » se met à jour à chaque entrée dans un espace (le code peut venir d'être saisi).
 (function () {
     if (typeof openSpace !== 'function') return;

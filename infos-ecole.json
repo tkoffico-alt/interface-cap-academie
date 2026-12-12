@@ -497,6 +497,18 @@
    "verifie": "2026-12-12"
   },
   {
+   "id": "orientation-boussole",
+   "theme": "orientation",
+   "niveau": "outil",
+   "titre": "Situez-vous avec la Boussole d'Orientation d'EdukaTchat",
+   "texte": "La Boussole d'Orientation est un outil de notre plateforme, pensé pour les élèves de 3e. Saisissez les moyennes annuelles et les prévisions au BEPC : elle simule la trajectoire et les chances de passage en 2nde (A ou C). Elle aide à se préparer, mais seule la DOB décide de l'affectation. Les dates et les conditions officielles restent sur cette page.",
+   "action": {
+    "nom": "🧭 Ouvrir la Boussole d'Orientation",
+    "url": "https://edukatchat.org/?ouvrir=boussole"
+   },
+   "verifie": "2026-12-12"
+  },
+  {
    "id": "orientation-criteres-6e",
    "theme": "orientation",
    "titre": "Affectation en 6e : conditions des établissements d'excellence (session 2026)",
@@ -536,19 +548,27 @@
    "id": "fiche-moyennes-desps",
    "theme": "inscription",
    "titre": "Consulter la fiche des moyennes de son enfant sur le site de la DESPS",
-   "texte": "La DESPS permet aux familles de consulter la fiche des moyennes d'un élève du secondaire. Chemin : site mena-desps.org, menu « Fichier national élèves », puis « Consultation des moyennes ». Il faut le matricule DESPS, le nom de famille et la date de naissance de l'élève. Matricule inconnu : le même menu propose « Recherche Matricule (Secondaire) ». La fiche vient du Fichier national des élèves et présente les moyennes des trimestres, la moyenne annuelle et la décision de fin d'année. Elle n'apparaît qu'après l'importation des bulletins par l'établissement et leur validation définitive par la DESPS, ce qui peut prendre du temps. Pour corriger une note, il faut s'adresser à l'établissement. Saisissez ces informations uniquement sur le site officiel de la DESPS.",
+   "texte": "La DESPS permet aux familles de consulter gratuitement la fiche des moyennes d'un élève du secondaire. Chemin : site mena-desps.org, menu « Fichier national élèves », puis « Consultation des moyennes ». Il faut le matricule DESPS, le nom de famille et la date de naissance de l'élève. Matricule inconnu : le même menu propose « Recherche Matricule (Secondaire) ». La fiche vient du Fichier national des élèves et présente les moyennes des trimestres, la moyenne annuelle et la décision de fin d'année. Elle n'apparaît qu'après l'importation des bulletins par l'établissement et leur validation définitive par la DESPS, ce qui peut prendre du temps. Pour corriger une note, il faut s'adresser à l'établissement. Saisissez ces informations uniquement sur le site officiel de la DESPS.",
    "niveau": "officiel",
    "sources": [
     {
      "nom": "Site de la DESPS, menu « Fichier national élèves », consulté le 12/12/2026",
      "url": "https://mena-desps.org"
+    },
+    {
+     "nom": "Page de consultation des moyennes, atteinte depuis le menu du site de la DESPS le 12/12/2026",
+     "url": "https://agfne.sigfne.net/edit/moyenne/"
     }
    ],
    "officiel": {
     "nom": "mena-desps.org",
     "url": "https://mena-desps.org"
    },
-   "verifie": "2026-12-12"
+   "verifie": "2026-12-12",
+   "action": {
+    "nom": "📄 Ouvrir la page de consultation des moyennes",
+    "url": "https://agfne.sigfne.net/edit/moyenne/"
+   }
   }
  ]
 }

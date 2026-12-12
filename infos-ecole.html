@@ -73,6 +73,10 @@ h2{font:700 1.12rem/1.3 Georgia,serif;margin:0;color:var(--tc)}
 .badge.officiel{background:var(--ok-fond);color:var(--ok)}
 .badge.relais{background:var(--or-fond);color:var(--or)}
 .badge.faux{background:var(--ko-fond);color:var(--ko)}
+.badge.outil{background:var(--bleu-clair);color:var(--bleu)}
+.btn-act{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;padding:13px 18px;border-radius:14px;background:var(--tc);color:#fff;font-weight:800;font-size:1rem;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.btn-act:hover{filter:brightness(1.08)}
+@media(prefers-color-scheme:dark){.btn-act{color:#10151f}}
 .c-corps{padding:4px 18px 14px;flex:1}
 .texte{margin:8px 0}
 .liste{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
@@ -178,6 +182,7 @@ a.chip-src:hover{border-color:var(--tc);color:var(--tc)}
 <p class="petit" id="pied"></p>
 <p class="petit"><span class="badge officiel">✔ Source officielle</span> Information lue sur un site ou une page officielle de l'administration.</p>
 <p class="petit"><span class="badge relais">⚠ À confirmer</span> Communiqué relayé par la presse : vérifie sur le site officiel indiqué.</p>
+<p class="petit"><span class="badge outil">🧭 Outil EdukaTchat</span> Un outil de notre plateforme pour aller plus loin, en complément des informations officielles.</p>
 <p class="petit">Les sites officiels ont parfois du retard : fie-toi toujours à la date du communiqué.</p>
 <a class="retour retour-bas" href="https://edukatchat.org/" data-retour>← Retour</a>
 </main>
@@ -187,7 +192,7 @@ const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",
 const RUBRIQUES=[["tout","Tout","","🗂️"],["calendrier","Calendrier de l'année","t-calendrier","📅"],["examens","Examens","t-examens","✏️"],["inscription","Inscription et transferts","t-inscription","🏫"],["orientation","Orientation et affectations","t-orientation","🧭"],["bourses","Bourses","t-bourses","🎓"],["faux","Vrai ou faux","t-faux","🚫"]];
 const ICONE={calendrier:"📅",examens:"✏️",inscription:"🏫",orientation:"🧭",bourses:"🎓",faux:"🚫"};
 const DESC={calendrier:"Trimestres, congés et vacances de l'année scolaire.",examens:"CEPE, BEPC et BAC : inscriptions, paiement, épreuves et résultats.",inscription:"Inscription en ligne, transferts et démarches auprès de la DELC et de la DESPS.",orientation:"Affectation en 6e, orientation en 2nde : dates, plateformes et conditions des établissements d'excellence.",bourses:"Conditions de renouvellement et d'attribution des bourses.",faux:"Les fausses informations qui circulent, démenties par l'administration."};
-const BADGE={officiel:"✔ Source officielle",relais:"⚠ À confirmer · relayé par la presse",faux:"✖ Faux"};
+const BADGE={outil:"🧭 Outil EdukaTchat",officiel:"✔ Source officielle",relais:"⚠ À confirmer · relayé par la presse",faux:"✖ Faux"};
 const ORDRE=["examens","inscription","orientation","bourses","faux"];
 let DATA=null,filtre="tout";
 const ymd=s=>{const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])};
@@ -216,6 +221,8 @@ function corpsTexte(t){
 function lien(u,n,cl){return /^https?:\/\//.test(u||"")?'<a class="'+cl+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(n)+' ↗</a>':'<span class="'+cl+'">'+esc(n)+'</span>'}
 function pied(i){
   let h='<footer class="c-pied">';
+  if(i.action&&/^https?:\/\//.test(i.action.url||""))h+='<a class="btn-act" href="'+esc(i.action.url)+'" target="_blank" rel="noopener">'+esc(i.action.nom)+'</a>';
+  if(i.niveau==="outil")return h+'</footer>';
   if(i.sources&&i.sources.length)h+='<div class="src"><span class="lb">Sources</span>'+i.sources.map(s=>lien(s.url,"📎 "+s.nom,"chip-src")).join("")+'</div>';
   h+='<div class="bas">';
   if(i.officiel)h+=/^https?:\/\//.test(i.officiel.url||"")?'<a class="btn-off'+(i.niveau==="officiel"?"":" verif")+'" href="'+esc(i.officiel.url)+'" target="_blank" rel="noopener">'+(i.niveau==="officiel"?"🌐 Site de la direction : ":"🔎 À vérifier sur : ")+esc(i.officiel.nom)+' ↗</a>':'<span></span>';

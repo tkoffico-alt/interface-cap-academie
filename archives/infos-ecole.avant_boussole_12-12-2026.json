@@ -1,0 +1,554 @@
+{
+ "maj": "2026-12-12",
+ "annee": {
+  "titre": "Découpage de l'année scolaire 2026-2027",
+  "rentree": "2026-09-14",
+  "periodes": [
+   {
+    "type": "trimestre",
+    "nom": "1er trimestre",
+    "debut": "2026-09-14",
+    "fin": "2026-12-04"
+   },
+   {
+    "type": "trimestre",
+    "nom": "2e trimestre",
+    "debut": "2026-12-07",
+    "fin": "2027-03-12"
+   },
+   {
+    "type": "trimestre",
+    "nom": "3e trimestre",
+    "debut": "2027-03-15",
+    "fin": "2027-06-11"
+   },
+   {
+    "type": "conge",
+    "nom": "Congé de la Toussaint",
+    "debut": "2026-10-23",
+    "fin": "2026-11-01"
+   },
+   {
+    "type": "conge",
+    "nom": "Congé de Noël et du Nouvel An",
+    "debut": "2026-12-18",
+    "fin": "2027-01-03"
+   },
+   {
+    "type": "conge",
+    "nom": "Congé de février",
+    "debut": "2027-02-05",
+    "fin": "2027-02-14"
+   },
+   {
+    "type": "conge",
+    "nom": "Congé de Pâques",
+    "debut": "2027-03-19",
+    "fin": "2027-04-04"
+   },
+   {
+    "type": "conge",
+    "nom": "Grandes vacances",
+    "debut": "2027-07-30",
+    "fin": "2027-09-12"
+   }
+  ],
+  "niveau": "officiel",
+  "sources": [
+   {
+    "nom": "Site officiel du Gouvernement (bilan.gouv.ci) : « Année scolaire 2026-2027 : le découpage officiel et le calendrier des congés et vacances présentés », 05/09/2026",
+    "url": "https://www.bilan.gouv.ci"
+   },
+   {
+    "nom": "AIP (Agence ivoirienne de presse) : l'année scolaire 2026-2027 s'étend du 14 septembre 2026 au 30 juillet 2027",
+    "url": "https://www.aip.ci/cote-divoire-aip-lannee-scolaire-2026-2027-setend-du-14-septembre-2026-au-30-juillet-2027-ministere/"
+   },
+   {
+    "nom": "Koaci, 04/09/2026 (cérémonie de rentrée du ministère)",
+    "url": "https://www.koaci.com/article/2026/09/04/cote-divoire/societe/cote-divoire-rentree-scolaire-2026-2027-voici-le-decoupage-de-lannee-dates-des-conges-et-vacances_200209.html"
+   }
+  ],
+  "officiel": {
+   "nom": "bilan.gouv.ci (site officiel du Gouvernement)",
+   "url": "https://www.bilan.gouv.ci"
+  },
+  "verifie": "2026-12-11",
+  "note": "L'année s'achève le vendredi 30 juillet 2027 : 32 semaines et 3 jours d'enseignement, plus la période d'examens (1 304 heures au secondaire). Les congés commencent le vendredi après les cours du soir."
+ },
+ "infos": [
+  {
+   "id": "inscription-examens-2027",
+   "theme": "examens",
+   "titre": "Inscription aux examens 2027 (CEPE, BEPC, BAC)",
+   "texte": "Inscriptions du lundi 12 octobre au vendredi 18 décembre 2026. Les trois calendriers officiels de la DECO donnent ces mêmes dates. La DECO demande à chaque candidat de vérifier son inscription sur son site.",
+   "echeance": "2026-12-18",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Page Facebook officielle de la DECO, publication « CALENDRIERS OFFICIELS » du 02/11/2026"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10",
+   "court": "Inscription aux examens 2027"
+  },
+  {
+   "id": "droits-examen-2027",
+   "theme": "examens",
+   "titre": "Paiement des droits d'examen 2027",
+   "texte": "Du lundi 19 octobre au vendredi 25 décembre 2026, en ligne via TrésorPay. Le calendrier officiel de la DECO indique le code *760*2*3#. Date limite : vendredi 25 décembre 2026.",
+   "echeance": "2026-12-25",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Page Facebook officielle de la DECO, publication « CALENDRIERS OFFICIELS » du 02/11/2026"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10",
+   "court": "Droits d'examen à payer"
+  },
+  {
+   "id": "cepe-2027",
+   "theme": "examens",
+   "titre": "CEPE 2027 : calendrier officiel",
+   "court": "CEPE : début des épreuves",
+   "texte": "Calendrier publié par la DECO pour la session 2027. Les dates sont celles de la publication officielle.",
+   "echeance": "2027-03-16",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Page Facebook officielle de la DECO, publication « CALENDRIERS OFFICIELS » du 02/11/2026"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10",
+   "etapes": [
+    {
+     "nom": "Inscriptions",
+     "debut": "2026-10-12",
+     "fin": "2026-12-18"
+    },
+    {
+     "nom": "Paiement des droits",
+     "debut": "2026-10-19",
+     "fin": "2026-12-25"
+    },
+    {
+     "nom": "Épreuves d'EPS",
+     "debut": "2027-03-16",
+     "fin": "2027-03-18"
+    },
+    {
+     "nom": "1er examen blanc",
+     "debut": "2027-04-08"
+    },
+    {
+     "nom": "Épreuves d'EPS",
+     "debut": "2027-05-10",
+     "fin": "2027-05-12"
+    },
+    {
+     "nom": "2e examen blanc",
+     "debut": "2027-05-20"
+    },
+    {
+     "nom": "Épreuves écrites",
+     "debut": "2027-06-07"
+    },
+    {
+     "nom": "Proclamation des résultats",
+     "debut": "2027-06-21",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Jury spécial de réclamations",
+     "debut": "2027-06-28",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Remise des documents à la DECO",
+     "debut": "2027-08-09",
+     "fin": "2027-08-13"
+    }
+   ]
+  },
+  {
+   "id": "bepc-2027",
+   "theme": "examens",
+   "titre": "BEPC 2027 : calendrier officiel",
+   "court": "BEPC : début des épreuves",
+   "texte": "Calendrier publié par la DECO pour la session 2027.",
+   "echeance": "2027-04-26",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Page Facebook officielle de la DECO, publication « CALENDRIERS OFFICIELS » du 02/11/2026"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10",
+   "etapes": [
+    {
+     "nom": "Inscriptions",
+     "debut": "2026-10-12",
+     "fin": "2026-12-18"
+    },
+    {
+     "nom": "Paiement des droits",
+     "debut": "2026-10-19",
+     "fin": "2026-12-25"
+    },
+    {
+     "nom": "Épreuves d'EPS",
+     "debut": "2027-04-26",
+     "fin": "2027-05-07"
+    },
+    {
+     "nom": "Épreuves orales et pratiques",
+     "debut": "2027-06-30",
+     "fin": "2027-07-03"
+    },
+    {
+     "nom": "Épreuves écrites",
+     "debut": "2027-07-05",
+     "fin": "2027-07-09"
+    },
+    {
+     "nom": "Proclamation des résultats",
+     "debut": "2027-07-26",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Jury spécial de réclamations",
+     "debut": "2027-07-30",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Remise des documents à la DECO",
+     "debut": "2027-08-09",
+     "fin": "2027-08-13"
+    }
+   ]
+  },
+  {
+   "id": "bac-2027",
+   "theme": "examens",
+   "titre": "Baccalauréat 2027 : calendrier officiel",
+   "texte": "Calendrier publié par la DECO pour la session 2027.",
+   "echeance": "2027-06-01",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Page Facebook officielle de la DECO, publication « CALENDRIERS OFFICIELS » du 02/11/2026"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10",
+   "court": "BAC : début des épreuves",
+   "etapes": [
+    {
+     "nom": "Inscriptions",
+     "debut": "2026-10-12",
+     "fin": "2026-12-18"
+    },
+    {
+     "nom": "Paiement des droits",
+     "debut": "2026-10-19",
+     "fin": "2026-12-25"
+    },
+    {
+     "nom": "Épreuves d'EPS",
+     "debut": "2027-05-10",
+     "fin": "2027-05-21"
+    },
+    {
+     "nom": "Bac technique, oral et pratique",
+     "debut": "2027-06-01",
+     "fin": "2027-06-12"
+    },
+    {
+     "nom": "Bac artistique, oral et pratique",
+     "debut": "2027-06-07",
+     "fin": "2027-06-12"
+    },
+    {
+     "nom": "Bac général, oral et pratique",
+     "debut": "2027-06-09",
+     "fin": "2027-06-12"
+    },
+    {
+     "nom": "Épreuves écrites",
+     "debut": "2027-06-14",
+     "fin": "2027-06-18"
+    },
+    {
+     "nom": "Proclamation des résultats",
+     "debut": "2027-07-05",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Jury spécial de réclamations",
+     "debut": "2027-07-09",
+     "heure": "14 h"
+    },
+    {
+     "nom": "Remise des documents à la DECO",
+     "debut": "2027-08-09",
+     "fin": "2027-08-13"
+    }
+   ]
+  },
+  {
+   "id": "plateforme-deco",
+   "theme": "examens",
+   "titre": "Site de la DECO : plateforme unifiée BEPC et BAC, session 2027",
+   "texte": "La page d'accueil du site de la DECO présente, depuis le 16 novembre 2026, le portail des services AGCE pour la session 2027 : inscription en ligne et documents des candidats officiels et des candidats libres. L'accès rapide propose aussi les plateformes AGCE, AGCEPE et ePEDAGO 2026, les sanctions liées aux examens et les attestations de levée de sanction.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DECO, page d'accueil consultée le 10/12/2026",
+     "url": "https://www.men-deco.org"
+    }
+   ],
+   "officiel": {
+    "nom": "men-deco.org",
+    "url": "https://www.men-deco.org"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "inscription-en-ligne-2026-2027",
+   "theme": "inscription",
+   "titre": "Inscription en ligne 2026-2027 (enseignement secondaire général)",
+   "texte": "Que l'élève soit affecté ou non par l'État, l'inscription en ligne le concerne. Frais confirmés sur des reçus d'inscription de la DESPS : 6 000 FCFA dans un lycée public, 3 000 FCFA dans un établissement privé. Le reçu authentique s'imprime sur le site de la DESPS, et il faut le présenter à l'établissement d'accueil pour finaliser l'inscription.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Yop L-Frii (affiche de la DESPS)",
+     "url": "https://yop.l-frii.com/s/4fnrexq"
+    }
+   ],
+   "officiel": {
+    "nom": "mena-desps.org",
+    "url": "https://www.mena-desps.org"
+   },
+   "verifie": "2026-12-11"
+  },
+  {
+   "id": "transfert-gratuit",
+   "theme": "inscription",
+   "titre": "Transfert d'élève : la procédure est gratuite",
+   "texte": "Aucun paiement ne doit être demandé aux parents. L'établissement d'origine initie la demande et donne son accord, puis la DRENA d'accueil décide, notamment selon les places disponibles.",
+   "niveau": "relais",
+   "sources": [
+    {
+     "nom": "Koaci, 19/08/2026 (rappel de la DELC)",
+     "url": "https://www.koaci.com/article/2026/08/19/cote-divoire/societe/cote-divoire-rentree-scolaire-face-au-racket-observe-rappel-de-la-gratuite-des-operations-de-transfert-des-eleves-les-parents-appeles-a-la-vigilance_199683.html"
+    },
+    {
+     "nom": "Portail des démarches : opérations de transfert d'élèves",
+     "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/537/54"
+    }
+   ],
+   "officiel": {
+    "nom": "men-delc.org",
+    "url": "https://www.men-delc.org"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "site-delc",
+   "theme": "inscription",
+   "titre": "Site de la DELC : ce qu'on y trouve pour le secondaire",
+   "texte": "La rubrique Secondaire propose notamment : la capacité d'accueil en 6e et en 2nde, le calendrier des pièces périodiques, la fiche de transfert, le résultat des transferts, la décision de régularisation et de réintégration, les conditions d'entrée en 4e au lycée scientifique et l'autorisation de sortie du territoire.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DELC, rubrique Secondaire, consultée le 10/12/2026",
+     "url": "https://www.men-delc.org"
+    }
+   ],
+   "officiel": {
+    "nom": "men-delc.org",
+    "url": "https://www.men-delc.org"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "bourses-renouvellement",
+   "theme": "bourses",
+   "titre": "Bourses : renouvellement selon la moyenne annuelle",
+   "texte": "Le renouvellement d'une bourse dépend de la moyenne générale annuelle : au moins 12 au premier cycle et 11 au second cycle. En seconde, la bourse est attribuée à partir de la Moyenne d'Orientation fixée par la commission nationale (CNRAB), selon l'enveloppe budgétaire. Les démarches passent par les Centres d'information et d'orientation des DREN.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Portail des démarches : renouveler une bourse (6e, 5e, 4e)",
+     "url": "https://www.servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/40/www.mendob-ci.org"
+    },
+    {
+     "nom": "Portail des démarches : bourse en classe de seconde",
+     "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/2/38/141"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "faux-50000-affectation",
+   "theme": "faux",
+   "titre": "« Il faut verser 50 000 FCFA pour choisir son affectation d'élève-maître »",
+   "texte": "Faux. La DELC a démenti formellement cette information le 30 juin 2026 et l'a qualifiée de tentative d'escroquerie. Les affectations sont conduites exclusivement par les services du ministère.",
+   "niveau": "faux",
+   "sources": [
+    {
+     "nom": "Koaci, 30/06/2026 (démenti de la DELC)",
+     "url": "https://www.koaci.com/article/2026/06/30/cote-divoire/societe/cote-divoire-les-eleves-maitres-contraints-a-verser-50-000-fcfa-pour-leur-affectation-reaction-de-la-direction-des-ecoles-lycees-et-colleges-delc_198107.html"
+    }
+   ],
+   "officiel": {
+    "nom": "men-delc.org",
+    "url": "https://www.men-delc.org"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "faux-transfert-payant",
+   "theme": "faux",
+   "titre": "« Il faut payer quelqu'un pour faire transférer son enfant »",
+   "texte": "Faux. Les opérations de transfert sont entièrement gratuites. Le ministère, par la DELC, a rappelé en août 2026 qu'aucun paiement ne doit être exigé, et appelle les parents à la vigilance.",
+   "niveau": "faux",
+   "sources": [
+    {
+     "nom": "Koaci, 19/08/2026 (rappel de la DELC)",
+     "url": "https://www.koaci.com/article/2026/08/19/cote-divoire/societe/cote-divoire-rentree-scolaire-face-au-racket-observe-rappel-de-la-gratuite-des-operations-de-transfert-des-eleves-les-parents-appeles-a-la-vigilance_199683.html"
+    }
+   ],
+   "officiel": {
+    "nom": "men-delc.org",
+    "url": "https://www.men-delc.org"
+   },
+   "verifie": "2026-12-10"
+  },
+  {
+   "id": "orientation-calendrier-2026",
+   "theme": "orientation",
+   "titre": "Affectation en 6e et orientation en 2nde : le calendrier de la session 2026 (repère)",
+   "texte": "Voici le déroulement de l'an dernier, donné comme repère : les dates de la session 2027 ne sont pas encore annoncées. En 2026, la Direction de l'Orientation et des Bourses (DOB) a présenté les dates le 1er juillet 2026. Affectation en ligne en 6e : du 11 juillet au 27 juillet 2026. Vœux d'orientation en 2nde : du 14 juillet au 27 juillet 2026. Commissions de traitement à Yamoussoukro : du 3 août au 7 août 2026. Résultats publiés le 19 août 2026 à 14 heures. Réclamations : du 21 août au 27 août 2026, selon la filière.",
+   "niveau": "relais",
+   "sources": [
+    {
+     "nom": "Koaci, 01/07/2026 (dates annoncées par la DOB)",
+     "url": "https://www.koaci.com/article/2026/07/01/cote-divoire/societe/cote-divoire-voeux-en-classes-de-seconde-et-affectation-en-ligne-des-eleves-en-classe-de-6e-tout-savoir-sur-les-dates-et-methodes-a-suivre_198161.html"
+    },
+    {
+     "nom": "Fratmat, 19/08/2026 (résultats et assises de Yamoussoukro)",
+     "url": "https://www.fratmat.info/article/2644002/societe/affectation-et-orientation-2026-plus-de-719-000-eleves-admis-dans-les-etablissements-secondaires-ivoiriens"
+    },
+    {
+     "nom": "Koaci, 23/08/2026 (période de réclamations)",
+     "url": "https://www.koaci.com/article/2026/08/23/cote-divoire/societe/cote-divoire-affectations-en-6e-et-orientations-en-2nd-le-grand-cafouillage-qui-met-les-parents-en-colere-le-menaet-somme-de-sexpliquer_199804.html"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "orientation-plateformes",
+   "theme": "orientation",
+   "titre": "Où faire l'affectation et consulter les résultats",
+   "texte": "Pour l'enseignement général, tout se passe sur le site mendob-ci.org de la DOB. Pour l'enseignement technique et professionnel, le site est ersys-ci.net. Les résultats s'obtiennent aussi par SMS : envoyer DOB au 9991. Pour une réclamation ou une aide, le centre d'appels de la DOB répond au 25 20 00 36 06 ou au 9991. La page d'accueil de mendob-ci.org permet aussi de vérifier sa Moyenne d'Orientation (MO).",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DOB, page d'accueil consultée le 12/12/2026",
+     "url": "https://mendob-ci.org/"
+    },
+    {
+     "nom": "AIP, 14/07/2026 (centre d'appels de la DOB)",
+     "url": "https://www.aip.ci/cote-divoire-aip-affectation-et-orientation-2026-plus-de-674-000-eleves-concernes-par-les-operations-en-sixieme-et-en-seconde/"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "orientation-criteres-6e",
+   "theme": "orientation",
+   "titre": "Affectation en 6e : conditions des établissements d'excellence (session 2026)",
+   "texte": "Lycée d'Excellence Alassane Ouattara de Grand-Bassam (filles et garçons) : Total général pondéré (TGP) d'au moins 160 points, nationalité ivoirienne, 12 ans au maximum. Lycée Sainte Marie de Cocody (filles) : TGP d'au moins 160 points, nationalité ivoirienne, 12 ans au maximum. Lycées d'excellence de jeunes filles (Aboisso, Adzopé, Boundiali, Daloa, Odienné, San-Pédro, Sinématiali, Yamoussoukro) : TGP d'au moins 140 points, nationalité ivoirienne, 12 ans au maximum. D'autres établissements à statut spécifique ont leurs propres seuils, publiés sur mendob-ci.org. Ces conditions sont celles de 2026 : vérifiez celles de 2027 dès leur publication.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DOB, affiches « Critère d'affectation en sixième, session 2026 », consultées le 12/12/2026",
+     "url": "https://mendob-ci.org/"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "orientation-criteres-2nde",
+   "theme": "orientation",
+   "titre": "Orientation en 2nde : conditions des établissements d'excellence (session 2026)",
+   "texte": "Toutes ces conditions sont cumulatives : nationalité ivoirienne, 16 ans au maximum au 31 décembre 2026, et deux moyennes, la Moyenne Générale Annuelle (MGA) et la Moyenne d'Orientation (MO). Lycée Scientifique de Yamoussoukro et Lycée d'Excellence Alassane Ouattara de Grand-Bassam (filière scientifique) : MGA et MO d'au moins 16/20. Lycée Sainte Marie de Cocody (filles) : MGA et MO d'au moins 16/20. Lycée Classique d'Abidjan et Lycée Houphouët-Boigny de Korhogo (filières scientifique et littéraire) : MGA et MO d'au moins 12/20. Lycées d'excellence de jeunes filles (Aboisso, Adzopé, Boundiali, Daloa, Odienné, San-Pédro, Sinématiali, Yamoussoukro) : MGA et MO d'au moins 12/20. Ces conditions sont celles de 2026 : vérifiez celles de 2027 dès leur publication.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DOB, affiches « Critères d'orientation / affectation en 2nde, session 2026 », consultées le 12/12/2026",
+     "url": "https://mendob-ci.org/"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-12"
+  },
+  {
+   "id": "fiche-moyennes-desps",
+   "theme": "inscription",
+   "titre": "Consulter la fiche des moyennes de son enfant sur le site de la DESPS",
+   "texte": "La DESPS permet aux familles de consulter la fiche des moyennes d'un élève du secondaire. Chemin : site mena-desps.org, menu « Fichier national élèves », puis « Consultation des moyennes ». Il faut le matricule DESPS, le nom de famille et la date de naissance de l'élève. Matricule inconnu : le même menu propose « Recherche Matricule (Secondaire) ». La fiche vient du Fichier national des élèves et présente les moyennes des trimestres, la moyenne annuelle et la décision de fin d'année. Elle n'apparaît qu'après l'importation des bulletins par l'établissement et leur validation définitive par la DESPS, ce qui peut prendre du temps. Pour corriger une note, il faut s'adresser à l'établissement. Saisissez ces informations uniquement sur le site officiel de la DESPS.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Site de la DESPS, menu « Fichier national élèves », consulté le 12/12/2026",
+     "url": "https://mena-desps.org"
+    }
+   ],
+   "officiel": {
+    "nom": "mena-desps.org",
+    "url": "https://mena-desps.org"
+   },
+   "verifie": "2026-12-12"
+  }
+ ]
+}
