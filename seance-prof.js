@@ -15,9 +15,14 @@
     if (texte !== undefined) e.textContent = texte;
     return e;
   }
+  /* 12/12/2026 : les cases de texte grandissent avec leur contenu (plus de texte coupé) */
+  function ajuster(t) { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = (t.scrollHeight + 2) + 'px'; }
+  function ajusterTout() { Array.prototype.forEach.call(document.querySelectorAll('.q-edit textarea'), ajuster); }
+  window.addEventListener('resize', ajusterTout);
   function ecran(nom) {
     ['chargement', 'erreur', 'liste', 'creation', 'cree', 'tableau'].forEach(function (n) { $('ecran-' + n).classList.toggle('cache', n !== nom); });
     window.scrollTo(0, 0);
+    if (nom === 'creation') setTimeout(ajusterTout, 0);
     suivreEcran(nom);
   }
   // ❖ 11/12/2026 : chaque écran (liste, fiche…) ajoute une étape à l'historique ; « Retour » et le bouton retour du téléphone
@@ -190,8 +195,9 @@
         bloc.appendChild(selSec);
       }
       var t = el('textarea'); t.value = q.question; t.maxLength = 300; t.setAttribute('aria-label', 'Énoncé de la question ' + (i + 1));
-      t.addEventListener('input', function () { q.question = t.value; });
+      t.addEventListener('input', function () { q.question = t.value; ajuster(t); });
       bloc.appendChild(t);
+      var cons = el('div', 'doux', 'Réponses possibles : cochez la bonne.'); cons.style.marginTop = '10px'; bloc.appendChild(cons);
       q.options.forEach(function (o, k) {
         var ligne = el('div', 'ligne-opt');
         var r = el('input'); r.type = 'radio'; r.name = 'bonne-' + i; r.checked = (q.bonne === k);
@@ -201,16 +207,16 @@
         inp.addEventListener('input', function () { q.options[k] = inp.value; });
         ligne.appendChild(r); ligne.appendChild(inp); bloc.appendChild(ligne);
       });
-      bloc.appendChild(el('div', 'doux', 'Cochez la bonne réponse.'));
+      var lex = el('div', 'doux', 'Explication montrée à l’élève après sa réponse'); lex.style.marginTop = '12px'; bloc.appendChild(lex);
       var ex = el('textarea'); ex.value = q.explication || ''; ex.maxLength = 300; ex.placeholder = 'Explication affichée à l’élève après sa réponse';
-      ex.addEventListener('input', function () { q.explication = ex.value; });
+      ex.addEventListener('input', function () { q.explication = ex.value; ajuster(ex); });
       bloc.appendChild(ex);
       var ap = el('div', 'doux'); ap.style.cssText = 'margin-top:8px;padding:8px 10px;border:1px dashed currentColor;border-radius:8px';
       var majAp = function () {
         var brut = q.question + ' ' + q.options.join(' ') + ' ' + (q.explication || '');
         if (!/\$|\\\(|\\\[/.test(brut)) { ap.style.display = 'none'; return; }
         ap.style.display = '';
-        var h = '<div><b>Aperçu élève</b></div><div>' + rendreTexte(q.question) + '</div>';
+        var h = '<div><b>Aperçu élève</b></div><div style="font-size:.85em;margin-bottom:6px">Voici ce que verra l’élève. Le code entre $ … $ sert à écrire les formules : ne le modifiez que si l’aperçu est faux.</div><div>' + rendreTexte(q.question) + '</div>';
         q.options.forEach(function (o, k) { h += '<div>' + ['A', 'B', 'C', 'D'][k] + '. ' + rendreTexte(o) + (q.bonne === k ? ' ✓' : '') + '</div>'; });
         if (q.explication) h += '<div><i>' + rendreTexte(q.explication) + '</i></div>';
         ap.innerHTML = h;
@@ -222,6 +228,7 @@
       bloc.appendChild(sup);
       zone.appendChild(bloc);
     });
+    setTimeout(ajusterTout, 0);
     majNb();
   }
   function generer() {
@@ -320,7 +327,7 @@
         var li = el('li', 'membre');
         li.appendChild(el('span', 'membre-nom', s.titre + ' — ' + [s.matiere, s.classe].filter(Boolean).join(' ')));
         li.appendChild(el('span', 'membre-score', quand(s.ouvre_le) + ' → ' + quand(s.ferme_le)));
-        var b = el('button', 'btn-petit', 'Ouvrir'); b.type = 'button';
+        var b = el('button', 'btn-petit', 'Résultats et questions'); b.type = 'button';
         b.addEventListener('click', function () { ouvrirTableau(s.code); });
         var b2 = el('button', 'btn-petit', 'Dupliquer'); b2.type = 'button';
         b2.addEventListener('click', function () { dupliquer(s.code); });
@@ -339,6 +346,28 @@
       etat.tableau = res.donnees; dessinerTableau(); ecran('tableau');
     });
   }
+  /* 12/12/2026 : relire les questions d'une séance déjà lancée (lecture seule, mêmes données que « Dupliquer ») */
+  function chargerContenu() {
+    var zone = $('t-contenu'), code = etat.code;
+    if (etat.contenuCode === code) return;
+    zone.textContent = 'Chargement des questions…';
+    appel('/' + code + '/contenu').then(function (res) {
+      if (code !== etat.code) return;
+      if (!res.ok) { zone.textContent = messageErreur(res); return; }
+      var d = res.donnees, qs = d.questions || [];
+      etat.contenuCode = code; zone.textContent = '';
+      if (!qs.length) { zone.textContent = 'Aucune question enregistrée pour cette séance.'; return; }
+      var note = qs.length + ' question' + (qs.length > 1 ? 's' : '') + ' dans la séance.' + (d.nb_questions && d.nb_questions < qs.length ? ' Chaque élève en reçoit ' + d.nb_questions + ', tirées de cette liste.' : '');
+      zone.appendChild(el('p', 'doux', note + ' Lecture seule : pour changer des questions, utilisez « Dupliquer cette séance ».'));
+      qs.forEach(function (q, i) {
+        var b = el('div', 'q-lect'), h = '<div><b>' + (i + 1) + '.</b> ' + rendreTexte(q.question) + '</div>';
+        if (q.section) h += '<div class="doux" style="font-size:.85em">Section : ' + esc(q.section) + '</div>';
+        (q.options || []).forEach(function (o, k) { h += '<div class="q-opt' + (q.bonne === k ? ' bonne' : '') + '">' + ['A', 'B', 'C', 'D'][k] + '. ' + rendreTexte(o) + (q.bonne === k ? ' ✓' : '') + '</div>'; });
+        if (q.explication) h += '<div class="doux" style="margin-top:6px"><i>' + rendreTexte(q.explication) + '</i></div>';
+        b.innerHTML = h; zone.appendChild(b);
+      });
+    });
+  }
   function noteSur20(score, total) { return (score == null || !total) ? '' : (Math.round(score / total * 200) / 10); }
   function virgule(v) { return String(v).replace('.', ','); }
   document.addEventListener('click', function (ev) {
@@ -348,6 +377,8 @@
     var d = etat.tableau, local = listeLocale(etat.code), parAffiche = {};
     local.forEach(function (l) { parAffiche[l.affiche.toLowerCase()] = l; });
     $('t-titre').textContent = d.titre;
+    $('t-contenu').textContent = ''; $('t-contenu-det').open = false; etat.contenuCode = null;
+    $('t-carte-contenu').classList.toggle('cache', !!etat.apercu);
     $('t-etat').textContent = { avenir: 'À venir', ouverte: 'Ouverte', fermee: 'Fermée' }[d.etat] || d.etat;
     $('t-mode').textContent = d.mode === 'examen' ? 'Examen' : 'Devoir';
     $('t-dates').textContent = 'Du ' + quand(d.ouvre_le) + ' au ' + quand(d.ferme_le) + ' · ' + d.nb_questions + ' questions par élève';
@@ -541,6 +572,7 @@
     $('btn-nouvelle').addEventListener('click', function () { viderFormulaire(); ouvrirCreation(); if (etat.apercu) remplirCreationDemo(); });
     $('btn-vider-roster').addEventListener('click', function () { etat.rosterCopie = null; $('roster-apercu').textContent = ''; $('btn-vider-roster').classList.add('cache'); });
     $('t-dupliquer').addEventListener('click', function () { dupliquer(etat.code); });
+    $('t-contenu-det').addEventListener('toggle', function () { if (this.open) chargerContenu(); });
     $('btn-annuler').addEventListener('click', afficherListe);
     $('btn-generer').addEventListener('click', generer);
     $('btn-ajouter-section').addEventListener('click', function () {

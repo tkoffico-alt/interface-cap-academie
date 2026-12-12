@@ -92,7 +92,10 @@
   .tableau th, .tableau td { border: 1px solid var(--bord); padding: 6px 8px; text-align: left; }
   .tableau th { background: var(--expl-fond); }
   .q-edit { border: 1px solid var(--bord); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: var(--option); }
-  .q-edit textarea { min-height: 70px; }
+  .q-edit textarea { min-height: 70px; overflow: hidden; resize: none; }
+  .q-lect { border: 1px solid var(--bord); border-radius: 12px; padding: 12px; margin-top: 10px; background: var(--option); }
+  .q-lect .q-opt { margin-top: 4px; }
+  .q-lect .q-opt.bonne { font-weight: 700; color: var(--juste-texte); }
   .q-edit .ligne-opt { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .q-edit .ligne-opt input[type="radio"] { width: 24px; height: 24px; accent-color: var(--juste-bord); flex-shrink: 0; }
   .grille2 { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
