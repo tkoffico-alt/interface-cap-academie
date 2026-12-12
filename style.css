@@ -3194,3 +3194,14 @@ body.dark-theme .ico-mini { color: #cdd9ff; }
 .badge-premium { color: #3d2a00; background: linear-gradient(135deg, #fde68a, #fbbf24 55%, #d9a21b); box-shadow: 0 4px 10px -3px rgba(217,162,27,.65), 0 1px 0 rgba(255,255,255,.7) inset; }
 .badge-abo { color: #7a5a00; background: rgba(251,191,36,.18); border: 1px solid rgba(217,162,27,.6); }
 body.dark-theme .badge-abo { color: #fde68a; }
+
+/* 12/12/2026 : premier affichage de l'accueil sur téléphone = Élève + Parent côte à côte, Enseignant en bande dessous ;
+   une fois le profil choisi, les trois cartes passent sur une ligne compacte (sans la phrase d'accroche). */
+@media (max-width: 599px) {
+    .choix-profil.attend { grid-template-columns: 1fr 1fr; }
+    .choix-profil.attend .pf-t { grid-column: 1 / -1; min-height: 100px; }
+    .choix-profil.attend .pf small { font-size: .82rem; }
+    .choix-profil:not(.attend) .pf { min-height: 0; padding: 12px 4px 10px; }
+    .choix-profil:not(.attend) .pf small { display: none; }
+    .choix-profil:not(.attend) .pf b { font-size: 1.02rem; }
+}
