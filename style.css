@@ -3155,3 +3155,28 @@ body.dark-theme .choix-profil .pf { color: #fff; background: linear-gradient(180
 .choix-profil .pf[aria-selected="true"] .pf-ico { background: radial-gradient(circle at 32% 26%, #fff, rgba(255,255,255,.88)); }
 body.dark-theme .choix-profil .pf { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(var(--a),.30)); border-color: rgba(255,255,255,.25); }
 .choix-profil .pf small { font-size: .78rem; }
+
+/* 12/12/2026 : bandeaux du bas en verre + icônes sobres (cohérence avec les cartes de profil) */
+#encart-defi-semaine > a {
+    background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.14) 50%, rgba(var(--h),.22)) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+    border: 1.5px solid rgba(255,255,255,.75) !important;
+    box-shadow: 0 1px 0 rgba(255,255,255,.95) inset, 0 0 0 1px rgba(var(--h),.35), 0 16px 30px -14px rgba(var(--h),.5) !important;
+}
+.ico-verre {
+    flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #8a6a24;
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.95), rgba(255,255,255,.35) 55%, rgba(176,138,62,.25));
+    border: 1px solid rgba(255,255,255,.8); box-shadow: 0 8px 14px -6px rgba(176,138,62,.5);
+}
+.ico-verre svg { width: 28px; height: 28px; }
+.ico-mini { display: inline-grid; vertical-align: middle; place-items: center; width: 34px; height: 34px; margin-right: 6px; border-radius: 50%; color: #163ea7;
+    background: radial-gradient(circle at 32% 26%, #fff, rgba(22,62,167,.16)); box-shadow: 0 5px 10px -5px rgba(22,62,167,.45); }
+.ico-mini svg { width: 19px; height: 19px; }
+.info-section .glass-card.info-box {
+    background: linear-gradient(160deg, rgba(255,255,255,.58), rgba(255,255,255,.18)) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    border: 1.5px solid rgba(255,255,255,.75);
+    box-shadow: 0 1px 0 rgba(255,255,255,.95) inset, 0 14px 28px -16px rgba(22,62,167,.35);
+}
+body.dark-theme .info-section .glass-card.info-box { background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03)) !important; border-color: rgba(255,255,255,.2); }
+body.dark-theme .ico-mini { color: #cdd9ff; }
