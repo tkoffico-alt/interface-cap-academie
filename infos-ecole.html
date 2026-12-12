@@ -192,6 +192,11 @@ a.chip-src:hover{border-color:var(--tc);color:var(--tc)}
 .annee .tables{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .annee .tuiles{grid-template-columns:1fr 1fr}
 }
+.page{position:relative;z-index:1}
+/* Filigrane : logo EdukaTchat très pâle (fichier léger ~18 Ko), fixe, derrière le contenu */
+body::before{content:"";position:fixed;inset:0;background:url(logo-filigrane.webp) center 55%/min(78vw,430px) auto no-repeat;opacity:.085;pointer-events:none;z-index:0}
+@media(prefers-color-scheme:dark){body::before{opacity:.11}}
+@media print{body::before{display:none}}
 </style></head><body><main class="page">
 <a class="retour" href="https://edukatchat.org/" data-retour>← Retour</a>
 <h1>Infos école officielles</h1>
