@@ -75,6 +75,11 @@
   /* Salle d'exercices : une teinte douce par rubrique (contraste par aplats, sans filets) */
   .tache.rub { border: 0; box-shadow: 0 2px 8px rgba(15,23,42,.10); }
   .tache.rub .tache-nom { font-size: 1.08rem; font-weight: 800; }
+  /* Actions principales d'une section d'exposé : un léger accent pour qu'on les repère (14/12/2026) */
+  .btn-petit.btn-ecrire { background: #FFF6DB; border-color: #F2C14E; color: #6B4300; font-weight: 700; }
+  .btn-petit.btn-question { background: #EAF1FF; border-color: #9DB8EE; color: #163EA7; }
+  :root[data-theme="dark"] .btn-petit.btn-ecrire { background: #3B2A0A; border-color: #B45309; color: #FDE68A; }
+  :root[data-theme="dark"] .btn-petit.btn-question { background: #17233F; border-color: #3B5BA8; color: #BFD3FF; }
   .tache.rub .btn-petit { background: #1D3FA8; border-color: #14307F; color: #FFFFFF; font-weight: 700; }
   .rub-0 { background: #E8F0FE; } .rub-1 { background: #E6F6EC; } .rub-2 { background: #FFF1DC; }
   .rub-3 { background: #F3E8FF; } .rub-4 { background: #FDE8EF; } .rub-5 { background: #E0F5F5; }
@@ -466,7 +471,7 @@
 </div>
 <script src="rendu-fiche.js?v=1" defer></script>
 <script src="symboles.js?v=3" defer></script>
-<script src="salle.js?v=57" defer></script>
+<script src="salle.js?v=58" defer></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>

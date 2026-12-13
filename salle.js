@@ -366,7 +366,7 @@
           var mienne = (t.auteur === d.moi);
           act.appendChild(document.createTextNode('✍️ ' + (mienne ? 'Ta section' : 'Section de ' + t.auteur) + ' · ' + t.nb_car + ' caractère' + (t.nb_car > 1 ? 's' : '') + ' '));
           if (mienne || t.nb_car > 0 || d.est_createur) {
-            var ouvrir = el('button', 'btn-petit', mienne ? 'Écrire / modifier' : 'Lire'); ouvrir.type = 'button';
+            var ouvrir = el('button', 'btn-petit' + (mienne ? ' btn-ecrire' : ''), mienne ? 'Écrire / modifier' : 'Lire'); ouvrir.type = 'button';
             ouvrir.addEventListener('click', function () { ouvrirSection(i); });
             act.appendChild(ouvrir);
           }
@@ -375,7 +375,7 @@
       }
       {
         var actD = el('div', 'tache-info');
-        var bd = el('button', 'btn-petit', '💬 Poser une question sur cette section' + (t.nb_fil ? ' (' + t.nb_fil + ')' : '') + (t.nb_img ? ' · 📷 ' + t.nb_img : '')); bd.type = 'button';
+        var bd = el('button', 'btn-petit btn-question', '💬 Poser une question sur cette section' + (t.nb_fil ? ' (' + t.nb_fil + ')' : '') + (t.nb_img ? ' · 📷 ' + t.nb_img : '')); bd.type = 'button';
         bd.addEventListener('click', function () { ouvrirFil(i, t.texte); });
         actD.appendChild(bd); corps.appendChild(actD);
       }
