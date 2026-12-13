@@ -1798,7 +1798,7 @@ function goHome() {
 // éléments sont masqués n'est pas affiché.
 const MENU_NAV_DISPOSITIONS = {
     eleve: [
-        ['Mon parcours', ['sas', 'fiches', 'casier-bloc', 'salle-bloc', 'excellence-bloc']],
+        ['Mon parcours', ['sas', 'fiches', 'recherche', 'casier-bloc', 'salle-bloc', 'excellence-bloc']],
         ['Ateliers', ['orateur', 'philo', 'sciences', 'elan']],
         ['Orientation', ['eleve', 'boussole', 'boussole-univ']],
         ['Autres espaces', ['enseignant', 'parents']],
