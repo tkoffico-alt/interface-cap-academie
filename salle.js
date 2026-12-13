@@ -80,7 +80,8 @@
   function adapterFormulaire() {
     var expose = ($('c-objectif').value === 'expose'), exo = ($('c-objectif').value === 'exercices');
     var EXO_DEF = 'Mathématiques\nSciences\nLettres';
-    $('c-titre-label').textContent = expose ? 'Thème de l\u2019exposé' : 'Titre de la salle';
+    $('c-titre-label').textContent = expose ? 'Thème de l\u2019exposé (une phrase précise)' : 'Titre de la salle';
+    $('c-titre-aide').textContent = expose ? 'L\u2019assistant s\u2019appuie sur ce thème pour proposer les parties : écris une phrase, pas un seul mot. Exemple : « Le cacao en Côte d\u2019Ivoire : culture et économie ».' : '';
     $('c-titre').placeholder = expose ? 'Ex. : Le cacao en Côte d\u2019Ivoire' : 'Ex. : Révision BEPC de maths';
     if (exo) {
       $('c-titre').placeholder = 'Ex. : Exercices de 3e du groupe A';
@@ -170,11 +171,19 @@
     adapterFormulaire();
     ecran('creation');
   }
+  /* Un exposé a besoin d'un thème précis : un seul mot (ex. « Potassage ») met l'assistant en difficulté. */
+  function themeTropCourt() {
+    if ($('c-objectif').value !== 'expose' || etat.binome) return false;
+    var t = $('c-titre').value.trim();
+    return t.split(/\s+/).filter(Boolean).length < 3 || t.length < 15;
+  }
+  var MSG_THEME = 'Pour un exposé, écris un thème précis en une phrase (au moins 3 mots), par exemple « La culture du cacao en Côte d\u2019Ivoire ». Un seul mot ne suffit pas pour que l\u2019assistant propose de bonnes parties.';
   function creer() {
     var msg = $('creation-msg'); msg.textContent = '';
     var chapitres = $('c-chapitres').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
     var titreSalle = etat.binome ? ('Binôme' + ($('c-matiere').value.trim() ? ' \u2014 ' + $('c-matiere').value.trim() : '')).slice(0, 60) : $('c-titre').value.trim();
     if (!titreSalle) { msg.textContent = 'Donne un titre à la salle.'; return; }
+    if (themeTropCourt()) { msg.textContent = MSG_THEME; return; }
     if (chapitres.length < 1 || chapitres.length > 12) { msg.textContent = 'Écris entre 1 et 12 lignes, une par partie ou par chapitre.'; return; }
     if (!$('c-pseudo').value.trim()) { msg.textContent = 'Choisis un pseudonyme.'; return; }
     var b = $('btn-creer'); b.disabled = true; b.textContent = 'Création…';
@@ -1152,6 +1161,7 @@
   function suggerer() {
     var msg = $('creation-msg'); msg.textContent = ''; msg.style.color = '';
     if (!$('c-titre').value.trim()) { msg.textContent = 'Écris d\u2019abord le titre ou le thème.'; return; }
+    if (themeTropCourt()) { msg.textContent = MSG_THEME; return; }
     var b = $('btn-suggerer'); b.disabled = true; b.textContent = 'Réflexion…';
     appel('/suggerer', 'POST', { matricule: sceauSalle(), objectif: $('c-objectif').value, titre: $('c-titre').value.trim(),
       matiere: $('c-matiere').value.trim(), classe: $('c-classe').value.trim() }).then(function (res) {

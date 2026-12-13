@@ -215,8 +215,6 @@
       <h1 id="creation-titre">Créer une salle d'étude</h1>
       <p class="doux">Prépare un devoir ou un examen avec tes camarades : un plan de révision commun, chacun coche ce qu'il a révisé, et vous vous encouragez. Pas de discussion libre.</p>
       <div id="c-bloc-haut">
-      <label for="c-titre" id="c-titre-label">Titre de la salle</label>
-      <input type="text" id="c-titre" maxlength="60" placeholder="Ex. : Révision BEPC de maths">
       <label for="c-objectif">Objectif</label>
       <select id="c-objectif">
         <option value="devoir">Un devoir</option>
@@ -226,6 +224,9 @@
         <option value="exercices">Des exercices (entraide)</option>
         <option value="autre">Autre</option>
       </select>
+      <label for="c-titre" id="c-titre-label">Titre de la salle</label>
+      <input type="text" id="c-titre" maxlength="60" placeholder="Ex. : Révision BEPC de maths">
+      <p class="doux" id="c-titre-aide" style="margin:6px 0 0"></p>
       </div>
       <label for="c-matiere">Matière</label>
       <input type="text" id="c-matiere" maxlength="40" placeholder="Ex. : Mathématiques">
@@ -465,7 +466,7 @@
 </div>
 <script src="rendu-fiche.js?v=1" defer></script>
 <script src="symboles.js?v=3" defer></script>
-<script src="salle.js?v=56" defer></script>
+<script src="salle.js?v=57" defer></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>
