@@ -128,11 +128,28 @@
     return s.split(' ').map(function (w) { return w.length > 3 ? w.replace(/s$/, '') : w; }).join(' ');
   }
   function toutMajuscules(t) { return t === t.toUpperCase() && /[A-ZÀ-Ý]/.test(t); }
+  // Mots dont les accents ou la majuscule se perdent quand un titre a été saisi tout en capitales.
+  var MOTS = { etude: 'étude', experimentale: 'expérimentale', experimental: 'expérimental', resonance: 'résonance', theoreme: 'théorème', energie: 'énergie',
+    electrique: 'électrique', electricite: 'électricité', electromagnetique: 'électromagnétique', electromagnetisme: 'électromagnétisme', electronique: 'électronique',
+    magnetique: 'magnétique', generale: 'générale', cinematique: 'cinématique', cinetique: 'cinétique', reaction: 'réaction', reactions: 'réactions', equilibre: 'équilibre',
+    oxydoreduction: 'oxydoréduction', element: 'élément', elements: 'éléments', systeme: 'système', systemes: 'systèmes', derive: 'dérivé', mecanique: 'mécanique',
+    lumiere: 'lumière', matiere: 'matière', nucleaire: 'nucléaire', radioactivite: 'radioactivité', ondulatoire: 'ondulatoire', oeil: 'œil', schema: 'schéma', schemas: 'schémas',
+    laplace: 'Laplace', newton: 'Newton', coulomb: 'Coulomb', ohm: 'Ohm', joule: 'Joule', lorentz: 'Lorentz', faraday: 'Faraday', ampere: 'Ampère', kepler: 'Kepler',
+    huygens: 'Huygens', bernoulli: 'Bernoulli', archimede: 'Archimède', pascal: 'Pascal', gauss: 'Gauss', maxwell: 'Maxwell', doppler: 'Doppler', young: 'Young',
+    fresnel: 'Fresnel', snell: 'Snell', descartes: 'Descartes', planck: 'Planck', bohr: 'Bohr', rutherford: 'Rutherford', avogadro: 'Avogadro', mendeleiev: 'Mendeleïev',
+    lavoisier: 'Lavoisier', bronsted: 'Brønsted', lewis: 'Lewis', einstein: 'Einstein', galilee: 'Galilée', thales: 'Thalès', pythagore: 'Pythagore' };
+  function corrigerMots(t) {
+    return t.replace(/[A-Za-zÀ-ÿ]+/g, function (w, i) {
+      var m = MOTS[w.toLowerCase()];
+      if (!m) return w;
+      return i === 0 ? m.charAt(0).toUpperCase() + m.slice(1) : m;
+    });
+  }
   function nomPropre(variantes) {
     var jolies = variantes.filter(function (v) { return !toutMajuscules(v); });
     var choix = (jolies.length ? jolies : variantes).slice().sort(function (x, y) { return (y.match(/[À-ÿ]/g) || []).length - (x.match(/[À-ÿ]/g) || []).length; })[0];
     choix = choix.replace(/[.\s]+$/g, '');
-    if (toutMajuscules(choix)) choix = choix.charAt(0) + choix.slice(1).toLowerCase();
+    if (toutMajuscules(choix)) { choix = choix.charAt(0) + choix.slice(1).toLowerCase(); choix = corrigerMots(choix); }
     return choix;
   }
   function chapitresDe(m, niveau) {
