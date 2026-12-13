@@ -37,6 +37,36 @@
     { cle: 'arts', nom: 'Arts plastiques', icone: '🎨', sets: ['arts_plastiques'] },
     { cle: 'musique', nom: 'Musique', icone: '🎵', sets: ['musique'] }
   ];
+
+  // ❖ 13/12/2026 : accueil plus soigné — matières regroupées, icônes en traits (sobres), pastille de couleur par groupe.
+  var GROUPES = [
+    { cle: 'sciences', nom: 'Sciences', matieres: ['maths', 'physique', 'svt'] },
+    { cle: 'humanites', nom: 'Lettres et humanités', matieres: ['francais', 'histoire', 'geographie', 'philosophie', 'edhc'] },
+    { cle: 'langues', nom: 'Langues vivantes', matieres: ['anglais', 'espagnol', 'allemand'] },
+    { cle: 'arts', nom: 'Arts et numérique', matieres: ['arts', 'musique', 'tice'] }
+  ];
+  var TRAITS = {
+    maths: 'M4 20V4l16 16H4zM4 9h3M4 13h4M9 20v-3M13 20v-2',
+    physique: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8',
+    svt: 'M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19c2-4 5-7 9-9',
+    histoire: 'M3 9l9-5 9 5M5 9v9M9 9v9M15 9v9M19 9v9M3 20h18',
+    geographie: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    francais: 'M4 5a2 2 0 0 1 2-2h6v16H6a2 2 0 0 0-2 2V5zM20 5a2 2 0 0 0-2-2h-6v16h6a2 2 0 0 1 2 2V5z',
+    philosophie: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z',
+    edhc: 'M12 4v16M6 20h12M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z',
+    tice: 'M5 6h14v10H5zM2 19h20',
+    arts: 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.5-1.3.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01',
+    musique: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
+  };
+  var MONOGRAMMES = { anglais: 'EN', espagnol: 'ES', allemand: 'DE' };
+  function groupeDe(cle) { for (var i = 0; i < GROUPES.length; i++) if (GROUPES[i].matieres.indexOf(cle) >= 0) return GROUPES[i].cle; return 'sciences'; }
+  function badge(cle) {
+    var g = groupeDe(cle), contenu = MONOGRAMMES[cle]
+      ? '<span class="f-mono">' + MONOGRAMMES[cle] + '</span>'
+      : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + TRAITS[cle] + '"/></svg>';
+    return '<span class="f-badge g-' + g + '" aria-hidden="true">' + contenu + '</span>';
+  }
+
   var NIVEAUX = [
     ['6e', '6ème'], ['5e', '5ème'], ['4e', '4ème'], ['3e', '3ème'],
     ['2nde', 'Seconde'], ['1ere', 'Première'], ['terminale', 'Terminale']
@@ -103,6 +133,7 @@
   }
 
   function afficherChemin() {
+    chemin.style.display = etat.matiere ? '' : 'none';
     var h = '<a href="#" data-aller="">Matières</a>';
     if (etat.matiere) h += ' › <a href="#" data-aller="' + etat.matiere + '">' + esc(nomMatiere(etat.matiere).nom) + '</a>';
     if (etat.niveau) h += ' › <a href="#" data-aller="' + etat.matiere + '/' + etat.niveau + '">' + esc(nomNiveau(etat.niveau)) + '</a>';
@@ -113,15 +144,18 @@
   function afficher() {
     afficherChemin();
     if (!etat.matiere) {
-      zone.innerHTML = '<div class="f-grille">' + MATIERES.map(function (m) {
-        var n = imagesDe(m.cle, '').length;
-        return '<button type="button" class="f-choix" data-matiere="' + m.cle + '"' + (n ? '' : ' disabled') + '><span aria-hidden="true" style="font-size:1.5rem">' + m.icone + '</span>' +
-          esc(m.nom) + '<small>' + (n ? n + ' schéma' + (n > 1 ? 's' : '') : 'bientôt') + '</small></button>';
-      }).join('') + '</div>';
+      zone.innerHTML = GROUPES.map(function (g) {
+        return '<h2 class="f-groupe g-' + g.cle + '">' + g.nom + '</h2><div class="f-grille f-grille-mat">' + g.matieres.map(function (cle) {
+          var m = nomMatiere(cle); if (!m) return '';
+          var n = imagesDe(m.cle, '').length;
+          return '<button type="button" class="f-matiere" data-matiere="' + m.cle + '"' + (n ? '' : ' disabled') + '>' + badge(m.cle) +
+            '<span class="f-matiere-txt"><span class="f-matiere-nom">' + esc(m.nom) + '</span><small>' + (n ? n + ' schéma' + (n > 1 ? 's' : '') : 'bientôt') + '</small></span><span class="f-fleche" aria-hidden="true">›</span></button>';
+        }).join('') + '</div>';
+      }).join('');
       return;
     }
     if (!etat.niveau) {
-      zone.innerHTML = '<h2>' + esc(nomMatiere(etat.matiere).nom) + ' — quel niveau ?</h2><div class="f-grille">' + NIVEAUX.map(function (n) {
+      zone.innerHTML = '<h2 class="f-titre-mat">' + badge(etat.matiere) + '<span>' + esc(nomMatiere(etat.matiere).nom) + ' — quel niveau ?</span></h2><div class="f-grille">' + NIVEAUX.map(function (n) {
         var k = imagesDe(etat.matiere, n[0]).length;
         return '<button type="button" class="f-choix" data-niveau="' + n[0] + '"' + (k ? '' : ' disabled') + '>' + n[1] +
           '<small>' + (k ? k + ' schéma' + (k > 1 ? 's' : '') : 'bientôt disponible') + '</small></button>';

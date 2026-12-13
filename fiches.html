@@ -67,6 +67,31 @@
     body.f-impression .f-boite { position: static; display: flex; background: #fff; }
     body.f-impression .f-boite .f-actions, body.f-impression .f-boite p { display: none; }
   }
+
+  /* 13/12/2026 : accueil plus soigné (groupes, icônes en traits, cartes horizontales) */
+  :root { --g-sci: #1D5FA8; --g-sci-f: #E3EEF9; --g-hum: #9A5A14; --g-hum-f: #FBEBD3; --g-lan: #6B3E96; --g-lan-f: #EFE5F6; --g-art: #1C7A60; --g-art-f: #DDF1EA; }
+  :root[data-theme="dark"] { --g-sci: #8DB9F0; --g-sci-f: #1F3550; --g-hum: #F0C68C; --g-hum-f: #46341F; --g-lan: #CFB1EC; --g-lan-f: #38274A; --g-art: #8FD7BF; --g-art-f: #1F403A; }
+  .f-groupe { display: flex; align-items: center; gap: 10px; margin: 26px 0 0; font-size: 1.02rem; }
+  .f-groupe:first-child { margin-top: 18px; }
+  .f-groupe::after { content: ""; flex: 1; height: 1px; background: var(--bord); }
+  .f-groupe::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: currentColor; }
+  .f-groupe.g-sciences { color: var(--g-sci); } .f-groupe.g-humanites { color: var(--g-hum); } .f-groupe.g-langues { color: var(--g-lan); } .f-groupe.g-arts { color: var(--g-art); }
+  .f-grille-mat { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+  .f-matiere { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 14px; background: var(--option); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .f-matiere:hover, .f-matiere:focus-visible { border-color: var(--primaire); outline: none; transform: translateY(-2px); box-shadow: 0 6px 16px -8px rgba(30,41,59,.35); }
+  .f-matiere[disabled] { opacity: .5; cursor: default; transform: none; box-shadow: none; }
+  .f-matiere-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .f-matiere-nom { font-weight: 700; line-height: 1.25; }
+  .f-matiere small { color: var(--doux); font-size: .8rem; }
+  .f-fleche { font-size: 1.4rem; color: var(--doux); line-height: 1; }
+  .f-badge { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .f-badge.g-sciences { background: var(--g-sci-f); color: var(--g-sci); } .f-badge.g-humanites { background: var(--g-hum-f); color: var(--g-hum); }
+  .f-badge.g-langues { background: var(--g-lan-f); color: var(--g-lan); } .f-badge.g-arts { background: var(--g-art-f); color: var(--g-art); }
+  .f-mono { font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
+  .f-titre-mat { display: flex; align-items: center; gap: 12px; }
+  .f-chemin:empty { display: none; }
+  @media (max-width: 520px) { .f-grille-mat { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .f-matiere { transition: none; } .f-matiere:hover { transform: none; } }
   .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; width: fit-content; }
 </style>
 </head>
@@ -102,7 +127,7 @@
     <button type="button" class="btn btn-sec" id="f-fermer" style="background:#fff;">Fermer</button>
   </div>
 </div>
-<script src="fiches.js?v=5"></script>
+<script src="fiches.js?v=6"></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>
