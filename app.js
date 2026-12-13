@@ -6815,6 +6815,7 @@ async function sendTeacherMessage(outil, contexteJoint) {
                 outil: outil,
                 matricule: sceau,
                 device_id: obtenirDeviceId(),
+                recherche_web: (outil === 'cabinet' && !!(document.getElementById('cabinet-recherche-web') || {}).checked),
                 fichier_id: (imageJointeTeacher && imageJointeTeacher.id) || "",
                 fichier_type: (imageJointeTeacher && imageJointeTeacher.type) || "image"
             })
