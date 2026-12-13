@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var API = 'https://api.edukatchat.org/api/bibliotheque';
-  var etat = { sceau: '', fiches: [], courante: null };
+  var etat = { sceau: '', fiches: [], courante: null, onglet: '' };
   var NOMS_OUTILS = { atelier: 'Atelier des Évaluations', forge: 'Forge des Leçons', cabinet: 'Cabinet d’Étude', forge_primaire: 'Forge (primaire)', cabinet_primaire: 'Cabinet (primaire)' };
 
   var NOMS_OUTILS_COURTS = { atelier: 'l’Atelier des Évaluations', forge: 'la Forge des Leçons', cabinet: 'le Cabinet d’Étude', forge_primaire: 'la Forge (primaire)', cabinet_primaire: 'le Cabinet (primaire)' };
@@ -15,7 +15,7 @@
     return e;
   }
   function ecran(nom) {
-    ['chargement', 'erreur', 'liste', 'fiche'].forEach(function (n) { $('ecran-' + n).classList.toggle('cache', n !== nom); });
+    ['chargement', 'erreur', 'liste', 'fiche', 'titres'].forEach(function (n) { $('ecran-' + n).classList.toggle('cache', n !== nom); });
     window.scrollTo(0, 0);
     suivreEcran(nom);
   }
@@ -142,35 +142,109 @@
   }
 
   /* ---------- Liste ---------- */
+  var ONGLETS = [{ id: '', nom: 'Toutes' }, { id: 'forge', nom: 'Leçons' }, { id: 'atelier', nom: 'Évaluations' }, { id: 'cabinet', nom: 'Conseils' }];
+  var TYPE_COURT = { forge: 'Leçon', forge_primaire: 'Leçon', atelier: 'Évaluation', cabinet: 'Conseil', cabinet_primaire: 'Conseil' };
+  var MATIERES = ['Français', 'Mathématiques', 'Anglais', 'Espagnol', 'Allemand', 'Histoire-Géographie', 'SVT', 'Physique-Chimie', 'Philosophie', 'EDHC', 'Éducation musicale', 'Arts plastiques', 'Informatique', 'EPS'];
+  function groupe(f) { return f.outil === 'forge_primaire' ? 'forge' : (f.outil === 'cabinet_primaire' ? 'cabinet' : f.outil); }
+  function normaliser(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function matiereDe(f) {
     if (f.matiere) return f.matiere;
+    // Matière déduite du début du titre, seulement si c'est une vraie matière (jamais un nom ou un mot au hasard).
     var t = (f.titre || '').split(' — ')[0].trim();
     if (!t || t.length > 40) return '';
-    t = t.toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1);
+    var cle = normaliser(t).replace(/^(fiche|evaluation|cours)( de| d')?\s*/, '').trim();
+    for (var i = 0; i < MATIERES.length; i++) { if (cle === normaliser(MATIERES[i])) return MATIERES[i]; }
+    return '';
+  }
+  function lireEpingles() { try { return JSON.parse(localStorage.getItem('eduka_biblio_epingles') || '[]') || []; } catch (e) { return []; } }
+  function ecrireEpingles(l) { try { localStorage.setItem('eduka_biblio_epingles', JSON.stringify(l)); } catch (e) { /* sans conséquence */ } }
+  function remplirSelect(id, tousLibelle, valeurs) {
+    var sel = $(id), courant = sel.value;
+    sel.textContent = ''; var o0 = el('option', '', tousLibelle); o0.value = ''; sel.appendChild(o0);
+    valeurs.forEach(function (v) { var o = el('option', '', v); o.value = v; sel.appendChild(o); });
+    sel.value = valeurs.indexOf(courant) >= 0 ? courant : '';
   }
   function remplirFiltre() {
-    var sel = $('filtre-matiere'), courant = sel.value, vues = {};
-    sel.textContent = ''; sel.appendChild(el('option', '', 'Toutes les matières')).value = '';
-    etat.fiches.forEach(function (f) { var m = matiereDe(f); if (m && !vues[m]) { vues[m] = 1; var o = el('option', '', m); o.value = m; sel.appendChild(o); } });
-    sel.value = vues[courant] ? courant : '';
+    var mats = {}, cls = {};
+    etat.fiches.forEach(function (f) { var m = matiereDe(f); if (m) mats[m] = 1; if (f.classe) cls[f.classe] = 1; });
+    remplirSelect('filtre-matiere', 'Matière', Object.keys(mats).sort(function (x, y) { return x.localeCompare(y, 'fr'); }));
+    remplirSelect('filtre-classe', 'Classe', Object.keys(cls).sort(function (x, y) { return x.localeCompare(y, 'fr', { numeric: true }); }));
+  }
+  function dessinerOnglets() {
+    var conteneur = $('bib-onglets'); conteneur.textContent = '';
+    ONGLETS.forEach(function (o) {
+      var n = etat.fiches.filter(function (f) { return !o.id || groupe(f) === o.id; }).length;
+      var b = el('button', 'bib-onglet ok-demo'); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(etat.onglet === o.id));
+      b.appendChild(document.createTextNode(o.nom)); b.appendChild(el('small', '', '(' + n + ')'));
+      b.addEventListener('click', function () { etat.onglet = o.id; afficherListe(); });
+      conteneur.appendChild(b);
+    });
+  }
+  function reperDate(f) {
+    var d = new Date(String(f.cree_le || '').slice(0, 10) + 'T12:00:00'); if (isNaN(d.getTime())) return 'Plus ancien';
+    var jours = Math.floor((Date.now() - d.getTime()) / 86400000);
+    if (jours <= 0) return 'Aujourd’hui';
+    if (jours <= 7) return 'Cette semaine';
+    if (jours <= 31) return 'Ce mois-ci';
+    return 'Plus ancien';
+  }
+  function ligneFiche(f, epingles) {
+    var li = el('li', 'bib-ligne');
+    var ouvrir = el('button', 'bib-ouvrir'); ouvrir.type = 'button';
+    ouvrir.appendChild(el('div', 'bib-nom', f.titre));
+    var p = el('div', 'bib-pastilles');
+    p.appendChild(el('span', 'bib-pastille type-' + groupe(f), TYPE_COURT[f.outil] || f.outil));
+    var m = matiereDe(f); if (m) p.appendChild(el('span', 'bib-pastille', m));
+    if (f.classe) p.appendChild(el('span', 'bib-pastille', f.classe));
+    p.appendChild(el('span', 'bib-date', dateCourte(f.cree_le)));
+    ouvrir.appendChild(p);
+    ouvrir.classList.add('ok-demo');
+    ouvrir.addEventListener('click', function () { ouvrirFiche(f.id); });
+    li.appendChild(ouvrir);
+    var epingle = epingles.indexOf(String(f.id)) >= 0;
+    var e = el('button', 'bib-etoile ok-demo', epingle ? '★' : '☆'); e.type = 'button';
+    e.setAttribute('aria-pressed', String(epingle)); e.title = epingle ? 'Ne plus garder en tête de liste' : 'Garder en tête de liste';
+    e.setAttribute('aria-label', e.title);
+    e.addEventListener('click', function () {
+      var l = lireEpingles().map(String), i = l.indexOf(String(f.id));
+      if (i >= 0) l.splice(i, 1); else l.push(String(f.id));
+      ecrireEpingles(l); afficherListe();
+    });
+    li.appendChild(e);
+    return li;
   }
   function afficherListe() {
-    var filtre = $('filtre-matiere').value, ul = $('liste-fiches');
-    ul.textContent = '';
-    var visibles = etat.fiches.filter(function (f) { return !filtre || matiereDe(f) === filtre; });
+    var mat = $('filtre-matiere').value, cl = $('filtre-classe').value, q = normaliser($('recherche').value.trim());
+    var conteneur = $('liste-fiches'); conteneur.textContent = '';
+    var epingles = lireEpingles().map(String);
     $('liste-vide').classList.toggle('cache', etat.fiches.length > 0);
-    visibles.forEach(function (f) {
-      var li = el('li', 'tache');
-      var corps = el('div', 'tache-corps');
-      corps.appendChild(el('div', 'tache-nom', f.titre));
-      var infos = [NOMS_OUTILS[f.outil] || f.outil, matiereDe(f), f.classe, dateCourte(f.cree_le)].filter(Boolean).join(' · ');
-      corps.appendChild(el('div', 'tache-info', infos));
-      li.appendChild(corps);
-      var b = el('button', 'btn-petit ok-demo', 'Ouvrir'); b.type = 'button';
-      b.addEventListener('click', function () { ouvrirFiche(f.id); });
-      li.appendChild(b); ul.appendChild(li);
+    $('bib-onglets').classList.toggle('cache', etat.fiches.length === 0);
+    dessinerOnglets();
+    var visibles = etat.fiches.filter(function (f) {
+      if (etat.onglet && groupe(f) !== etat.onglet) return false;
+      if (mat && matiereDe(f) !== mat) return false;
+      if (cl && f.classe !== cl) return false;
+      if (q && normaliser([f.titre, matiereDe(f), f.classe, TYPE_COURT[f.outil]].join(' ')).indexOf(q) < 0) return false;
+      return true;
     });
-    $('liste-compteur').textContent = etat.fiches.length ? (etat.fiches.length + ' fiche(s) enregistrée(s) sur ' + etat.maximum + ' possibles.') : '';
+    $('liste-aucune').classList.toggle('cache', !(etat.fiches.length > 0 && visibles.length === 0));
+    // Repères : « À garder » (étoiles), puis par date de création.
+    var sections = [], index = {};
+    function ajouter(nom, f) { if (!index[nom]) { index[nom] = []; sections.push(nom); } index[nom].push(f); }
+    visibles.forEach(function (f) { ajouter(epingles.indexOf(String(f.id)) >= 0 ? '★ À garder' : reperDate(f), f); });
+    var ordre = ['★ À garder', 'Aujourd’hui', 'Cette semaine', 'Ce mois-ci', 'Plus ancien'];
+    sections.sort(function (a, b) { return ordre.indexOf(a) - ordre.indexOf(b); });
+    sections.forEach(function (nom) {
+      conteneur.appendChild(el('h2', 'bib-repere', nom + ' (' + index[nom].length + ')'));
+      var ul = el('ul', 'bib-liste');
+      index[nom].forEach(function (f) { ul.appendChild(ligneFiche(f, epingles)); });
+      conteneur.appendChild(ul);
+    });
+    var faibles = etat.fiches.filter(function (f) { return f.titre_propose; });
+    $('bandeau-titres').classList.toggle('cache', etat.apercu || faibles.length === 0);
+    $('bandeau-titres-texte').textContent = faibles.length + (faibles.length > 1 ? ' fiches ont un titre peu clair.' : ' fiche a un titre peu clair.');
+    $('liste-compteur').textContent = etat.fiches.length ? (visibles.length + ' fiche(s) affichée(s) · ' + etat.fiches.length + ' enregistrée(s) sur ' + etat.maximum + ' possibles.') : '';
     ecran('liste');
   }
   function chargerListe() {
@@ -181,6 +255,43 @@
       etat.fiches = res.donnees.fiches || []; etat.maximum = res.donnees.maximum || 150;
       remplirFiltre(); afficherListe();
     });
+  }
+
+  /* ---------- Titres proposés (13/12/2026) ---------- */
+  function ouvrirTitres() {
+    var zone = $('titres-liste'); zone.textContent = ''; $('titres-msg').textContent = '';
+    etat.fiches.filter(function (f) { return f.titre_propose; }).forEach(function (f) {
+      var ligne = el('div', 'bib-titre-ligne');
+      var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.setAttribute('aria-label', 'Appliquer ce titre');
+      ligne.appendChild(cb);
+      var d = el('div');
+      d.appendChild(el('div', 'ancien', f.titre));
+      if (f.titre_ressemble_nom) d.appendChild(el('div', 'bib-alerte-nom', 'Ce titre ressemble à un nom de personne : mieux vaut le remplacer.'));
+      var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 120; inp.value = f.titre_propose;
+      d.appendChild(inp); ligne.appendChild(d);
+      ligne._f = f; ligne._cb = cb; ligne._inp = inp;
+      zone.appendChild(ligne);
+    });
+    ecran('titres');
+  }
+  function appliquerTitres() {
+    var lignes = Array.prototype.slice.call($('titres-liste').children).filter(function (l) { return l._cb.checked && l._inp.value.trim(); });
+    if (!lignes.length) { $('titres-msg').textContent = 'Rien à appliquer.'; return; }
+    $('btn-titres-appliquer').disabled = true; $('titres-msg').textContent = 'Enregistrement…';
+    var faits = 0, echecs = 0;
+    (function suite(i) {
+      if (i >= lignes.length) {
+        $('btn-titres-appliquer').disabled = false;
+        if (echecs) { $('titres-msg').textContent = faits + ' titre(s) corrigé(s), ' + echecs + ' échec(s). Réessayez.'; }
+        chargerListe();
+        return;
+      }
+      var f = lignes[i]._f;
+      appel('/renommer', { id: f.id, titre: lignes[i]._inp.value.trim(), matiere: f.matiere || '', classe: f.classe || '' }).then(function (res) {
+        if (res.ok) faits++; else echecs++;
+        suite(i + 1);
+      });
+    })(0);
   }
 
   /* ---------- Fiche ---------- */
@@ -250,7 +361,7 @@
   }
   function griserDemo() {
     if (!etat.apercu) return;
-    var gardes = { 'btn-retour-liste': 1, 'filtre-matiere': 1 };
+    var gardes = { 'btn-retour-liste': 1, 'filtre-matiere': 1, 'filtre-classe': 1, 'recherche': 1 };
     var champs = document.querySelectorAll('main button, main input, main textarea, main select');
     Array.prototype.forEach.call(champs, function (e) {
       if (gardes[e.id] || e.classList.contains('ok-demo')) return;
@@ -267,6 +378,11 @@
     etat.apercu = !etat.sceau;
     if (etat.apercu) bandeauDemo();
     $('filtre-matiere').addEventListener('change', afficherListe);
+    $('filtre-classe').addEventListener('change', afficherListe);
+    $('recherche').addEventListener('input', afficherListe);
+    $('btn-proposer').addEventListener('click', ouvrirTitres);
+    $('btn-titres-retour').addEventListener('click', chargerListe);
+    $('btn-titres-appliquer').addEventListener('click', appliquerTitres);
     $('btn-retour-liste').addEventListener('click', chargerListe);
     $('btn-copier').addEventListener('click', copier);
     $('btn-reutiliser').addEventListener('click', function () { if (etat.courante) location.href = 'index.html?reutiliser=' + encodeURIComponent(etat.courante.id); });
