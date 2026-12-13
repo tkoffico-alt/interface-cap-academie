@@ -2125,6 +2125,9 @@
                         <button class="btn-attachment btn-icone-outil btn-icone-neutre" onclick="declencherJoindreImage('cabinet-chat-history', 'cabinet')" title="Joindre une photo (JPG/PNG uniquement, bien éclairée et à plat)">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
                         </button>
+                        <button class="btn-attachment btn-icone-outil btn-icone-neutre" id="btn-micro-cabinet" onclick="toggleEnregistrementVocal('cabinet')" title="Dicter ma demande à l'oral" aria-label="Dicter ma demande à l'oral">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
+                        </button>
                         <input type="text" id="cabinet-user-input" placeholder="Ex: Comment introduire les équations du second degré ?" onkeypress="handleTeacherKeyPress(event, 'cabinet')">
                         <button class="btn-envoyer-icon" onclick="sendTeacherMessage('cabinet')" title="Envoyer">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px; transform: translateX(-1px);">
@@ -2225,7 +2228,7 @@
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
     <script src="symboles.js?v=3"></script>
-    <script src="app.js?v=4.16"></script>
+    <script src="app.js?v=4.17"></script>
     <script src="installer.js?v=1" defer></script>
     <script>
     // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant

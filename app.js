@@ -6235,7 +6235,9 @@ function obtenirDeviceId() {
 // d'enregistrement, seuls les identifiants de bouton/champ diffèrent.
 const CIBLES_MICRO = {
     sas: { bouton: 'btn-micro-sas', champ: 'sas-user-input' },
-    arene: { bouton: 'btn-micro-arene', champ: 'arene-user-input' }
+    arene: { bouton: 'btn-micro-arene', champ: 'arene-user-input' },
+    // ❖ 13/12/2026 : le Cabinet de l'enseignant (dicter une demande plutôt que la taper)
+    cabinet: { bouton: 'btn-micro-cabinet', champ: 'cabinet-user-input' }
 };
 
 let mediaRecorderVocal = null;
@@ -6296,10 +6298,11 @@ async function toggleEnregistrementVocal(cible) {
     } else {
         mediaRecorderVocal.stop();
         enregistrementVocalEnCours = false;
-        bouton.style.backgroundColor = '#8B5CF6';
-        bouton.style.boxShadow = '0 0 0 3px rgba(139,92,246,0.35)';
+        // Cabinet enseignant : on rend au bouton son style d'origine (palette Terre cuite), pas le violet des élèves.
+        bouton.style.backgroundColor = (cible === 'cabinet') ? '' : '#8B5CF6';
+        bouton.style.boxShadow = (cible === 'cabinet') ? '' : '0 0 0 3px rgba(139,92,246,0.35)';
         bouton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>';
-        bouton.title = (cible === 'arene') ? "Parler au lieu d'écrire" : "Poser ma question à l'oral";
+        bouton.title = (cible === 'arene') ? "Parler au lieu d'écrire" : (cible === 'cabinet') ? "Dicter ma demande à l'oral" : "Poser ma question à l'oral";
     }
 }
 
@@ -6343,7 +6346,7 @@ async function envoyerVocalPourTranscription(cible) {
         inputField.focus();
     }
     if (envoyerMaintenant) {
-        if (cible === 'arene') sendAreneMessage(); else sendSasMessage();
+        if (cible === 'arene') sendAreneMessage(); else if (cible === 'cabinet') sendTeacherMessage('cabinet'); else sendSasMessage();
     }
 }
 
@@ -6754,6 +6757,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 async function sendTeacherMessage(outil, contexteJoint) {
+    if (outil === 'cabinet' && envoiPendantMicro('cabinet')) return;
     const inputField = document.getElementById(`${outil}-user-input`);
     const button = inputField.nextElementSibling;
     const message = inputField.value.trim();
