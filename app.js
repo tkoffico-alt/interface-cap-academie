@@ -9417,3 +9417,18 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     document.addEventListener('DOMContentLoaded', function () { try { majInvitationEdt(); } catch (e) {} });
 })();
+
+// ❖ 13/12/2026 : le badge « Nouveau » du menu ne dure que quelques jours. Chaque badge porte la date d'apparition
+// de sa fonction (data-depuis="AAAA-MM-JJ") ; au-delà de DUREE_BADGE_NOUVEAU_JOURS jours il disparaît.
+// Pour annoncer une nouvelle fonction : ajouter le badge avec la date du jour, rien d'autre à faire.
+const DUREE_BADGE_NOUVEAU_JOURS = 7;
+function retirerBadgesNouveauAnciens() {
+    try {
+        document.querySelectorAll('.badge-nouveau[data-depuis]').forEach(function (b) {
+            const d = new Date(b.getAttribute('data-depuis') + 'T00:00:00');
+            if (!isNaN(d.getTime()) && (Date.now() - d.getTime()) / 86400000 > DUREE_BADGE_NOUVEAU_JOURS) b.remove();
+        });
+    } catch (e) { /* jamais bloquant */ }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retirerBadgesNouveauAnciens);
+else retirerBadgesNouveauAnciens();
