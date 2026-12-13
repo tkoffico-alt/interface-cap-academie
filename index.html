@@ -1805,6 +1805,7 @@
                     <div class="menu-nav-separateur"></div>
                     <a class="menu-nav-item" id="menu-nav-aide" href="https://wa.me/2250142674315?text=Bonjour%2C%20j%27ai%20besoin%20d%27aide%20sur%20EdukaTchat%20%3A%20" target="_blank" rel="noopener" style="display: block; text-decoration: none;">🆘 Besoin d'aide ?</a>
                     <button class="menu-nav-item" id="menu-nav-avis" onclick="donnerAvisWhatsApp()">💬 Donner mon avis</button>
+                    <button class="menu-nav-item js-installer-app" id="menu-nav-installer" onclick="installerApplication()">📲 Installer l'application</button>
                     <div id="menu-nav-deconnexion-bloc" style="display: none;">
                         <div class="menu-nav-separateur sep-interne"></div>
                         <button class="menu-nav-item" id="menu-nav-deconnexion" onclick="demanderDeconnexion()">🚪 Se déconnecter</button>
@@ -2220,7 +2221,8 @@
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
     <script src="symboles.js?v=3"></script>
-    <script src="app.js?v=4.15"></script>
+    <script src="app.js?v=4.16"></script>
+    <script src="installer.js?v=1" defer></script>
     <script>
     // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant
     document.addEventListener('DOMContentLoaded', function () {
@@ -2249,6 +2251,10 @@
             <span style="display: inline-block; margin: 0 10px;">
                 📞 <a href="https://wa.me/2250142674315" style="color: #10B981; text-decoration: none; font-weight: 500;" target="_blank">WhatsApp Support</a>
             </span>
+        </div>
+        <!-- ❖ 13/12/2026 : installation sur l'écran d'accueil (voir installer.js) ; masqué si l'application est déjà installée -->
+        <div style="margin-bottom: 15px;">
+            <button type="button" class="js-installer-app" onclick="installerApplication()" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #fbbf24; background: rgba(251, 191, 36, 0.12); color: #fbbf24; font: inherit; font-weight: 700; cursor: pointer;">📲 Installer l'application</button>
         </div>
         <!-- Le Sceau et les Lois -->
         © 2026 EdukaTchat™. Tous droits réservés.<br>

@@ -8123,10 +8123,22 @@ const CLE_BANNIERE_PWA_MASQUEE = 'eduka_banniere_pwa_masquee';
 window.addEventListener('beforeinstallprompt', (evenement) => {
     evenement.preventDefault();
     evenementInstallationDiffere = evenement;
-    if (localStorage.getItem(CLE_BANNIERE_PWA_MASQUEE)) return;
+    if (bannierePWAMasquee()) return;
     const banniere = document.getElementById('pwa-install-banner');
     if (banniere) banniere.classList.add('active');
 });
+
+// ❖ 13/12/2026 : « Plus tard » (✕) ne masque la bannière que 7 jours (avant : pour toujours) ; une application déjà installée la masque définitivement.
+// Le bouton « Installer l'application » (menu ☰ et pied de page, voir installer.js) reste disponible dans tous les cas.
+function bannierePWAMasquee() {
+    try {
+        const v = localStorage.getItem(CLE_BANNIERE_PWA_MASQUEE);
+        if (!v) return false;
+        if (v === 'installe') return true;
+        const t = Number(v);
+        return !isNaN(t) && t > 1000 && (Date.now() - t) < 7 * 24 * 3600 * 1000;
+    } catch (e) { return false; }
+}
 
 async function installerPWA() {
     const banniere = document.getElementById('pwa-install-banner');
@@ -8143,14 +8155,14 @@ async function installerPWA() {
 function fermerBanniereInstallationPWA() {
     const banniere = document.getElementById('pwa-install-banner');
     if (banniere) banniere.classList.remove('active');
-    // ❖ Un refus explicite ne doit pas être réimposé à chaque visite.
-    localStorage.setItem(CLE_BANNIERE_PWA_MASQUEE, '1');
+    // ❖ Un refus explicite ne doit pas être réimposé à chaque visite (retour au bout de 7 jours).
+    localStorage.setItem(CLE_BANNIERE_PWA_MASQUEE, String(Date.now()));
 }
 
 window.addEventListener('appinstalled', () => {
     const banniere = document.getElementById('pwa-install-banner');
     if (banniere) banniere.classList.remove('active');
-    localStorage.setItem(CLE_BANNIERE_PWA_MASQUEE, '1');
+    localStorage.setItem(CLE_BANNIERE_PWA_MASQUEE, 'installe');
 });
 
 
