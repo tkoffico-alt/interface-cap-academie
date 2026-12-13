@@ -2120,6 +2120,7 @@
                         <button type="button" class="btn-suggestion sug-principal" data-outil="cabinet" data-prefill="Situation-problème — Classe : … ; Ce qui s'est passé : … ; Ce que j'ai déjà essayé : …">💡 Une situation-problème</button>
                         <button type="button" class="btn-suggestion sug-outil" data-outil="cabinet" data-message="Donne-moi un conseil pédagogique pour un point du programme que je maîtrise moins.">🧑‍🏫 Conseil pédagogique</button>
                         <button type="button" class="btn-suggestion sug-ambre" data-outil="cabinet" data-prefill="Difficulté récurrente — Classe : … ; Matière : … ; Ce que je constate chez les élèves : …">📊 Analyser une difficulté</button>
+                        <button type="button" class="btn-suggestion sug-outil" data-outil="cabinet" data-recherche-web="1" data-prefill="Je cherche des informations sur : …">🌐 Chercher sur le web</button>
                     </div>
                     <div class="chat-input-wrapper">
                         <button class="btn-attachment btn-icone-outil btn-icone-neutre" onclick="declencherJoindreImage('cabinet-chat-history', 'cabinet')" title="Joindre une photo (JPG/PNG uniquement, bien éclairée et à plat)">
@@ -2137,7 +2138,7 @@
                     </div>
                     <label class="cabinet-web-option" style="display:flex;align-items:center;gap:8px;margin:8px 4px 0;font-size:0.85rem;color:inherit;opacity:.85;cursor:pointer;">
                         <input type="checkbox" id="cabinet-recherche-web" style="width:16px;height:16px;cursor:pointer;">
-                        <span>🌐 Rechercher sur le web (sites de confiance : Wikipédia, Vikidia, Lumni, Eduscol…)</span>
+                        <span>🌐 Rechercher sur le web pour cette question (sites de confiance : Wikipédia, Vikidia, Lumni, Eduscol…). À recocher à chaque fois.</span>
                     </label>
                 </div>
             </div>
@@ -2232,7 +2233,7 @@
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
     <script src="symboles.js?v=3"></script>
-    <script src="app.js?v=4.18"></script>
+    <script src="app.js?v=4.19"></script>
     <script src="installer.js?v=1" defer></script>
     <script>
     // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant

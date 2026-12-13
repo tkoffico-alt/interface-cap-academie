@@ -52,6 +52,7 @@ document.addEventListener('click', function (evenement) {
             if (outil === 'sas') sasPremierEchangeEnAttente = false;
             else { outilsDejaAmorces.add(outil); reinitialiserConversationEnseignant(outil); }
             cible.value = bouton.dataset.prefill;
+            if (bouton.dataset.rechercheWeb) { const cw = document.getElementById(`${outil}-recherche-web`); if (cw) cw.checked = true; }
             cible.focus();
             const i = cible.value.indexOf('…');
             try { if (i >= 0) cible.setSelectionRange(i, i + 1); } catch (e) {}
@@ -6763,6 +6764,10 @@ async function sendTeacherMessage(outil, contexteJoint) {
     const message = inputField.value.trim();
 
     if (!message) return;
+    // ❖ 13/12/2026 : la recherche web se décoche après chaque envoi (1 recherche = 1 crédit, choix volontaire)
+    const caseWeb = (outil === 'cabinet') ? document.getElementById('cabinet-recherche-web') : null;
+    const rechercheWebDemandee = !!(caseWeb && caseWeb.checked);
+    if (caseWeb) caseWeb.checked = false;
     if (reutilisationEnCours[outil]) {
         reutilisationEnCours[outil] = false;
         if (!contexteJoint) contexteJoint = derniereReponseEnseignant(outil);
@@ -6815,7 +6820,7 @@ async function sendTeacherMessage(outil, contexteJoint) {
                 outil: outil,
                 matricule: sceau,
                 device_id: obtenirDeviceId(),
-                recherche_web: (outil === 'cabinet' && !!(document.getElementById('cabinet-recherche-web') || {}).checked),
+                recherche_web: rechercheWebDemandee,
                 fichier_id: (imageJointeTeacher && imageJointeTeacher.id) || "",
                 fichier_type: (imageJointeTeacher && imageJointeTeacher.type) || "image"
             })
