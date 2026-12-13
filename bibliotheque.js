@@ -145,6 +145,8 @@
   var ONGLETS = [{ id: '', nom: 'Toutes' }, { id: 'forge', nom: 'Leçons' }, { id: 'atelier', nom: 'Évaluations' }, { id: 'cabinet', nom: 'Conseils' }];
   var TYPE_COURT = { forge: 'Leçon', forge_primaire: 'Leçon', atelier: 'Évaluation', cabinet: 'Conseil', cabinet_primaire: 'Conseil' };
   var MATIERES = ['Français', 'Mathématiques', 'Anglais', 'Espagnol', 'Allemand', 'Histoire-Géographie', 'SVT', 'Physique-Chimie', 'Philosophie', 'EDHC', 'Éducation musicale', 'Arts plastiques', 'Informatique', 'EPS'];
+  var TEINTES = { 'francais': 3, 'mathematiques': 0, 'svt': 5, 'physique-chimie': 2, 'histoire-geographie': 7, 'anglais': 6, 'philosophie': 1, 'arts plastiques': 4 };
+  function teinte(m) { var s = normaliser(m), n = 0; if (TEINTES[s] !== undefined) return TEINTES[s]; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 997; return n % 8; }
   function groupe(f) { return f.outil === 'forge_primaire' ? 'forge' : (f.outil === 'cabinet_primaire' ? 'cabinet' : f.outil); }
   function normaliser(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function matiereDe(f) {
@@ -174,7 +176,7 @@
     var conteneur = $('bib-onglets'); conteneur.textContent = '';
     ONGLETS.forEach(function (o) {
       var n = etat.fiches.filter(function (f) { return !o.id || groupe(f) === o.id; }).length;
-      var b = el('button', 'bib-onglet ok-demo'); b.type = 'button'; b.setAttribute('role', 'tab');
+      var b = el('button', 'bib-onglet ok-demo' + (o.id ? ' o-' + o.id : '')); b.type = 'button'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(etat.onglet === o.id));
       b.appendChild(document.createTextNode(o.nom)); b.appendChild(el('small', '', '(' + n + ')'));
       b.addEventListener('click', function () { etat.onglet = o.id; afficherListe(); });
@@ -190,13 +192,13 @@
     return 'Plus ancien';
   }
   function ligneFiche(f, epingles) {
-    var li = el('li', 'bib-ligne');
+    var li = el('li', 'bib-ligne type-' + groupe(f));
     var ouvrir = el('button', 'bib-ouvrir'); ouvrir.type = 'button';
     ouvrir.appendChild(el('div', 'bib-nom', f.titre));
     var p = el('div', 'bib-pastilles');
     p.appendChild(el('span', 'bib-pastille type-' + groupe(f), TYPE_COURT[f.outil] || f.outil));
-    var m = matiereDe(f); if (m) p.appendChild(el('span', 'bib-pastille', m));
-    if (f.classe) p.appendChild(el('span', 'bib-pastille', f.classe));
+    var m = matiereDe(f); if (m) p.appendChild(el('span', 'bib-pastille m' + teinte(m), m));
+    if (f.classe) p.appendChild(el('span', 'bib-pastille classe', f.classe));
     p.appendChild(el('span', 'bib-date', dateCourte(f.cree_le)));
     ouvrir.appendChild(p);
     ouvrir.classList.add('ok-demo');
@@ -236,7 +238,7 @@
     var ordre = ['★ À garder', 'Aujourd’hui', 'Cette semaine', 'Ce mois-ci', 'Plus ancien'];
     sections.sort(function (a, b) { return ordre.indexOf(a) - ordre.indexOf(b); });
     sections.forEach(function (nom) {
-      conteneur.appendChild(el('h2', 'bib-repere', nom + ' (' + index[nom].length + ')'));
+      conteneur.appendChild(el('h2', 'bib-repere ' + ({ '★ À garder': 'r-garder', 'Aujourd’hui': 'r-auj', 'Cette semaine': 'r-sem', 'Ce mois-ci': 'r-mois' }[nom] || ''), nom + ' (' + index[nom].length + ')'));
       var ul = el('ul', 'bib-liste');
       index[nom].forEach(function (f) { ul.appendChild(ligneFiche(f, epingles)); });
       conteneur.appendChild(ul);

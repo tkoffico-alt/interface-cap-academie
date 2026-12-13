@@ -62,6 +62,37 @@
   .bib-titre-ligne .ancien { text-decoration: line-through; color: var(--doux); font-size: .88rem; }
   .bib-titre-ligne input[type=text] { width: 100%; margin: 4px 0 0; }
   .bib-alerte-nom { color: #8A2F23; font-size: .8rem; font-weight: 700; }
+
+  /* 13/12/2026 (2) : un peu de couleur — liseré par type, matières colorées, onglets repérés */
+  .bib-ligne { border-left: 6px solid var(--bord); }
+  .bib-ligne.type-forge { border-left-color: #5E9A55; }
+  .bib-ligne.type-atelier { border-left-color: #C2573F; }
+  .bib-ligne.type-cabinet { border-left-color: #4F77BE; }
+  .bib-onglet::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #B9AA98; vertical-align: 1px; }
+  .bib-onglet.o-forge::before { background: #5E9A55; } .bib-onglet.o-atelier::before { background: #C2573F; } .bib-onglet.o-cabinet::before { background: #4F77BE; }
+  .bib-onglet[aria-selected="true"]::before { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  .bib-pastille.classe { background: #FBF0D3; color: #7A5A12; border-color: #EBD594; }
+  .bib-pastille.m0 { background: #E3EEF9; color: #1F4E82; border-color: #BFD5EC; }
+  .bib-pastille.m1 { background: #F1E6F6; color: #6B2F85; border-color: #DCC4E8; }
+  .bib-pastille.m2 { background: #FDE8DA; color: #93461A; border-color: #F2C9AB; }
+  .bib-pastille.m3 { background: #DDF1EC; color: #1C6B5A; border-color: #B5DDD3; }
+  .bib-pastille.m4 { background: #FBE3E8; color: #962B47; border-color: #F0BDC8; }
+  .bib-pastille.m5 { background: #EEF1D6; color: #566214; border-color: #D8DDA8; }
+  .bib-pastille.m6 { background: #E4E6F8; color: #38418F; border-color: #C5CAEC; }
+  .bib-pastille.m7 { background: #F4E7DA; color: #7A4B25; border-color: #E4CDB5; }
+  :root[data-theme="dark"] .bib-pastille.classe { background: #4A3D1B; color: #F2DC9C; border-color: #6B5A2C; }
+  :root[data-theme="dark"] .bib-pastille.m0 { background: #22364F; color: #BCD6F2; border-color: #36527A; }
+  :root[data-theme="dark"] .bib-pastille.m1 { background: #38274A; color: #E2C9F2; border-color: #55406E; }
+  :root[data-theme="dark"] .bib-pastille.m2 { background: #4B3022; color: #F6CDB0; border-color: #6D4A36; }
+  :root[data-theme="dark"] .bib-pastille.m3 { background: #1F403A; color: #BDE5DB; border-color: #34625A; }
+  :root[data-theme="dark"] .bib-pastille.m4 { background: #4A2630; color: #F5C3CE; border-color: #6B3C49; }
+  :root[data-theme="dark"] .bib-pastille.m5 { background: #3A3F1D; color: #DDE4A8; border-color: #565D31; }
+  :root[data-theme="dark"] .bib-pastille.m6 { background: #2A2F52; color: #C9CEF2; border-color: #424A7A; }
+  :root[data-theme="dark"] .bib-pastille.m7 { background: #46341F; color: #EBCFB0; border-color: #66502F; }
+  .bib-repere { display: flex; align-items: center; gap: 8px; color: var(--texte); }
+  .bib-repere::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: #B9AA98; }
+  .bib-repere.r-garder::before { background: #D9A441; } .bib-repere.r-auj::before { background: #C2573F; }
+  .bib-repere.r-sem::before { background: #5E9A55; } .bib-repere.r-mois::before { background: #4F77BE; }
 </style>
 </head>
 <body>
@@ -132,7 +163,7 @@
   <a class="retour-bas no-print" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
   <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive</footer>
 </div>
-<script src="bibliotheque.js?v=11"></script>
+<script src="bibliotheque.js?v=12"></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>
