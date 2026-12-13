@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D3FA8">
+<title>Recherche guidée pour tes exposés — EdukaTchat</title>
+<link rel="canonical" href="https://edukatchat.org/recherche.html">
+<meta name="description" content="Trouve des pages fiables et adaptées aux élèves (Vikidia, Lumni, Wikipédia) pour préparer un exposé ou une recherche. Gratuit, sans compte.">
+<link rel="icon" type="image/png" href="favicon.png">
+<script>
+(function () {
+  var sombre = false;
+  try {
+    var choix = localStorage.getItem('eduka_theme');
+    sombre = (choix === 'dark') || (!choix && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
+  if (sombre) document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
+<link rel="stylesheet" href="seance.css?v=4">
+<style>
+  :root { --s-viki: #1C7A60; --s-viki-f: #DDF1EA; --s-lumni: #6B3E96; --s-lumni-f: #EFE5F6; --s-wiki: #1D5FA8; --s-wiki-f: #E3EEF9; }
+  :root[data-theme="dark"] { --s-viki: #8FD7BF; --s-viki-f: #1F403A; --s-lumni: #CFB1EC; --s-lumni-f: #38274A; --s-wiki: #8DB9F0; --s-wiki-f: #1F3550; }
+  .r-form { display: flex; gap: 10px; margin-top: 14px; }
+  .r-form input[type="text"] { flex: 1; min-width: 0; }
+  .r-form .btn { width: auto; margin-top: 0; padding-left: 22px; padding-right: 22px; white-space: nowrap; }
+  .r-regle { margin: 10px 0 0; font-size: .86rem; }
+  .r-reste { display: inline-block; margin-top: 10px; padding: 3px 11px; border-radius: 999px; background: var(--expl-fond); color: var(--primaire); font-size: .84rem; font-weight: 700; }
+  .r-liste { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .r-piste { padding: 12px 14px; border: 1px solid var(--bord); border-radius: 12px; background: var(--option); }
+  .r-site { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; }
+  .r-site.s-vikidia { color: var(--s-viki); background: var(--s-viki-f); }
+  .r-site.s-lumni { color: var(--s-lumni); background: var(--s-lumni-f); }
+  .r-site.s-wikipedia { color: var(--s-wiki); background: var(--s-wiki-f); }
+  .r-titre { display: block; margin: 6px 0 4px; font-weight: 700; color: var(--primaire); text-decoration: none; overflow-wrap: anywhere; }
+  .r-titre:hover, .r-titre:focus-visible { text-decoration: underline; outline: none; }
+  .r-extrait { margin: 0; font-size: .92rem; color: var(--doux); }
+  .r-conseil { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--expl-fond); }
+  .r-conseil strong { display: block; margin-bottom: 4px; }
+  .r-conseil ol { margin: 6px 0 10px 20px; padding: 0; }
+  .r-conseil .btn { width: auto; margin-top: 4px; }
+  .r-msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--option); border: 1px solid var(--bord); }
+  .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; width: fit-content; }
+  @media (max-width: 520px) { .r-form { flex-direction: column; } .r-form .btn { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="entete">
+    <a class="marque" href="https://edukatchat.org/">← EdukaTchat</a>
+    <span class="doux">Recherche guidée</span>
+  </header>
+  <main aria-live="polite">
+    <section class="carte">
+      <h1>Recherche guidée pour tes exposés</h1>
+      <p class="doux">Tape ton sujet. Tu reçois des pages fiables et adaptées aux élèves : Vikidia, Lumni et Wikipédia. Gratuit, sans compte.</p>
+      <form id="r-form" class="r-form" autocomplete="off">
+        <input type="text" id="r-sujet" maxlength="80" placeholder="Exemple : les volcans" aria-label="Sujet de ta recherche" required>
+        <button type="submit" class="btn" id="r-bouton">Chercher</button>
+      </form>
+      <p class="doux r-regle">Écris seulement le sujet, en minuscules. Ne tape jamais ton nom ni celui d'une autre personne.</p>
+      <span id="r-reste" class="r-reste" hidden></span>
+      <div id="r-resultats"></div>
+    </section>
+  </main>
+  <a class="retour-bas no-print" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
+  <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive · © edukatchat.org</footer>
+</div>
+<script src="recherche.js?v=1"></script>
+</body>
+</html>
