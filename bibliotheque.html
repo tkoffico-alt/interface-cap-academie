@@ -64,10 +64,16 @@
   .bib-alerte-nom { color: #8A2F23; font-size: .8rem; font-weight: 700; }
 
   /* 13/12/2026 (2) : un peu de couleur — liseré par type, matières colorées, onglets repérés */
-  .bib-ligne { border-left: 6px solid var(--bord); }
-  .bib-ligne.type-forge { border-left-color: #5E9A55; }
-  .bib-ligne.type-atelier { border-left-color: #C2573F; }
-  .bib-ligne.type-cabinet { border-left-color: #4F77BE; }
+  /* Bandeau coloré derrière le titre, selon le type de fiche */
+  .bib-ligne .bib-nom { margin: -10px -12px 9px; padding: 9px 12px; border-bottom: 1px solid var(--bord); }
+  .bib-ligne.type-forge .bib-nom { background: #E3EFE0; border-bottom-color: #C6DDC1; color: #1F4A1B; }
+  .bib-ligne.type-atelier .bib-nom { background: #F8E4DE; border-bottom-color: #EBC3B8; color: #7A2518; }
+  .bib-ligne.type-cabinet .bib-nom { background: #E3EAF7; border-bottom-color: #C3D1EC; color: #1E3F78; }
+  :root[data-theme="dark"] .bib-ligne.type-forge .bib-nom { background: #2B3F27; border-bottom-color: #44603E; color: #D2EBCC; }
+  :root[data-theme="dark"] .bib-ligne.type-atelier .bib-nom { background: #4A2A24; border-bottom-color: #6B3D34; color: #F6D0C6; }
+  :root[data-theme="dark"] .bib-ligne.type-cabinet .bib-nom { background: #26324A; border-bottom-color: #3C4C70; color: #CCDAF5; }
+  .bib-ligne.type-forge { border-color: #C6DDC1; } .bib-ligne.type-atelier { border-color: #EBC3B8; } .bib-ligne.type-cabinet { border-color: #C3D1EC; }
+  :root[data-theme="dark"] .bib-ligne.type-forge { border-color: #44603E; } :root[data-theme="dark"] .bib-ligne.type-atelier { border-color: #6B3D34; } :root[data-theme="dark"] .bib-ligne.type-cabinet { border-color: #3C4C70; }
   .bib-onglet::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #B9AA98; vertical-align: 1px; }
   .bib-onglet.o-forge::before { background: #5E9A55; } .bib-onglet.o-atelier::before { background: #C2573F; } .bib-onglet.o-cabinet::before { background: #4F77BE; }
   .bib-onglet[aria-selected="true"]::before { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
@@ -163,7 +169,7 @@
   <a class="retour-bas no-print" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
   <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive</footer>
 </div>
-<script src="bibliotheque.js?v=12"></script>
+<script src="bibliotheque.js?v=13"></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>
