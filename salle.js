@@ -366,7 +366,7 @@
       }
       {
         var actD = el('div', 'tache-info');
-        var bd = el('button', 'btn-petit', '💬 Discussion' + (t.nb_fil ? ' (' + t.nb_fil + ')' : '') + (t.nb_img ? ' · 📷 ' + t.nb_img : '')); bd.type = 'button';
+        var bd = el('button', 'btn-petit', '💬 Poser une question sur cette section' + (t.nb_fil ? ' (' + t.nb_fil + ')' : '') + (t.nb_img ? ' · 📷 ' + t.nb_img : '')); bd.type = 'button';
         bd.addEventListener('click', function () { ouvrirFil(i, t.texte); });
         actD.appendChild(bd); corps.appendChild(actD);
       }
