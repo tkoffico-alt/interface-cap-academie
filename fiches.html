@@ -92,6 +92,29 @@
   .f-chemin:empty { display: none; }
   @media (max-width: 520px) { .f-grille-mat { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .f-matiere { transition: none; } .f-matiere:hover { transform: none; } }
+
+  /* 13/12/2026 (2) : fil d'Ariane, chapitres en grille, pastilles de comptage */
+  .f-chemin { gap: 6px; margin: 14px 0 4px; }
+  .f-miette { display: inline-block; padding: 4px 11px; border-radius: 999px; background: var(--expl-fond); color: var(--primaire); font-size: .86rem; font-weight: 700; text-decoration: none; }
+  .f-miette:hover, .f-miette:focus-visible { outline: 2px solid var(--primaire); outline-offset: 1px; }
+  .f-ici { font-size: .86rem; font-weight: 700; color: var(--texte); padding: 4px 4px; }
+  .f-sep { color: var(--doux); }
+  .f-sous { display: block; font-size: .82rem; font-weight: 400; color: var(--doux); margin-top: 2px; }
+  .f-section { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font-size: 1rem; }
+  .f-section::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: currentColor; }
+  .f-section.g-sciences { color: var(--g-sci); } .f-section.g-humanites { color: var(--g-hum); } .f-section.g-langues { color: var(--g-lan); } .f-section.g-arts { color: var(--g-art); }
+  .f-recherche { width: 100%; box-sizing: border-box; height: 44px; margin: 0 0 12px; padding: 0 14px; border: 1px solid var(--bord); border-radius: 12px; background: var(--option); color: inherit; font: inherit; }
+  .f-chapitres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+  .f-chapitres .f-chapitre { border-radius: 12px; min-height: 52px; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .f-chapitres .f-chapitre:hover, .f-chapitres .f-chapitre:focus-visible { transform: translateY(-1px); box-shadow: 0 5px 14px -8px rgba(30,41,59,.35); }
+  .f-chap-nom { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .f-chapitre .f-nb { flex: none; padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; white-space: nowrap; color: var(--g-sci); background: var(--g-sci-f); }
+  .f-chapitre .f-nb.g-humanites { color: var(--g-hum); background: var(--g-hum-f); } .f-chapitre .f-nb.g-langues { color: var(--g-lan); background: var(--g-lan-f); } .f-chapitre .f-nb.g-arts { color: var(--g-art); background: var(--g-art-f); }
+  .f-formule { background: var(--option); }
+  .f-formule summary { gap: 10px; }
+  .f-doc { flex: none; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--g-sci); background: var(--g-sci-f); }
+  .f-doc.g-humanites { color: var(--g-hum); background: var(--g-hum-f); } .f-doc.g-langues { color: var(--g-lan); background: var(--g-lan-f); } .f-doc.g-arts { color: var(--g-art); background: var(--g-art-f); }
+  @media (prefers-reduced-motion: reduce) { .f-chapitres .f-chapitre { transition: none; } .f-chapitres .f-chapitre:hover { transform: none; } }
   .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; width: fit-content; }
 </style>
 </head>
@@ -127,7 +150,7 @@
     <button type="button" class="btn btn-sec" id="f-fermer" style="background:#fff;">Fermer</button>
   </div>
 </div>
-<script src="fiches.js?v=6"></script>
+<script src="fiches.js?v=7"></script>
 <script src="fetes.js?v=6" defer></script>
 </body>
 </html>

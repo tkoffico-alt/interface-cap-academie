@@ -121,24 +121,48 @@
   }
   function aller(m, n, c) { etat.matiere = m || ''; etat.niveau = n || ''; etat.chapitre = c || ''; ecrireHash(); afficher(); window.scrollTo(0, 0); }
 
+  // ❖ 13/12/2026 : « CHAMP MAGNETIQUE », « Champ magnétique » et « Champs magnétiques » ne forment plus que trois lignes en une.
+  function cleChapitre(t) {
+    var s = String(t || '').replace(/[’‘]/g, "'").toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    s = s.replace(/[.,;:!?\s]+$/g, '').replace(/\s+/g, ' ').trim();
+    return s.split(' ').map(function (w) { return w.length > 3 ? w.replace(/s$/, '') : w; }).join(' ');
+  }
+  function toutMajuscules(t) { return t === t.toUpperCase() && /[A-ZÀ-Ý]/.test(t); }
+  function nomPropre(variantes) {
+    var jolies = variantes.filter(function (v) { return !toutMajuscules(v); });
+    var choix = (jolies.length ? jolies : variantes).slice().sort(function (x, y) { return (y.match(/[À-ÿ]/g) || []).length - (x.match(/[À-ÿ]/g) || []).length; })[0];
+    choix = choix.replace(/[.\s]+$/g, '');
+    if (toutMajuscules(choix)) choix = choix.charAt(0) + choix.slice(1).toLowerCase();
+    return choix;
+  }
   function chapitresDe(m, niveau) {
     var groupes = {}, ordre = [];
     imagesDe(m, niveau).forEach(function (im) {
       var nom = (im.theme || '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim() || 'Autres schémas';
-      var k = cleTexte(nom);
-      if (!groupes[k]) { groupes[k] = { nom: nom, images: [] }; ordre.push(k); }
+      var k = cleChapitre(nom);
+      if (!groupes[k]) { groupes[k] = { nom: nom, variantes: [], images: [] }; ordre.push(k); }
+      if (groupes[k].variantes.indexOf(nom) < 0) groupes[k].variantes.push(nom);
       groupes[k].images.push(im);
     });
-    return ordre.map(function (k) { return groupes[k]; }).sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); });
+    var liste = ordre.map(function (k) { var g = groupes[k]; g.nom = nomPropre(g.variantes); return g; });
+    return liste.sort(function (x, y) {
+      var ax = cleChapitre(x.nom) === 'autre schema', ay = cleChapitre(y.nom) === 'autre schema';
+      if (ax !== ay) return ax ? 1 : -1;
+      return x.nom.localeCompare(y.nom, 'fr');
+    });
   }
 
   function afficherChemin() {
     chemin.style.display = etat.matiere ? '' : 'none';
-    var h = '<a href="#" data-aller="">Matières</a>';
-    if (etat.matiere) h += ' › <a href="#" data-aller="' + etat.matiere + '">' + esc(nomMatiere(etat.matiere).nom) + '</a>';
-    if (etat.niveau) h += ' › <a href="#" data-aller="' + etat.matiere + '/' + etat.niveau + '">' + esc(nomNiveau(etat.niveau)) + '</a>';
-    if (etat.chapitre) h += ' › <span class="doux">' + esc(etat.chapitre) + '</span>';
-    chemin.innerHTML = h;
+    var etapes = [{ t: 'Matières', v: '' }];
+    if (etat.matiere) etapes.push({ t: nomMatiere(etat.matiere).nom, v: etat.matiere });
+    if (etat.niveau) etapes.push({ t: nomNiveau(etat.niveau), v: etat.matiere + '/' + etat.niveau });
+    if (etat.chapitre) etapes.push({ t: etat.chapitre, v: null });
+    chemin.innerHTML = etapes.map(function (e, i) {
+      var dernier = i === etapes.length - 1;
+      var el = (dernier || e.v === null) ? '<span class="f-ici" aria-current="page">' + esc(e.t) + '</span>' : '<a href="#" class="f-miette" data-aller="' + e.v + '">' + esc(e.t) + '</a>';
+      return (i ? '<span class="f-sep" aria-hidden="true">›</span>' : '') + el;
+    }).join('');
   }
 
   function afficher() {
@@ -164,26 +188,37 @@
     }
     var chapitres = chapitresDe(etat.matiere, etat.niveau);
     if (!etat.chapitre) {
-      var h = '<h2>' + esc(nomMatiere(etat.matiere).nom) + ' — ' + esc(nomNiveau(etat.niveau)) + '</h2>';
+      var nbSch = chapitres.reduce(function (s, c) { return s + c.images.length; }, 0);
+      var h = '<h2 class="f-titre-mat">' + badge(etat.matiere) + '<span>' + esc(nomMatiere(etat.matiere).nom) + ' — ' + esc(nomNiveau(etat.niveau)) + '<small class="f-sous">' + chapitres.length + ' chapitre' + (chapitres.length > 1 ? 's' : '') + ' · ' + nbSch + ' schéma' + (nbSch > 1 ? 's' : '') + '</small></span></h2>';
       if (aRelire(etat.matiere, etat.niveau)) h += '<span class="f-relecture">En cours de relecture par un enseignant</span>';
       var fs = formulesDe(etat.matiere, etat.niveau);
       if (fs.length) {
-        h += '<h3 style="margin-top:16px;">Fiches-formules</h3>' + fs.map(function (f, i) {
-          return '<details class="f-formule"><summary>' + esc(f.titre || f.chapitre) + '</summary><pre>' + esc(f.contenu) + '</pre>' +
+        h += '<h3 class="f-section g-' + groupeDe(etat.matiere) + '">Fiches-formules</h3>' + fs.map(function (f, i) {
+          return '<details class="f-formule"><summary><span class="f-doc g-' + groupeDe(etat.matiere) + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg></span>' + esc(f.titre || f.chapitre) + '</summary><pre>' + esc(f.contenu) + '</pre>' +
             '<button type="button" class="btn btn-sec" data-copier="' + i + '" style="margin-top:0;margin-bottom:10px;">Copier le texte</button></details>';
         }).join('');
       }
-      h += '<h3 style="margin-top:16px;">Chapitres</h3>';
+      h += '<h3 class="f-section g-' + groupeDe(etat.matiere) + '">Chapitres</h3>';
+      if (chapitres.length > 10) h += '<input type="search" id="f-recherche" class="f-recherche" placeholder="Rechercher un chapitre…" aria-label="Rechercher un chapitre" autocomplete="off">';
       if (!chapitres.length) h += '<p class="doux">Pas encore de schémas pour ce niveau : bientôt disponible.</p>';
-      else h += '<ul class="liste">' + chapitres.map(function (c, i) {
-        return '<li><button type="button" class="f-chapitre" data-chapitre="' + i + '"><span>' + esc(c.nom) + '</span><span>' + c.images.length + ' schéma' + (c.images.length > 1 ? 's' : '') + '</span></button></li>';
-      }).join('') + '</ul>';
+      else h += '<ul class="f-chapitres" id="f-chapitres">' + chapitres.map(function (c, i) {
+        return '<li data-nom="' + esc(cleChapitre(c.nom)) + '"><button type="button" class="f-chapitre" data-chapitre="' + i + '"><span class="f-chap-nom">' + esc(c.nom) + '</span><span class="f-nb g-' + groupeDe(etat.matiere) + '">' + c.images.length + ' schéma' + (c.images.length > 1 ? 's' : '') + '</span></button></li>';
+      }).join('') + '</ul><p id="f-aucun" class="doux" style="display:none">Aucun chapitre ne correspond.</p>';
       zone.innerHTML = h;
       zone._formules = fs; zone._chapitres = chapitres;
+      var champ = document.getElementById('f-recherche');
+      if (champ) champ.addEventListener('input', function () {
+        var q = cleChapitre(champ.value), vus = 0;
+        Array.prototype.forEach.call(document.querySelectorAll('#f-chapitres li'), function (li) {
+          var ok = !q || li.getAttribute('data-nom').indexOf(q) >= 0 || li.textContent.toLowerCase().indexOf(champ.value.toLowerCase()) >= 0;
+          li.style.display = ok ? '' : 'none'; if (ok) vus++;
+        });
+        document.getElementById('f-aucun').style.display = vus ? 'none' : '';
+      });
       return;
     }
-    var cle = cleTexte(etat.chapitre);
-    var ch = chapitres.filter(function (c) { return cleTexte(c.nom) === cle; })[0];
+    var cle = cleChapitre(etat.chapitre);
+    var ch = chapitres.filter(function (c) { return cleChapitre(c.nom) === cle; })[0];
     if (!ch) { aller(etat.matiere, etat.niveau, ''); return; }
     zone.innerHTML = '<h2>' + esc(ch.nom) + '</h2>' +
       (aRelire(etat.matiere, etat.niveau) ? '<span class="f-relecture">En cours de relecture par un enseignant</span>' : '') +
