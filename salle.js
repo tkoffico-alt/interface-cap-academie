@@ -428,6 +428,7 @@
     $('carte-suivi').classList.toggle('cache', !d.est_createur || d.objectif === 'exercices');
     $('btn-expose').classList.toggle('cache', d.objectif !== 'expose');
     $('btn-jury').classList.toggle('cache', d.objectif !== 'expose');
+    $('btn-recherche').classList.toggle('cache', d.objectif !== 'expose');   // 13/12/2026 : recherche guidée, ouverte dans un nouvel onglet
     if (d.objectif === 'exercices') {
       $('plan-titre').textContent = 'Les rubriques d\u2019exercices';
       $('plan-aide').textContent = 'Choisis une rubrique, prends ton exercice en photo (1 par jour) et laisse tes camarades proposer leurs solutions. Marque-le « Résolu » quand tu as ta réponse.';
