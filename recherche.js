@@ -11,6 +11,17 @@
   var reste = document.getElementById('r-reste');
   var dernieresPistes = [];
 
+  /* Retour au point de départ : arrivé depuis la Salle d'étude, « Retour » ramène dans CETTE salle (adresse d'origine
+     avec son code), pas à l'accueil. Ailleurs, le retour reste l'accueil. */
+  try {
+    var ref = document.referrer || '';
+    if (ref && ref.indexOf(location.origin + '/salle.html') === 0) {
+      var marque = document.querySelector('.marque'), bas = document.querySelector('.retour-bas');
+      if (marque) { marque.href = ref; marque.textContent = '← Retour à la salle'; }
+      if (bas) { bas.href = ref; bas.textContent = '← Retour à la salle d\u2019étude'; }
+    }
+  } catch (e) { /* jamais bloquant */ }
+
   function idAppareil() {
     try {
       var d = localStorage.getItem('eduka_device_id');
