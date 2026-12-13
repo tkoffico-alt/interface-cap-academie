@@ -262,6 +262,12 @@
             ? lire(`eduka_chat_sas_${typeof avatarActif !== 'undefined' ? avatarActif : ''}`)
             : lire(`eduka_chat_${id}`);
         if (aHistorique) return;
+        // ❖ 13/12/2026 : la visite automatique ne dure qu'une semaine à partir de la première
+        // entrée dans l'espace ; ensuite elle ne gêne plus (le bouton « Aide » reste disponible).
+        const cleDebut = `eduka_visite_debut_${id}`;
+        const debut = parseInt(lire(cleDebut), 10);
+        if (!debut) ecrire(cleDebut, String(Date.now()));
+        else if (Date.now() - debut > 7 * 86400000) { ecrire(CLE(id), '1'); return; }
         setTimeout(() => {
             if (outilActif() === id && !document.getElementById('visite-guidee-overlay')) demarrer(id);
         }, 1400);
