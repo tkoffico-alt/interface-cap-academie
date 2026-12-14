@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-12",
+ "maj": "2026-12-14",
  "annee": {
   "titre": "Découpage de l'année scolaire 2026-2027",
   "rentree": "2026-09-14",
@@ -391,10 +391,33 @@
    "verifie": "2026-12-10"
   },
   {
+   "id": "bourses-attribution",
+   "theme": "bourses",
+   "titre": "Bourses : demander une bourse en 6e ou en 2nde",
+   "texte": "En 6e et en 2nde, la bourse n'est pas automatique : elle est attribuée aux élèves de nationalité ivoirienne admis dans la classe, à partir d'une barre fixée chaque année par la commission nationale (CNRAB) selon l'enveloppe budgétaire. Cette barre est le Total Général Pondéré (TGP) en 6e et la Moyenne d'Orientation en 2nde. La barre de cette année n'est pas encore publiée : ne la tenez pas pour acquise. Pièces à préparer : le formulaire de demande signé du chef d'établissement, un certificat de nationalité ivoirienne (ou la photocopie de la CNI d'un parent ivoirien), et le relevé de notes certifié (entrée en 6e, ou BEPC pour la 2nde). En 2nde, il faut aussi la photocopie du bulletin du 3e trimestre. C'est gratuit, avec un délai d'environ deux mois. Pour savoir : DOB et CIO de la DREN.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Portail des démarches : bourse en classe de seconde (enseignement général)",
+     "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/2/38/141"
+    },
+    {
+     "nom": "Portail des démarches : bourses et aides",
+     "url": "https://servicepublic.gouv.ci/accueil/demarcheparticulier/3/141/2"
+    }
+   ],
+   "officiel": {
+    "nom": "mendob-ci.org",
+    "url": "https://mendob-ci.org/"
+   },
+   "verifie": "2026-12-14",
+   "visibles": 3
+  },
+  {
    "id": "bourses-renouvellement",
    "theme": "bourses",
-   "titre": "Bourses : renouvellement selon la moyenne annuelle",
-   "texte": "Le renouvellement d'une bourse dépend de la moyenne générale annuelle : au moins 12 au premier cycle et 11 au second cycle. En seconde, la bourse est attribuée à partir de la Moyenne d'Orientation fixée par la commission nationale (CNRAB), selon l'enveloppe budgétaire. Les démarches passent par les Centres d'information et d'orientation des DREN.",
+   "titre": "Bourses : renouveler une bourse",
+   "texte": "Le renouvellement d'une bourse se décide à la fin de l'année scolaire, d'après la moyenne générale annuelle (MGA). Le portail des démarches indique un seuil de 12 au premier cycle et de 11 au second cycle : à confirmer, car les critères de l'année en cours ne sont pas encore officiellement publiés. Dossier : un formulaire de renouvellement signé du chef d'établissement et la photocopie certifiée du dernier bulletin indiquant la MGA. C'est gratuit, avec un délai d'environ deux mois. Un élève qui remplit les conditions mais ne figure pas sur la liste peut déposer une réclamation auprès de son Centre d'information et d'orientation (CIO), après la proclamation des résultats de la commission. Pour savoir : Direction de l'Orientation et des Bourses (DOB) et CIO de la DREN.",
    "niveau": "officiel",
    "sources": [
     {
@@ -402,15 +425,16 @@
      "url": "https://www.servicepublic.gouv.ci/accueil/detaildemarcheparticulier/1/40/www.mendob-ci.org"
     },
     {
-     "nom": "Portail des démarches : bourse en classe de seconde",
-     "url": "https://servicepublic.gouv.ci/accueil/detaildemarcheparticulier/2/38/141"
+     "nom": "Portail des démarches : bourses et aides",
+     "url": "https://servicepublic.gouv.ci/accueil/demarcheparticulier/3/141/2"
     }
    ],
    "officiel": {
     "nom": "mendob-ci.org",
     "url": "https://mendob-ci.org/"
    },
-   "verifie": "2026-12-10"
+   "verifie": "2026-12-14",
+   "visibles": 3
   },
   {
    "id": "faux-50000-affectation",
