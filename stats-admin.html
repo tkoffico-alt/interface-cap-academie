@@ -99,6 +99,19 @@
       </section>
 
       <section class="carte">
+        <h2>Que font les visiteurs une fois sur l'accueil ?</h2>
+        <p class="doux">Nombre de visiteurs différents qui ont ouvert chaque espace. Un même visiteur peut en ouvrir plusieurs.</p>
+        <div class="v-deux">
+          <div>
+            <table class="v-table"><thead><tr><th>Espace ouvert</th><th>Aujourd'hui</th><th>7 jours</th></tr></thead><tbody id="v-espaces"></tbody></table>
+          </div>
+          <div>
+            <table class="v-table"><thead><tr><th>Matière choisie</th><th>Aujourd'hui</th><th>7 jours</th></tr></thead><tbody id="v-matieres"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="carte">
         <h2>Les pages les plus visitées (7 jours)</h2>
         <table class="v-table"><thead><tr><th>Page</th><th>Visiteurs</th><th>Pages vues</th></tr></thead><tbody id="v-pages7"></tbody></table>
         <p class="doux" style="margin-top:12px">Les chiffres sont anonymes : aucun nom, aucun matricule, aucune adresse IP. « Accueil » comprend aussi l'espace de préparation et les outils qui s'ouvrent dans la même page. Pour ne pas compter tes propres visites sur un appareil, ouvre une page du site avec <strong>?stats=off</strong> à la fin de l'adresse (et <strong>?stats=on</strong> pour les compter de nouveau).</p>
@@ -114,6 +127,13 @@
     'defi-semaine': 'Défi de la semaine', defi: 'Défi (partage)', 'infos-ecole': 'Infos école', bibliotheque: 'Bibliothèque (enseignants)', 'seance-prof': 'Séances de classe',
     seance: 'Séance de classe (élèves)', carnet: 'Carnet', bulletin: 'Bulletin', diplome: 'Diplôme', 'emploi-du-temps': 'Emploi du temps', 'essai-enseignant': 'Essai enseignant',
     'etudes-etranger': 'Études à l’étranger', 'excellence-archi': 'Cap Excellence', merci: 'Merci', politique: 'Politique', cgu: 'CGU', relais: 'Relais' };
+  var NOMS_E = { 'espace-sas': 'Espace de Préparation (accès libre)', 'espace-academie': 'Académie (accès Premium)', 'espace-enseignant': 'Espace Enseignant',
+    'espace-parents': 'Espace Parents', 'atelier-orateur': 'Atelier de l\u2019Orateur', 'atelier-philosophie': 'Atelier de Philosophie', 'atelier-sciences': 'Atelier des Sciences',
+    'atelier-elan': 'Atelier de l\u2019Élan', 'boussole': 'Boussole d\u2019Orientation', 'boussole-univ': 'Boussole Universitaire',
+    'discussion-sas': 'Discussion démarrée en accès libre', 'discussion-academie': 'Discussion démarrée à l\u2019Académie',
+    'matiere-maths': 'Mathématiques', 'matiere-physique': 'Physique-Chimie', 'matiere-tice': 'TICE', 'matiere-svt': 'SVT', 'matiere-francais': 'Français',
+    'matiere-philosophie': 'Philosophie', 'matiere-histoire-geo': 'Histoire-Géographie', 'matiere-edhc': 'EDHC', 'matiere-anglais': 'Anglais',
+    'matiere-espagnol': 'Espagnol', 'matiere-allemand': 'Allemand', 'matiere-musique': 'Éducation musicale', 'matiere-arts-plastiques': 'Arts plastiques' };
   var SRC = { direct: 'Accès direct ou lien sans origine', whatsapp: 'WhatsApp', facebook: 'Facebook', google: 'Google', autre: 'Autre site' };
   var code = '', minuterie = null;
   function $(i) { return document.getElementById(i); }
@@ -141,6 +161,8 @@
     lignes($('v-pages-live'), d.en_ligne_pages.map(function (p) { return [nom(p.page), p.visiteurs]; }), 'Personne en ce moment.');
     lignes($('v-salles'), [['Salles ouvertes aujourd’hui', d.salles.actives_aujourdhui], ['Élèves présents en salle aujourd’hui', d.salles.visiteurs_aujourdhui], ['Salles ouvertes ces 7 jours', d.salles.actives_7_jours]], '');
     lignes($('v-sources'), Object.keys(SRC).filter(function (k) { return d.sources_7_jours[k]; }).map(function (k) { return [SRC[k], d.sources_7_jours[k]]; }), 'Pas encore de nouveau visiteur.');
+    lignes($('v-espaces'), (d.espaces || []).map(function (x) { return [NOMS_E[x.page] || x.page, x.aujourdhui, x.sept_jours]; }), 'Pas encore de données.');
+    lignes($('v-matieres'), (d.matieres || []).filter(function (x) { return x.sept_jours || x.aujourdhui; }).map(function (x) { return [NOMS_E[x.page] || x.page, x.aujourdhui, x.sept_jours]; }), 'Aucune matière choisie pour le moment.');
     lignes($('v-pages7'), d.pages_7_jours.map(function (p) { return [nom(p.page), p.visiteurs, p.vues]; }), 'Pas encore de données.');
     var h = new Date(d.maintenant * 1000);
     $('v-maj').textContent = 'Mis à jour à ' + h.toLocaleTimeString('fr-FR') + ' · actualisation automatique toutes les 30 secondes.';

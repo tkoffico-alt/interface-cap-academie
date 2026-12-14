@@ -1,0 +1,86 @@
+/* Compteur de visiteurs EdukaTchat (14/12/2026).
+   Envoie à la passerelle : la page ouverte + un identifiant d'appareil ANONYME (le même que le reste du site).
+   Aucun nom, aucun matricule, aucun contenu. Pour exclure ses propres visites d'un appareil : ouvrir une page avec ?stats=off
+   (pour les reprendre : ?stats=on). Ne gêne jamais la page : toute erreur est ignorée. */
+(function () {
+  'use strict';
+  var API = 'https://api.edukatchat.org/api/visite';
+
+  /* Sur un appareil exclu du comptage (celui de l'administrateur), l'accueil affiche un petit lien « Stats » en bas de page.
+     Les visiteurs ordinaires ne le voient jamais ; la page elle-même reste protégée par le code administrateur. */
+  function lienStats() {
+    try {
+      var p = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+      if (p && p !== 'index') return;
+      var pied = document.querySelector('footer');
+      if (!pied) return;
+      var d = document.createElement('div');
+      d.style.cssText = 'margin-top:10px;font-size:.85em;';
+      var a = document.createElement('a');
+      a.href = 'stats-admin.html'; a.textContent = '\uD83D\uDCCA Stats (administrateur)';
+      a.style.cssText = 'color:#94A3B8;text-decoration:underline;';
+      d.appendChild(a); pied.appendChild(d);
+    } catch (e) {}
+  }
+
+  try {
+    var q = location.search || '';
+    if (/[?&]stats=off(&|$)/.test(q)) localStorage.setItem('eduka_pas_de_stats', '1');
+    if (/[?&]stats=on(&|$)/.test(q)) localStorage.removeItem('eduka_pas_de_stats');
+    if (localStorage.getItem('eduka_pas_de_stats') === '1') { lienStats(); return; }
+  } catch (e) { return; }
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.localhost$/.test(location.hostname)) return;
+
+  var page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  if (!page || page === 'index') page = 'accueil';
+
+  function appareil() {
+    try {
+      var d = localStorage.getItem('eduka_device_id');
+      if (!d) {
+        d = (window.crypto && crypto.randomUUID && crypto.randomUUID()) || ('dev-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem('eduka_device_id', d);
+      }
+      return d;
+    } catch (e) { return ''; }
+  }
+
+  /* D'où vient le visiteur ? Un lien peut être marqué ?src=whatsapp (ou facebook, google) ; sinon on lit la page d'origine. */
+  function source() {
+    try {
+      var m = /[?&]src=([a-z]+)/.exec(location.search || '');
+      if (m && /^(whatsapp|facebook|google|direct)$/.test(m[1])) return m[1];
+      var r = document.referrer || '';
+      if (!r) return 'direct';
+      var h = new URL(r).hostname.toLowerCase();
+      if (h === location.hostname) return 'direct';
+      if (/(^|\.)(whatsapp\.com|wa\.me)$/.test(h)) return 'whatsapp';
+      if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(h)) return 'facebook';
+      if (/(^|\.)google\./.test(h)) return 'google';
+      return 'autre';
+    } catch (e) { return 'direct'; }
+  }
+
+  var id = appareil();
+  if (!id) return;
+  var salle = '';
+  try { salle = (new URLSearchParams(location.search).get('c') || '').slice(0, 40); } catch (e) {}
+  var src = source();
+
+  function envoyer(type) {
+    try {
+      fetch(API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ page: page, appareil: id, type: type, source: src, salle: page === 'salle' ? salle : '' })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  envoyer('vue');
+  /* « Pouls » : une fois par minute tant que la page est visible, pendant 30 minutes au plus (sert au « en ligne maintenant »). */
+  var n = 0;
+  var minuterie = setInterval(function () {
+    if (++n > 30) { clearInterval(minuterie); return; }
+    if (document.visibilityState === 'visible') envoyer('pouls');
+  }, 60000);
+})();

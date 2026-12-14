@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1D3FA8">
+<title>Visiteurs en direct — EdukaTchat</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<script>
+(function () {
+  var sombre = false;
+  try {
+    var choix = localStorage.getItem('eduka_theme');
+    sombre = (choix === 'dark') || (!choix && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
+  if (sombre) document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
+<link rel="stylesheet" href="seance.css?v=4">
+<style>
+  .page { max-width: 1040px; }
+  .v-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+  .v-case { padding: 14px 16px; border: 1px solid var(--bord); border-radius: 14px; background: var(--option); }
+  .v-case b { display: block; font-size: 1.9rem; line-height: 1.1; color: var(--primaire); }
+  .v-case span { font-size: .88rem; color: var(--doux); }
+  .v-direct { background: linear-gradient(135deg, #07164e, #163ea7); border-color: #163ea7; }
+  .v-direct b { color: #fbbf24; font-size: 2.6rem; } .v-direct span { color: #dbe6ff; }
+  .v-barres { display: flex; align-items: flex-end; gap: 6px; height: 150px; margin-top: 14px; padding-bottom: 2px; border-bottom: 1px solid var(--bord); }
+  .v-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .v-barre { width: 100%; max-width: 38px; border-radius: 6px 6px 0 0; background: #1D3FA8; min-height: 2px; }
+  .v-barre.auj { background: #E0A400; }
+  .v-val { font-size: .74rem; color: var(--doux); margin-bottom: 2px; }
+  .v-jours { display: flex; gap: 6px; margin-top: 4px; }
+  .v-jours span { flex: 1; min-width: 0; text-align: center; font-size: .7rem; color: var(--doux); }
+  .v-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .94rem; }
+  .v-table th, .v-table td { padding: 7px 8px; border-bottom: 1px solid var(--bord); text-align: left; }
+  .v-table td:nth-child(n+2), .v-table th:nth-child(n+2) { text-align: right; }
+  .v-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .v-acces { display: flex; gap: 10px; margin-top: 12px; }
+  .v-acces input { flex: 1; min-width: 0; } .v-acces .btn { width: auto; margin-top: 0; padding-left: 22px; padding-right: 22px; }
+  .v-maj { font-size: .82rem; color: var(--doux); margin-top: 10px; }
+  .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; max-width: 320px; }
+  @media (max-width: 720px) { .v-deux { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .v-jours span { font-size: .6rem; } .v-jours span:nth-child(even) { visibility: hidden; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="entete">
+    <a class="marque" href="https://edukatchat.org/">← EdukaTchat</a>
+    <span class="doux">Visiteurs en direct</span>
+  </header>
+  <main>
+    <section class="carte" id="v-acces-carte">
+      <h1>Visiteurs en direct</h1>
+      <p class="doux">Page réservée à l'administrateur. Tape ton code administrateur (il n'est pas conservé après la fermeture de l'onglet).</p>
+      <form class="v-acces" id="v-form" autocomplete="off">
+        <input type="password" id="v-code" aria-label="Code administrateur" autocomplete="off" required>
+        <button type="submit" class="btn">Voir les chiffres</button>
+      </form>
+      <p class="erreur-msg" id="v-erreur" role="alert"></p>
+    </section>
+
+    <div id="v-tableau" hidden>
+      <section class="carte">
+        <h1>Visiteurs en direct</h1>
+        <div class="v-grille">
+          <div class="v-case v-direct"><b id="v-enligne">0</b><span>en ligne maintenant (5 dernières minutes)</span></div>
+          <div class="v-case"><b id="v-auj">0</b><span>visiteurs aujourd'hui</span></div>
+          <div class="v-case"><b id="v-vues">0</b><span>pages vues aujourd'hui</span></div>
+          <div class="v-case"><b id="v-nouveaux">0</b><span>nouveaux visiteurs aujourd'hui</span></div>
+          <div class="v-case"><b id="v-accueil">0</b><span>sont passés par l'accueil</span></div>
+          <div class="v-case"><b id="v-total">0</b><span>visiteurs depuis le début du compteur</span></div>
+        </div>
+        <p class="v-maj" id="v-maj"></p>
+      </section>
+
+      <section class="carte">
+        <h2>Les 14 derniers jours</h2>
+        <p class="doux">Visiteurs uniques par jour (la barre dorée est aujourd'hui).</p>
+        <div class="v-barres" id="v-barres" role="img" aria-label="Visiteurs par jour sur 14 jours"></div>
+        <div class="v-jours" id="v-jours"></div>
+      </section>
+
+      <section class="carte">
+        <div class="v-deux">
+          <div>
+            <h2>En ce moment, sur quelles pages ?</h2>
+            <table class="v-table"><thead><tr><th>Page</th><th>Visiteurs</th></tr></thead><tbody id="v-pages-live"></tbody></table>
+          </div>
+          <div>
+            <h2>Les salles d'étude</h2>
+            <table class="v-table"><tbody id="v-salles"></tbody></table>
+            <h2 style="margin-top:18px">D'où viennent les nouveaux ? (7 jours)</h2>
+            <table class="v-table"><tbody id="v-sources"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section class="carte">
+        <h2>Les pages les plus visitées (7 jours)</h2>
+        <table class="v-table"><thead><tr><th>Page</th><th>Visiteurs</th><th>Pages vues</th></tr></thead><tbody id="v-pages7"></tbody></table>
+        <p class="doux" style="margin-top:12px">Les chiffres sont anonymes : aucun nom, aucun matricule, aucune adresse IP. « Accueil » comprend aussi l'espace de préparation et les outils qui s'ouvrent dans la même page. Pour ne pas compter tes propres visites sur un appareil, ouvre une page du site avec <strong>?stats=off</strong> à la fin de l'adresse (et <strong>?stats=on</strong> pour les compter de nouveau).</p>
+      </section>
+    </div>
+  </main>
+  <a class="retour-bas" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
+</div>
+<script>
+(function () {
+  var API = 'https://api.edukatchat.org/api/visites/tableau';
+  var NOMS = { accueil: 'Accueil et espaces', fiches: 'Fiches et schémas', recherche: 'Recherche guidée', salle: 'Salle d’étude', casier: 'Casier',
+    'defi-semaine': 'Défi de la semaine', defi: 'Défi (partage)', 'infos-ecole': 'Infos école', bibliotheque: 'Bibliothèque (enseignants)', 'seance-prof': 'Séances de classe',
+    seance: 'Séance de classe (élèves)', carnet: 'Carnet', bulletin: 'Bulletin', diplome: 'Diplôme', 'emploi-du-temps': 'Emploi du temps', 'essai-enseignant': 'Essai enseignant',
+    'etudes-etranger': 'Études à l’étranger', 'excellence-archi': 'Cap Excellence', merci: 'Merci', politique: 'Politique', cgu: 'CGU', relais: 'Relais' };
+  var SRC = { direct: 'Accès direct ou lien sans origine', whatsapp: 'WhatsApp', facebook: 'Facebook', google: 'Google', autre: 'Autre site' };
+  var code = '', minuterie = null;
+  function $(i) { return document.getElementById(i); }
+  function nom(p) { return NOMS[p] || p; }
+  function vide(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function lignes(tbody, rows, vides) {
+    vide(tbody);
+    if (!rows.length) { var tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 3; td.textContent = vides; tr.appendChild(td); tbody.appendChild(tr); return; }
+    rows.forEach(function (r) { var tr = document.createElement('tr'); r.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); }); tbody.appendChild(tr); });
+  }
+  function jj(s) { return s.slice(8, 10) + '/' + s.slice(5, 7); }
+  function afficher(d) {
+    $('v-enligne').textContent = d.en_ligne; $('v-auj').textContent = d.aujourdhui.visiteurs; $('v-vues').textContent = d.aujourdhui.pages_vues;
+    $('v-nouveaux').textContent = d.aujourdhui.nouveaux; $('v-accueil').textContent = d.aujourdhui.accueil; $('v-total').textContent = d.visiteurs_depuis_le_debut;
+    var max = Math.max.apply(null, d.serie.map(function (s) { return s.visiteurs; }).concat([1]));
+    var b = $('v-barres'), j = $('v-jours'); vide(b); vide(j);
+    d.serie.forEach(function (s, i) {
+      var col = document.createElement('div'); col.className = 'v-col';
+      var v = document.createElement('span'); v.className = 'v-val'; v.textContent = s.visiteurs;
+      var bar = document.createElement('div'); bar.className = 'v-barre' + (i === d.serie.length - 1 ? ' auj' : ''); bar.style.height = Math.max(2, Math.round(s.visiteurs / max * 112)) + 'px';
+      bar.title = s.jour + ' : ' + s.visiteurs + ' visiteurs, ' + s.pages_vues + ' pages vues, ' + s.nouveaux + ' nouveaux';
+      col.appendChild(v); col.appendChild(bar); b.appendChild(col);
+      var l = document.createElement('span'); l.textContent = jj(s.jour); j.appendChild(l);
+    });
+    lignes($('v-pages-live'), d.en_ligne_pages.map(function (p) { return [nom(p.page), p.visiteurs]; }), 'Personne en ce moment.');
+    lignes($('v-salles'), [['Salles ouvertes aujourd’hui', d.salles.actives_aujourdhui], ['Élèves présents en salle aujourd’hui', d.salles.visiteurs_aujourdhui], ['Salles ouvertes ces 7 jours', d.salles.actives_7_jours]], '');
+    lignes($('v-sources'), Object.keys(SRC).filter(function (k) { return d.sources_7_jours[k]; }).map(function (k) { return [SRC[k], d.sources_7_jours[k]]; }), 'Pas encore de nouveau visiteur.');
+    lignes($('v-pages7'), d.pages_7_jours.map(function (p) { return [nom(p.page), p.visiteurs, p.vues]; }), 'Pas encore de données.');
+    var h = new Date(d.maintenant * 1000);
+    $('v-maj').textContent = 'Mis à jour à ' + h.toLocaleTimeString('fr-FR') + ' · actualisation automatique toutes les 30 secondes.';
+  }
+  function charger(premiere) {
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matricule: code }) })
+      .then(function (r) { if (r.status === 404) throw new Error('code'); if (!r.ok) throw new Error('serveur'); return r.json(); })
+      .then(function (d) {
+        $('v-erreur').textContent = ''; $('v-acces-carte').hidden = true; $('v-tableau').hidden = false; afficher(d);
+        try { sessionStorage.setItem('eduka_code_stats', code); } catch (e) {}
+        if (!minuterie) minuterie = setInterval(function () { if (document.visibilityState === 'visible') charger(false); }, 30000);
+      })
+      .catch(function (e) {
+        if (!premiere) return;   /* une coupure passagère ne vide pas le tableau */
+        $('v-tableau').hidden = true; $('v-acces-carte').hidden = false;
+        $('v-erreur').textContent = e.message === 'code' ? 'Code non reconnu.' : 'Le serveur ne répond pas. Réessaie dans un instant.';
+        try { sessionStorage.removeItem('eduka_code_stats'); } catch (x) {}
+      });
+  }
+  $('v-form').addEventListener('submit', function (ev) { ev.preventDefault(); code = $('v-code').value.trim(); $('v-code').value = ''; if (code) charger(true); });
+  try { var c = sessionStorage.getItem('eduka_code_stats'); if (c) { code = c; charger(true); } } catch (e) {}
+})();
+</script>
+</body>
+</html>

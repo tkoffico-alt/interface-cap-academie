@@ -67,13 +67,45 @@
   try { salle = (new URLSearchParams(location.search).get('c') || '').slice(0, 40); } catch (e) {}
   var src = source();
 
-  function envoyer(type) {
+  function envoyer(type, pageEnvoyee) {
     try {
+      var p = pageEnvoyee || page;
       fetch(API, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-        body: JSON.stringify({ page: page, appareil: id, type: type, source: src, salle: page === 'salle' ? salle : '' })
+        body: JSON.stringify({ page: p, appareil: id, type: type, source: src, salle: p === 'salle' ? salle : '' })
       }).catch(function () {});
     } catch (e) {}
+  }
+
+  /* Espaces ouverts à l'intérieur de l'accueil (sas d'accès libre, Académie, ateliers, parents…) : on « écoute » les fonctions
+     d'ouverture du site sans les modifier. Le signal dit seulement QUEL espace s'ouvre, jamais ce que la personne y écrit. */
+  var ESPACE_DE = { sas: 'espace-sas', eleve: 'espace-academie', enseignant: 'espace-enseignant' };
+  var MATIERE_DE = { maths: 'maths', physique: 'physique', tice: 'tice', svt: 'svt', francais: 'francais', philosophie: 'philosophie',
+    histoire_geo: 'histoire-geo', edhc: 'edhc', anglais: 'anglais', espagnol: 'espagnol', allemand: 'allemand', musique: 'musique', arts_plastiques: 'arts-plastiques' };
+  function ecouter(nom, calcul) {
+    try {
+      var f = window[nom];
+      if (typeof f !== 'function') return;
+      window[nom] = function () {
+        try { [].concat(calcul.apply(null, arguments) || []).forEach(function (p) { if (p) envoyer('vue', p); }); } catch (e) {}
+        return f.apply(this, arguments);
+      };
+    } catch (e) {}
+  }
+  if (page === 'accueil') {
+    ecouter('openSpace', function (s) { return ESPACE_DE[s]; });
+    ecouter('ouvrirParentsModal', function () { return 'espace-parents'; });
+    ecouter('ouvrirAtelier', function () { return 'atelier-orateur'; });
+    ecouter('ouvrirPhilo', function () { return 'atelier-philosophie'; });
+    ecouter('ouvrirSciences', function () { return 'atelier-sciences'; });
+    ecouter('ouvrirElan', function () { return 'atelier-elan'; });
+    ecouter('ouvrirBoussole', function () { return 'boussole'; });
+    ecouter('ouvrirBoussoleUniv', function () { return 'boussole-univ'; });
+    ecouter('entrerDansLeChat', function (m) {
+      var esp = '';
+      try { esp = (typeof espaceActuel !== 'undefined') ? espaceActuel : ''; } catch (e) {}
+      return [esp === 'sas' ? 'discussion-sas' : 'discussion-academie', MATIERE_DE[m] ? 'matiere-' + MATIERE_DE[m] : ''];
+    });
   }
 
   envoyer('vue');
