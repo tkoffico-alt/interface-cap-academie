@@ -299,4 +299,5 @@ rendre();
    le serveur n'y lit qu'un nombre, « √2 » serait lu « 2 ». */
 function ajouterSymboles(id){const t=document.getElementById(id);if(t&&window.barreSymboles&&!t.dataset.eks){t.dataset.eks="1";t.parentNode.insertBefore(window.barreSymboles(t,{replie:true}),t)}}
 (function(){const a=document.getElementById("app");if(!a)return;const f=()=>["brouillon","av_m","pt"].forEach(ajouterSymboles);new MutationObserver(f).observe(a,{childList:true,subtree:true});f()})();
-</script></body></html>
+</script><script src="visites.js?v=1" defer></script>
+</body></html>

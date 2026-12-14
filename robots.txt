@@ -12,5 +12,6 @@ Disallow: /emploi-du-temps.html
 Disallow: /essai-enseignant.html
 Disallow: /defi.html
 Disallow: /bulletin.html
+Disallow: /stats-admin.html
 
 Sitemap: https://edukatchat.org/sitemap.xml
