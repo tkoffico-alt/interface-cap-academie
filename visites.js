@@ -5,11 +5,29 @@
 (function () {
   'use strict';
   var API = 'https://api.edukatchat.org/api/visite';
+
+  /* Sur un appareil exclu du comptage (celui de l'administrateur), l'accueil affiche un petit lien « Stats » en bas de page.
+     Les visiteurs ordinaires ne le voient jamais ; la page elle-même reste protégée par le code administrateur. */
+  function lienStats() {
+    try {
+      var p = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+      if (p && p !== 'index') return;
+      var pied = document.querySelector('footer');
+      if (!pied) return;
+      var d = document.createElement('div');
+      d.style.cssText = 'margin-top:10px;font-size:.85em;';
+      var a = document.createElement('a');
+      a.href = 'stats-admin.html'; a.textContent = '\uD83D\uDCCA Stats (administrateur)';
+      a.style.cssText = 'color:#94A3B8;text-decoration:underline;';
+      d.appendChild(a); pied.appendChild(d);
+    } catch (e) {}
+  }
+
   try {
     var q = location.search || '';
     if (/[?&]stats=off(&|$)/.test(q)) localStorage.setItem('eduka_pas_de_stats', '1');
     if (/[?&]stats=on(&|$)/.test(q)) localStorage.removeItem('eduka_pas_de_stats');
-    if (localStorage.getItem('eduka_pas_de_stats') === '1') return;
+    if (localStorage.getItem('eduka_pas_de_stats') === '1') { lienStats(); return; }
   } catch (e) { return; }
   if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.localhost$/.test(location.hostname)) return;
 
