@@ -1282,6 +1282,11 @@
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 1100px; margin: 0 auto;">
 
                         <!-- Enseignants -->
+                        <a data-pf="E" class="glass-card door-card tuile tuile-lien recherche" href="recherche.html" style="--h:37,99,235">
+                            <div class="icon-wrapper">🔎</div>
+                            <h3>Recherche guidée <span class="badge-nouveau" data-depuis="2026-12-13">Nouveau</span></h3>
+                            <span class="court">Des pages fiables pour ton exposé</span>
+                        </a>
                         <div tabindex="0" role="button" data-pf="T" class="glass-card door-card tuile enseignant">
                             <span class="badge-premium">PREMIUM</span>
                             <div class="icon-wrapper">🔮</div>
@@ -1371,6 +1376,35 @@
 })();
 </script>
 
+
+            <!-- === VITRINE « CE QUE VOTRE ENFANT TROUVE » (15/12/2026) : visible pour le profil Parent et tant qu'aucun profil n'est choisi === -->
+            <section id="vitrine" class="vitrine" aria-labelledby="vitrine-titre">
+                <h3 id="vitrine-titre">Ce que votre enfant trouve sur EdukaTchat</h3>
+                <a class="vit-vedette" href="recherche.html">
+                    <span class="vit-ico" aria-hidden="true">🔎</span>
+                    <span class="vit-texte">
+                        <strong>Recherche guidée <span class="vit-gratuit">Essai gratuit</span></strong>
+                        <span class="vit-exemple">Exemple de sujet : « le cacao en Côte d'Ivoire »</span>
+                        <span class="vit-desc">Votre enfant tape son sujet et reçoit des pages fiables et adaptées à son âge, avec un court extrait et le lien. L'IA ne rédige rien à sa place.</span>
+                        <span class="vit-sources"><span>Vikidia</span><span>Lumni</span><span>Wikipédia</span></span>
+                    </span>
+                </a>
+                <div class="vit-grille">
+                    <a class="vit-tuile" href="fiches.html"><span class="vit-ico" aria-hidden="true">📖</span><strong>Fiches et schémas</strong><span>Les leçons et formules du programme, par matière</span></a>
+                    <a class="vit-tuile" href="salle.html"><span class="vit-ico" aria-hidden="true">👥</span><strong>Salle d'étude</strong><span>Réviser à plusieurs, avec un plan et des exercices</span></a>
+                    <a class="vit-tuile" href="#" onclick="openSpace('sas');return false;"><span class="vit-ico" aria-hidden="true">🧭</span><strong>Espace de Préparation</strong><span>Un répétiteur IA pour les devoirs, en accès libre</span></a>
+                </div>
+            </section>
+<script>
+/* Vitrine : montrée aux parents et aux visiteurs qui n'ont pas encore choisi de profil ; cachée pour élève et enseignant. */
+(function(){
+  var v=document.getElementById('vitrine'),z=document.getElementById('tuiles-accueil');
+  if(!v||!z)return;
+  function maj(){var p=z.getAttribute('data-profil')||'';v.hidden=(p==='E'||p==='T')}
+  maj();
+  try{new MutationObserver(maj).observe(z,{attributes:true,attributeFilter:['data-profil']})}catch(e){}
+})();
+</script>
 
             <!-- === ENCART : DÉFI DE LA SEMAINE (public), placé après les tuiles === -->
             <section id="encart-defi-semaine" style="margin: 1rem 0;">

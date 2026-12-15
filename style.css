@@ -3216,3 +3216,39 @@ body.dark-theme .badge-abo { color: #fde68a; }
 .info-box .installer-ligne h4::after { content: "Installer \25B8"; margin-left: auto; font-size: .8rem; font-weight: 600; color: #1E3A6E; white-space: nowrap; }
 body.dark-theme .info-box .installer-ligne h4::after { color: #93B4F5; }
 .info-box .installer-ligne:focus-visible { outline: 3px solid #fbbf24; outline-offset: 4px; border-radius: 12px; }
+
+
+/* ===== 15/12/2026 : VITRINE « Ce que votre enfant trouve » (parents) — retour arrière : supprimer ce bloc ===== */
+.vitrine { max-width: 1100px; width: 100%; margin: 26px auto 8px; padding: 0 2px; position: relative; z-index: 1; }
+.vitrine[hidden] { display: none !important; }
+.vitrine > h3 { font-size: 1.05rem; text-align: center; margin: 0 0 12px; color: #0f1f4d; }
+body.dark-theme .vitrine > h3 { color: #E2E8F0; }
+.vitrine a { text-decoration: none; color: inherit; }
+.vit-vedette, .vit-tuile {
+    display: flex; background: rgba(255,255,255,.72); border: 1px solid rgba(203,213,225,.9); border-radius: 16px;
+    box-shadow: 0 8px 22px -8px rgba(15,31,77,.15); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+body.dark-theme .vit-vedette, body.dark-theme .vit-tuile { background: rgba(30,41,59,.55); border-color: rgba(71,85,105,.55); box-shadow: 0 8px 22px -8px rgba(0,0,0,.5); }
+.vit-vedette { gap: 16px; padding: 18px; align-items: flex-start; border-color: rgba(37,99,235,.55); background: linear-gradient(135deg, rgba(219,234,254,.85), rgba(255,255,255,.8)); }
+body.dark-theme .vit-vedette { background: linear-gradient(135deg, rgba(30,58,138,.45), rgba(30,41,59,.6)); border-color: rgba(96,165,250,.55); }
+.vit-ico { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: rgba(37,99,235,.12); }
+.vit-texte { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vit-texte strong { font-size: 1.1rem; color: #0f1f4d; }
+body.dark-theme .vit-texte strong, body.dark-theme .vit-tuile strong { color: #F8FAFC; }
+.vit-gratuit { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 99px; font-size: .74rem; font-weight: 700; background: #059669; color: #fff; vertical-align: middle; }
+.vit-exemple { font-size: .92rem; font-style: italic; color: #1e3a8a; }
+body.dark-theme .vit-exemple { color: #93C5FD; }
+.vit-desc { font-size: .93rem; line-height: 1.45; color: #334155; }
+body.dark-theme .vit-desc, body.dark-theme .vit-tuile span:not(.vit-ico) { color: #94A3B8; }
+.vit-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.vit-sources span { padding: 3px 11px; border-radius: 99px; font-size: .8rem; font-weight: 600; background: rgba(255,255,255,.85); border: 1px solid rgba(148,163,184,.7); color: #334155; }
+body.dark-theme .vit-sources span { background: rgba(15,23,42,.6); border-color: rgba(71,85,105,.8); color: #CBD5E1; }
+.vit-grille { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+.vit-tuile { flex-direction: column; gap: 4px; padding: 14px 16px; }
+.vit-tuile .vit-ico { width: 40px; height: 40px; font-size: 1.3rem; margin-bottom: 4px; }
+.vit-tuile strong { font-size: 1rem; color: #0f1f4d; }
+.vit-tuile span:not(.vit-ico) { font-size: .86rem; line-height: 1.35; color: #475569; }
+@media (min-width: 700px) { .vit-grille { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; } .vit-vedette { padding: 22px 26px; gap: 20px; } }
+@media (hover: hover) { .vit-vedette:hover, .vit-tuile:hover { transform: translateY(-4px); border-color: #2563EB; box-shadow: 0 14px 28px -8px rgba(37,99,235,.35); } }
+.vit-vedette:focus-visible, .vit-tuile:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .vit-vedette, .vit-tuile { transition: none; } .vit-vedette:hover, .vit-tuile:hover { transform: none; } }
