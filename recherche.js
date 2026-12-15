@@ -92,10 +92,35 @@
     zone.appendChild(c);
   }
 
+  /* Un sujet de 2 à 4 mots qui commencent tous par une majuscule ressemble à un nom de personne : on demande
+     confirmation au lieu de refuser (Victor Hugo, Houphouët-Boigny, La Révolution Française sont de vrais sujets). */
+  function ressembleNom(s) {
+    var mots = s.match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’\-]*/g) || [];
+    return mots.length >= 2 && mots.length <= 4 && mots.every(function (w) { return /^[A-ZÀ-ÖØ-Þ]/.test(w); });
+  }
+  function demanderConfirmation(sujet) {
+    zone.textContent = '';
+    var c = el('div', 'r-msg r-confirme');
+    c.appendChild(el('strong', '', 'Est-ce bien un sujet ?'));
+    c.appendChild(el('p', '', 'Un personnage célèbre, un pays, un événement ou une notion : oui. Une personne de ton entourage (camarade, voisin, toi) : non.'));
+    var oui = el('button', 'btn', 'Oui, c\u2019est un sujet'); oui.type = 'button';
+    var non = el('button', 'btn btn-sec', 'Je corrige'); non.type = 'button';
+    oui.addEventListener('click', function () { lancer(sujet.toLocaleLowerCase('fr')); });
+    non.addEventListener('click', function () { zone.textContent = ''; champ.focus(); champ.select(); });
+    var rang = el('div', 'r-confirme-boutons'); rang.appendChild(oui); rang.appendChild(non);
+    c.appendChild(rang);
+    zone.appendChild(c);
+  }
+
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var sujet = champ.value.replace(/\s+/g, ' ').trim();
     if (sujet.length < 3) { message('Écris un sujet un peu plus précis.'); return; }
+    if (ressembleNom(sujet)) { demanderConfirmation(sujet); return; }
+    lancer(sujet);
+  });
+
+  function lancer(sujet) {
     bouton.disabled = true; bouton.textContent = 'Recherche…';
     message('Recherche en cours…');
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sujet: sujet, device_id: idAppareil() }) })
@@ -108,5 +133,5 @@
       })
       .catch(function () { message('Le réseau est instable. Réessaie dans un instant.'); })
       .then(function () { bouton.disabled = false; bouton.textContent = 'Chercher'; });
-  });
+  }
 })();

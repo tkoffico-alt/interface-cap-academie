@@ -43,6 +43,9 @@
   .r-conseil .btn { width: auto; margin-top: 4px; }
   .r-msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--option); border: 1px solid var(--bord); }
   .retour-bas { display: block; text-align: center; margin: 18px auto 0; padding: 10px 18px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); color: var(--primaire); font-weight: 700; text-decoration: none; width: fit-content; }
+  .r-confirme-boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .r-confirme-boutons .btn { width: auto; }
+  .r-confirme p { margin: 6px 0 0; }
   @media (max-width: 520px) { .r-form { flex-direction: column; } .r-form .btn { width: 100%; } }
 </style>
 </head>
@@ -60,7 +63,7 @@
         <input type="text" id="r-sujet" maxlength="80" placeholder="Exemple : les volcans" aria-label="Sujet de ta recherche" required>
         <button type="submit" class="btn" id="r-bouton">Chercher</button>
       </form>
-      <p class="doux r-regle">Écris seulement le sujet, en minuscules. Ne tape jamais ton nom ni celui d'une autre personne.</p>
+      <p class="doux r-regle">Écris le sujet de ton exposé. Ne tape jamais ton nom ni celui d'une personne de ton entourage.</p>
       <span id="r-reste" class="r-reste" hidden></span>
       <div id="r-resultats"></div>
     </section>
@@ -68,7 +71,7 @@
   <a class="retour-bas no-print" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
   <footer class="pied no-print">EdukaTchat™ — Propriété Intellectuelle Exclusive · © edukatchat.org</footer>
 </div>
-<script src="recherche.js?v=2"></script>
+<script src="recherche.js?v=3"></script>
 <script src="visites.js?v=1" defer></script>
 </body>
 </html>
