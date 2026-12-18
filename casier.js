@@ -145,7 +145,7 @@
     zone.classList.add('fiche-revision');
     intro.forEach(function (n) { zone.appendChild(n); });
     blocs.forEach(function (b) { zone.appendChild(b); });
-    if (queue.length) { var cl = el('div', 'fr-cloture'); queue.forEach(function (n) { cl.appendChild(n); }); zone.appendChild(cl); }
+    if (queue.length && !/casier/i.test(queue.map(function (n) { return n.textContent || ''; }).join(' '))) { var cl = el('div', 'fr-cloture'); queue.forEach(function (n) { cl.appendChild(n); }); zone.appendChild(cl); }
   }
 
   /* ---------- Formules mathématiques (KaTeX) ---------- */
