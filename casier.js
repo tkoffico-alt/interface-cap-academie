@@ -104,6 +104,50 @@
     }
   }
 
+  /* ---------- Fiche de révision : regroupement en blocs colorés (18/12/2026), toujours par le DOM ----------
+     Le plan est imposé par le prompt de l'Espace de Préparation. Le titre « Fiche de révision — … » est déjà en haut de la page :
+     il n'est pas répété. Repli : sous 2 sections reconnues, le texte reste tel quel. */
+  function typeSectionFiche(txt) {
+    var t = String(txt || '').replace(/[:\s]+$/, '').trim();
+    if (/^fiche de r[ée]vision\b/i.test(t)) return 'entete';
+    if (/^(?:[àa] retenir|l.essentiel)\b/i.test(t)) return 'retenir';
+    if (/^(?:d[ée]finitions?|formules?|notions?|rep[èe]res?|vocabulaire)\b/i.test(t)) return 'definitions';
+    if (/^(?:m[ée]thode|comment)\b/i.test(t)) return 'methode';
+    if (/^exemples?\b/i.test(t)) return 'exemple';
+    if (/^(?:erreurs?|pi[èe]ges?)\b/i.test(t)) return 'erreurs';
+    if (/^(?:je v[ée]rifie|v[ée]rifie)\b/i.test(t)) return 'verifier';
+    return '';
+  }
+  function habillerFicheRevision(zone) {
+    var noeuds = Array.prototype.slice.call(zone.childNodes);
+    var estTitre = function (n) { return n.nodeType === 1 && /^H[1-4]$/.test(n.tagName); };
+    var debut = -1;
+    noeuds.forEach(function (n, k) { if (debut < 0 && estTitre(n) && typeSectionFiche(n.textContent) === 'entete') debut = k; });
+    if (debut < 0) return;
+    var intro = noeuds.slice(0, debut), reste = noeuds.slice(debut + 1), fin = -1;
+    reste.forEach(function (n, k) { if (fin < 0 && n.nodeType === 1 && n.tagName === 'HR') fin = k; });
+    var corps = fin >= 0 ? reste.slice(0, fin) : reste, queue = fin >= 0 ? reste.slice(fin + 1) : [];
+    var blocs = [], courant = null, nb = 0;
+    corps.forEach(function (n) {
+      if (estTitre(n)) {
+        var type = typeSectionFiche(n.textContent);
+        if (type && type !== 'entete') {
+          courant = el('div', 'fr-bloc fr-' + type);
+          courant.appendChild(el('h3', 'fr-titre', n.textContent.trim()));
+          blocs.push(courant); nb++; return;
+        }
+      }
+      if (!courant) { courant = el('div', 'fr-bloc fr-autre'); blocs.push(courant); }
+      courant.appendChild(n);
+    });
+    if (nb < 2) return;
+    zone.textContent = '';
+    zone.classList.add('fiche-revision');
+    intro.forEach(function (n) { zone.appendChild(n); });
+    blocs.forEach(function (b) { zone.appendChild(b); });
+    if (queue.length) { var cl = el('div', 'fr-cloture'); queue.forEach(function (n) { cl.appendChild(n); }); zone.appendChild(cl); }
+  }
+
   /* ---------- Formules mathématiques (KaTeX) ---------- */
   var katexPret = null;
   function chargerKatex(suite) {
@@ -329,6 +373,8 @@
     /* un devoir s'affiche dans un cadre (comme dans les fiches), le texte copié reste le texte brut */
     var estDevoir = (f.source === 'devoir' || f.source === 'devoir_en_attente') && String(f.contenu || '').indexOf('```') < 0;
     rendre(estDevoir ? '```\n' + f.contenu + '\n```' : f.contenu, $('fiche-corps'));
+    $('fiche-corps').classList.remove('fiche-revision');
+    if (f.source === 'fiche') { try { habillerFicheRevision($('fiche-corps')); } catch (e) { /* repli : texte simple */ } }
     formules($('fiche-corps'));
     $('btn-supprimer').classList.toggle('cache', etat.courante.enAttente || horsConnexion);
     etat.courante.matiere = f.matiere || ''; etat.courante.titre = f.titre || '';

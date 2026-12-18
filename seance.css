@@ -117,3 +117,47 @@
 
 /* 22/11/2026 : liens dans les textes d'aide en couleur principale (indigo élève / brique enseignant), y compris déjà visités. */
 .doux a, .doux a:visited { color: var(--primaire); }
+
+  /* ===== 18/12/2026 : fiche de révision rangée au casier (blocs colorés, calqués sur l'affichage du chat) ===== */
+  .fiche-corps.fiche-revision { display: flex; flex-direction: column; gap: 12px; }
+  .fiche-corps .fr-bloc { border: 1px solid var(--bord); border-left-width: 5px; border-radius: 14px; padding: 12px 16px; background: var(--carte); }
+  .fiche-corps .fr-bloc > :last-child { margin-bottom: 0; }
+  .fiche-corps .fr-titre { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.3; }
+  .fiche-corps .fr-titre::before { margin-right: 0.45rem; }
+  .fiche-corps .fr-bloc p, .fiche-corps .fr-bloc li { line-height: 1.6; }
+  .fiche-corps .fr-bloc ul, .fiche-corps .fr-bloc ol { margin: 0.3rem 0; }
+  .fiche-corps .fr-retenir { background: #FFFBEB; border-color: #F3D78B; border-left-color: #E8A317; }
+  .fiche-corps .fr-retenir .fr-titre { color: #92600A; }
+  .fiche-corps .fr-retenir .fr-titre::before { content: "🎯"; }
+  .fiche-corps .fr-definitions { background: #EFF6FF; border-color: #BFDBFE; border-left-color: #3B82F6; }
+  .fiche-corps .fr-definitions .fr-titre { color: #1D3FA8; }
+  .fiche-corps .fr-definitions .fr-titre::before { content: "📖"; }
+  .fiche-corps .fr-methode { border-left-color: #3F63D8; }
+  .fiche-corps .fr-methode .fr-titre { color: #1D3FA8; }
+  .fiche-corps .fr-methode .fr-titre::before { content: "✍️"; }
+  .fiche-corps .fr-methode ol { list-style: none; padding-left: 0; counter-reset: etape; }
+  .fiche-corps .fr-methode ol > li { counter-increment: etape; position: relative; padding-left: 2.2rem; margin: 0.5rem 0; }
+  .fiche-corps .fr-methode ol > li::before { content: counter(etape); position: absolute; left: 0; top: 0.1rem; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+      background: #3F63D8; color: #FFFFFF; font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; }
+  .fiche-corps .fr-exemple { background: #F5F3FF; border-color: #DDD6FE; border-left-color: #8B5CF6; }
+  .fiche-corps .fr-exemple .fr-titre { color: #6D28D9; }
+  .fiche-corps .fr-exemple .fr-titre::before { content: "🧪"; }
+  .fiche-corps .fr-erreurs { background: #FEF2F2; border-color: #FECACA; border-left-color: #EF4444; }
+  .fiche-corps .fr-erreurs .fr-titre { color: #B91C1C; }
+  .fiche-corps .fr-erreurs .fr-titre::before { content: "⚠️"; }
+  .fiche-corps .fr-verifier { background: #ECFDF5; border-color: #A7F3D0; border-left-color: #10B981; }
+  .fiche-corps .fr-verifier .fr-titre { color: #047857; }
+  .fiche-corps .fr-verifier .fr-titre::before { content: "✅"; }
+  .fiche-corps .fr-autre { border-left-color: #94A3B8; }
+  .fiche-corps .fr-cloture { margin-top: 4px; }
+  :root[data-theme="dark"] .fiche-corps .fr-retenir { background: rgba(232, 163, 23, 0.10); border-color: rgba(232, 163, 23, 0.35); border-left-color: #E8A317; }
+  :root[data-theme="dark"] .fiche-corps .fr-retenir .fr-titre { color: #F5C451; }
+  :root[data-theme="dark"] .fiche-corps .fr-definitions { background: rgba(59, 130, 246, 0.10); border-color: rgba(59, 130, 246, 0.35); border-left-color: #3B82F6; }
+  :root[data-theme="dark"] .fiche-corps .fr-definitions .fr-titre, :root[data-theme="dark"] .fiche-corps .fr-methode .fr-titre { color: #A9BFFA; }
+  :root[data-theme="dark"] .fiche-corps .fr-exemple { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.35); border-left-color: #8B5CF6; }
+  :root[data-theme="dark"] .fiche-corps .fr-exemple .fr-titre { color: #C4B5FD; }
+  :root[data-theme="dark"] .fiche-corps .fr-erreurs { background: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.35); border-left-color: #EF4444; }
+  :root[data-theme="dark"] .fiche-corps .fr-erreurs .fr-titre { color: #FCA5A5; }
+  :root[data-theme="dark"] .fiche-corps .fr-verifier { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.35); border-left-color: #10B981; }
+  :root[data-theme="dark"] .fiche-corps .fr-verifier .fr-titre { color: #6EE7B7; }
+  @media print { .fiche-corps .fr-bloc { break-inside: avoid; } }
