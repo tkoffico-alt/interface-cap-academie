@@ -3252,3 +3252,46 @@ body.dark-theme .vit-sources span { background: rgba(15,23,42,.6); border-color:
 @media (hover: hover) { .vit-vedette:hover, .vit-tuile:hover { transform: translateY(-4px); border-color: #2563EB; box-shadow: 0 14px 28px -8px rgba(37,99,235,.35); } }
 .vit-vedette:focus-visible, .vit-tuile:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .vit-vedette, .vit-tuile { transition: none; } .vit-vedette:hover, .vit-tuile:hover { transform: none; } }
+
+
+/* ===== 18/12/2026 : FICHE DE RÉVISION de l'élève (Espace de Préparation) — réutilise .fiche-cours-eleve (bandeau, blocs).
+   Les icônes sont ajoutées ici (le prompt interdit les émojis à l'agent). Retour arrière : supprimer ce bloc. ===== */
+.fiche-cours-eleve.fiche-revision .fce-titre::before { margin-right: 0.45rem; }
+.fiche-revision .fce-entete { box-shadow: 0 6px 18px rgba(29, 63, 168, 0.25); }
+.fiche-revision .fce-entete .fce-titre::before { content: "📝"; }
+.fiche-revision .fce-entete p { font-size: 1.05rem; font-weight: 600; }
+.fiche-revision .fce-rev-retenir { background: #FFFBEB; border-color: #F3D78B; border-left: 5px solid #E8A317; }
+.fiche-revision .fce-rev-retenir .fce-titre { color: #92600A; }
+.fiche-revision .fce-rev-retenir .fce-titre::before { content: "🎯"; }
+.fiche-revision .fce-rev-definitions { background: #EFF6FF; border-color: #BFDBFE; border-left: 5px solid #3B82F6; }
+.fiche-revision .fce-rev-definitions .fce-titre::before { content: "📖"; }
+.fiche-revision .fce-rev-methode { border-left: 5px solid #3F63D8; }
+.fiche-revision .fce-rev-methode .fce-titre::before { content: "✍️"; }
+.fiche-revision .fce-rev-methode ol { list-style: none; padding-left: 0; counter-reset: etape; }
+.fiche-revision .fce-rev-methode ol > li { counter-increment: etape; position: relative; padding-left: 2.2rem; margin: 0.55rem 0; }
+.fiche-revision .fce-rev-methode ol > li::before {
+    content: counter(etape); position: absolute; left: 0; top: 0.12rem; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+    background: #3F63D8; color: #FFFFFF; font-size: 0.8rem; font-weight: 700; display: grid; place-items: center;
+}
+.fiche-revision .fce-rev-exemple { background: #F5F3FF; border-color: #DDD6FE; border-left: 5px solid #8B5CF6; }
+.fiche-revision .fce-rev-exemple .fce-titre { color: #6D28D9; }
+.fiche-revision .fce-rev-exemple .fce-titre::before { content: "🧪"; }
+.fiche-revision .fce-rev-erreurs { background: #FEF2F2; border-color: #FECACA; border-left: 5px solid #EF4444; }
+.fiche-revision .fce-rev-erreurs .fce-titre { color: #B91C1C; }
+.fiche-revision .fce-rev-erreurs .fce-titre::before { content: "⚠️"; }
+.fiche-revision .fce-rev-verifier { background: #ECFDF5; border-color: #A7F3D0; border-left: 5px solid #10B981; }
+.fiche-revision .fce-rev-verifier .fce-titre { color: #047857; }
+.fiche-revision .fce-rev-verifier .fce-titre::before { content: "✅"; }
+.fiche-revision .fce-rev-autre { border-left: 5px solid #94A3B8; }
+.fiche-revision-cloture { margin-top: 0.85rem; }
+.fiche-revision-cloture p { margin: 0.3rem 0; }
+body.dark-theme .fiche-revision .fce-rev-retenir { background: rgba(232, 163, 23, 0.10); border-color: rgba(232, 163, 23, 0.35); }
+body.dark-theme .fiche-revision .fce-rev-retenir .fce-titre { color: #F5C451; }
+body.dark-theme .fiche-revision .fce-rev-definitions { background: rgba(59, 130, 246, 0.10); border-color: rgba(59, 130, 246, 0.35); }
+body.dark-theme .fiche-revision .fce-rev-exemple { background: rgba(139, 92, 246, 0.12); border-color: rgba(139, 92, 246, 0.35); }
+body.dark-theme .fiche-revision .fce-rev-exemple .fce-titre { color: #C4B5FD; }
+body.dark-theme .fiche-revision .fce-rev-erreurs { background: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.35); }
+body.dark-theme .fiche-revision .fce-rev-erreurs .fce-titre { color: #FCA5A5; }
+body.dark-theme .fiche-revision .fce-rev-verifier { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.35); }
+body.dark-theme .fiche-revision .fce-rev-verifier .fce-titre { color: #6EE7B7; }
+@media print { .fiche-revision .fce-bloc { box-shadow: none; break-inside: avoid; } }

@@ -5009,6 +5009,71 @@ function repondreQuiz(bouton) {
     if (historique) saveChatHistory(historique.id.replace('-chat-history', ''));
 }
 
+// ❖ 18/12/2026 : mise en page de la FICHE DE RÉVISION de l'élève (Espace de Préparation).
+// Le prompt impose un plan fixe (titres sans émoji) ; ici on reconnaît ces titres et on groupe le Markdown en blocs
+// colorés (À retenir, Définitions et formules, Méthode, Exemple, Erreurs, Je vérifie) que style.css habille et illustre.
+// Repli : si le plan n'est pas reconnu (moins de 2 sections), le rendu standard est conservé tel quel.
+function habillerFicheRevisionEleve(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const noeuds = Array.from(tpl.content.childNodes);
+    const typeDe = (txt) => {
+        const t = String(txt || '').replace(/[:\s]+$/, '').trim();
+        if (/^fiche de r[ée]vision\b/i.test(t)) return 'entete';
+        if (/^(?:[àa] retenir|l.essentiel)\b/i.test(t)) return 'retenir';
+        if (/^(?:d[ée]finitions?|formules?|notions?|rep[èe]res?|vocabulaire)\b/i.test(t)) return 'definitions';
+        if (/^(?:m[ée]thode|comment)\b/i.test(t)) return 'methode';
+        if (/^exemples?\b/i.test(t)) return 'exemple';
+        if (/^(?:erreurs?|pi[èe]ges?)\b/i.test(t)) return 'erreurs';
+        if (/^(?:je v[ée]rifie|v[ée]rifie)\b/i.test(t)) return 'verifier';
+        return '';
+    };
+    const estTitre = (n) => n.nodeType === 1 && /^H[1-4]$/.test(n.tagName);
+    const debut = noeuds.findIndex((n) => estTitre(n) && typeDe(n.textContent) === 'entete');
+    if (debut < 0) return html;
+    const intro = noeuds.slice(0, debut);
+    const reste = noeuds.slice(debut + 1);
+    const fin = reste.findIndex((n) => n.nodeType === 1 && n.tagName === 'HR');
+    const corps = fin >= 0 ? reste.slice(0, fin) : reste;
+    const queue = fin >= 0 ? reste.slice(fin + 1) : [];
+    const sortie = document.createElement('div');
+    sortie.className = 'fiche-cours-eleve fiche-revision';
+    const entete = document.createElement('div');
+    entete.className = 'fce-bloc fce-entete';
+    const h1 = document.createElement('h1');
+    h1.className = 'fce-titre';
+    h1.textContent = 'FICHE DE RÉVISION';
+    entete.appendChild(h1);
+    const titreFiche = noeuds[debut].textContent.trim();
+    const m = /^fiche de r[ée]vision\s*[—–:\-]\s*(.+)$/i.exec(titreFiche);
+    if (m) { const sp = document.createElement('p'); sp.textContent = m[1].trim(); entete.appendChild(sp); }
+    sortie.appendChild(entete);
+    let courant = null, nbSections = 0;
+    corps.forEach((n) => {
+        if (n.nodeType === 3 && !n.textContent.trim()) return;
+        if (estTitre(n)) {
+            const type = typeDe(n.textContent);
+            if (type && type !== 'entete') {
+                courant = document.createElement('div');
+                courant.className = 'fce-bloc fce-rev-' + type;
+                const h = document.createElement('h2');
+                h.className = 'fce-titre';
+                h.textContent = n.textContent.trim();
+                courant.appendChild(h);
+                sortie.appendChild(courant);
+                nbSections++;
+                return;
+            }
+        }
+        if (!courant) { courant = document.createElement('div'); courant.className = 'fce-bloc fce-rev-autre'; sortie.appendChild(courant); }
+        courant.appendChild(n.cloneNode(true));
+    });
+    if (nbSections < 2) return html;
+    const bout = (liste) => { const d = document.createElement('div'); liste.forEach((n) => d.appendChild(n.cloneNode(true))); return d.innerHTML; };
+    const cloture = queue.length ? '<div class="fiche-revision-cloture">' + bout(queue) + '</div>' : '';
+    return bout(intro) + sortie.outerHTML + cloture;
+}
+
 // ❖ 24/11/2026 : mise en page de la FICHE DE COURS ÉLÈVE (second document de la Forge secondaire).
 // Le texte reste du Markdown standard ; on regroupe simplement les éléments en blocs (en-tête, objectifs,
 // parties du cours, « Ce que je retiens », exercices, corrigés) que style.css habille.
@@ -5175,6 +5240,10 @@ function afficherReponseAvecFondu(element, texteMarkdown, attenuerSignature, enC
         // 24/11/2026 : fiche de cours pour les élèves (Forge secondaire) -> mise en page dédiée.
         if (!enCoursDeFrappe && outil === 'forge' && /^\s*(?:#+\s*)?\**\s*FICHE DE COURS\b/i.test(source)) {
             try { html = habillerFicheCoursEleve(html); } catch (e) { /* repli : rendu standard */ }
+        }
+        // 18/12/2026 : fiche de révision de l'élève (plan fixe imposé par le prompt de l'Espace de Préparation) -> blocs colorés.
+        if (!enCoursDeFrappe && outil === 'sas' && /(?:^|\n)\s*#{1,4}\s*\**\s*Fiche de r[ée]vision\b/i.test(source)) {
+            try { html = habillerFicheRevisionEleve(html); } catch (e) { /* repli : rendu standard */ }
         }
         // ❖ "Mission" (Espace Élève) : le prompt du Sas est délibérément
         // conversationnel et sans structure (ni listes, ni emoji hors
