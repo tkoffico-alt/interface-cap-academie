@@ -30,6 +30,17 @@
 .t-orientation{--tc:#fb923c;--tf:#3a2210}
 .t-passage{--tc:#22d3ee;--tf:#0f3340}
 .t-faux{--tc:#ff8a80;--tf:#3d1d1f}}
+.vedettes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
+@media(max-width:760px){.vedettes{grid-template-columns:1fr}}
+.vedette{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;text-decoration:none;color:var(--txt);background:var(--carte);border:2px solid var(--vc);box-shadow:var(--ombre);border-top-width:7px}
+.vedette .vt{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--vc);line-height:1.25}
+.vedette .vi{font-size:1.9rem;line-height:1}
+.vedette .vx{font-size:.9rem;color:var(--doux)}
+.vedette .vb{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:99px;background:var(--vc);color:#fff;font-weight:800;padding:0 16px;text-align:center}
+.vedette:hover{transform:translateY(-1px)}
+.vedette.violet{--vc:#7c3aed}.vedette.orange{--vc:#c2410c}.vedette.jaune{--vc:#a16207}
+@media(prefers-color-scheme:dark){.vedette.violet{--vc:#a78bfa}.vedette.orange{--vc:#fb923c}.vedette.jaune{--vc:#fbbf24}.vedette .vb{color:#10151f}}
+.titre-vedettes{margin:0 0 8px;font-weight:800;font-size:.95rem;color:var(--doux)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .page{max-width:680px;margin:0 auto;padding:16px 16px 70px}
@@ -205,6 +216,7 @@ body::before{content:"";position:fixed;inset:0;background:url(logo-filigrane.web
 <p class="sous">Dates, démarches et démentis, avec la source de chaque information.</p>
 <p class="avis"><strong>Des informations sourcées.</strong> Elles viennent des directions du ministère de l'Éducation nationale ou de leurs communiqués relayés par la presse, avec la source de chacune. Avant toute démarche, confirme sur le site de la direction concernée.</p>
 <div class="partage"><a class="wa" id="pwa" href="#" target="_blank" rel="noopener">💬 Partager sur WhatsApp</a><button type="button" id="pcopie">🔗 Copier le lien</button></div>
+<div id="vedettes"></div>
 <div id="alerte" role="status"></div>
 <div class="filtres" id="filtres" role="group" aria-label="Choisis une rubrique"></div>
 <div id="contenu" aria-live="polite"><p class="vide">Chargement…</p></div>
@@ -369,6 +381,7 @@ document.querySelectorAll("[data-retour]").forEach(a=>a.addEventListener("click"
 fetch("infos-ecole.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
   DATA=j;
   const al=j.alerte;if(al&&al.texte&&(!al.jusqu_au||al.jusqu_au>=cle(auj())))$("#alerte").innerHTML='<p class="alerte-info"><strong>'+esc(al.titre||"À savoir")+' :</strong> '+esc(al.texte)+(al.date?' <span class="petit">(info du '+esc(fmt(al.date))+')</span>':'')+'</p>';
+  if(Array.isArray(j.vedettes)&&j.vedettes.length){$("#vedettes").innerHTML='<p class="titre-vedettes">Les services les plus demandés</p><div class="vedettes">'+j.vedettes.map(v=>'<a class="vedette '+esc(v.couleur||"")+'" href="'+esc(v.url)+'"'+(v.ext?' target="_blank" rel="noopener"':'')+'><span class="vt"><span class="vi" aria-hidden="true">'+esc(v.icone||"")+'</span>'+esc(v.titre)+'</span><span class="vx">'+esc(v.texte||"")+'</span><span class="vb">'+esc(v.bouton||"Ouvrir")+(v.ext?' ↗':'')+'</span></a>').join("")+'</div>'}
   filtres();rendre();$("#pied").textContent="Dernière mise à jour : "+fmt(j.maj)+"."
 }).catch(()=>{$("#contenu").innerHTML='<p class="vide">Impossible de charger les informations. Réessaie dans un instant.</p>'});
 </script>

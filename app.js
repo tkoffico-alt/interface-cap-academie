@@ -7855,8 +7855,8 @@ const hg = document.getElementById('univ-hg').value || "0";
     // ✦ CE QUI CHANGE : L'alerte exige désormais la date de naissance ✦
     // ❖ 01/11/2026 : la date de naissance est FACULTATIVE (elle ne sert qu'au filtre d'âge des
     // universités publiques ; absente, le Conseiller le signale sans rien supposer).
-    if (!serie || !moyenne) {
-        alert("L'algorithme requiert au moins votre série et votre moyenne."); return;
+    if (!serie) {
+        alert("Choisis au moins ta série."); return;
     }
 
     // ✦ L'accès est désormais libre pour tous les bacheliers ✦
@@ -7871,7 +7871,7 @@ const hg = document.getElementById('univ-hg').value || "0";
         note_pc: pc,  // ✦ Retour à l'identifiant originel et correct
         note_svt: svt,
         note_hg: hg,
-        moyenne_bac: moyenne
+        moyenne_bac: moyenne || "Non renseignée"
     };
 
     preparerArene('conseiller', `Le Conseiller Universitaire analyse vos résultats de la Série ${serie}... Que souhaitez-vous savoir sur vos orientations possibles ?`, inputs);

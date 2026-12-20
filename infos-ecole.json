@@ -693,5 +693,34 @@
    "court": "Passage 3e et Tle",
    "visibles": 3
   }
+ ],
+ "vedettes": [
+  {
+   "icone": "📊",
+   "titre": "Fiche des moyennes de mon enfant",
+   "texte": "Consultation gratuite sur le site de la DESPS (matricule, nom, date de naissance).",
+   "bouton": "Consulter la fiche",
+   "url": "https://agfne.sigfne.net/edit/moyenne/",
+   "couleur": "violet",
+   "ext": true
+  },
+  {
+   "icone": "🧭",
+   "titre": "Boussole d'Orientation",
+   "texte": "Élèves de 3e : situe-toi pour l'entrée en 2nde (outil EdukaTchat).",
+   "bouton": "Ouvrir la Boussole",
+   "url": "https://edukatchat.org/?ouvrir=boussole",
+   "couleur": "orange",
+   "ext": false
+  },
+  {
+   "icone": "🪪",
+   "titre": "Documents d'examen BEPC / BAC (DECO)",
+   "texte": "Édite tes documents de la session 2027 sur le site officiel : statut, type de document, matricule.",
+   "bouton": "Ouvrir le site de la DECO",
+   "url": "https://agce.exam-deco.org/edit/edit-docs/",
+   "couleur": "jaune",
+   "ext": true
+  }
  ]
 }
