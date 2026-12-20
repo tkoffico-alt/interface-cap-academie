@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-14",
+ "maj": "2026-12-20",
  "annee": {
   "titre": "Découpage de l'année scolaire 2026-2027",
   "rentree": "2026-09-14",
@@ -597,6 +597,101 @@
     "url": "https://agfne.sigfne.net/edit/moyenne/"
    },
    "visibles": 4
+  },
+  {
+   "id": "passage-calcul-mga",
+   "theme": "passage",
+   "titre": "Comment se calcule la Moyenne Générale Annuelle (MGA) en 2026-2027",
+   "texte": "Primaire : MGA = (moyenne des compositions mensuelles + 2 × moyenne de la composition de passage) ÷ 3. Secondaire général : MGA = (moyenne du 1er trimestre + 2 × moyenne du 2e trimestre + 2 × moyenne du 3e trimestre) ÷ 5. Autrement dit, au secondaire, le 1er trimestre compte pour 1, les 2e et 3e trimestres comptent pour 2 chacun. C'est cette MGA qui décide du passage en classe supérieure, selon les cartes qui suivent. Les décisions de fin d'année 2026-2027 suivent ces règles.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Circulaire n° 3027/MENAET/DPFC du 11 septembre 2026 : modalités de passage en classe supérieure (primaire et secondaire général)"
+    }
+   ],
+   "officiel": {
+    "nom": "education.gouv.ci",
+    "url": "https://www.education.gouv.ci"
+   },
+   "verifie": "2026-12-20",
+   "court": "Calcul de la MGA",
+   "visibles": 2
+  },
+  {
+   "id": "passage-primaire",
+   "theme": "passage",
+   "titre": "Primaire : passage en classe supérieure",
+   "texte": "Si la MGA est supérieure ou égale à 5 sur 10, l'élève passe en classe supérieure. Si elle est inférieure à 5 sur 10, l'avis du Conseil des Maîtres est requis.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Circulaire n° 3027/MENAET/DPFC du 11 septembre 2026 : modalités de passage en classe supérieure (primaire et secondaire général)"
+    }
+   ],
+   "officiel": {
+    "nom": "education.gouv.ci",
+    "url": "https://www.education.gouv.ci"
+   },
+   "verifie": "2026-12-20",
+   "court": "Passage au primaire",
+   "visibles": 3
+  },
+  {
+   "id": "passage-1er-cycle",
+   "theme": "passage",
+   "titre": "Collège (6e à 4e) : passage en classe supérieure",
+   "texte": "Élève non redoublant : MGA d'au moins 10/20, admission en classe supérieure. MGA de 9,50 à 9,99 : avis du conseil de classe requis. MGA de 8,50 à 9,49 : redoublement. MGA inférieure à 8,50 : exclusion de l'établissement ; l'élève peut toutefois se présenter au test d'entrée dans l'enseignement technique ou professionnel. Élève redoublant : MGA d'au moins 10/20, admission ; en dessous de 10/20, exclusion de l'établissement (on ne peut pas tripler une classe), avec la même possibilité de test d'entrée dans l'enseignement technique ou professionnel. Un élève qui a connu une rupture de scolarité d'au plus une année scolaire (maladie, grossesse en cours de scolarité, déplacement des parents, crises ou catastrophes, autres causes diverses) bénéficie d'un report de scolarité : à la reprise, il n'est pas considéré comme redoublant s'il ne l'était pas avant.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Circulaire n° 3027/MENAET/DPFC du 11 septembre 2026 : modalités de passage en classe supérieure (primaire et secondaire général)"
+    }
+   ],
+   "officiel": {
+    "nom": "education.gouv.ci",
+    "url": "https://www.education.gouv.ci"
+   },
+   "verifie": "2026-12-20",
+   "court": "Passage 6e à 4e",
+   "visibles": 3
+  },
+  {
+   "id": "passage-2nd-cycle",
+   "theme": "passage",
+   "titre": "Lycée (2nde et 1ère) : passage en classe supérieure",
+   "texte": "Élève non redoublant : MGA d'au moins 10/20, admission en classe supérieure. MGA de 9,50 à 9,99 : admis seulement s'il a obtenu la moyenne pondérée dans les matières spécifiques de sa série. MGA de 8,50 à 9,49 : redoublement. MGA inférieure à 8,50 : exclusion de l'établissement (test d'entrée possible dans l'enseignement technique ou professionnel). Élève redoublant : MGA d'au moins 10/20 pour être admis ; en dessous, exclusion de l'établissement. De la 2nde C à la 1ère C : l'élève admis passe en 1ère C si (moyenne annuelle de mathématiques + moyenne annuelle de physique-chimie) ÷ 2 est supérieure ou égale à 11/20 ; sinon il passe en 1ère D. Cette condition vaut aussi pour l'élève redoublant. Un élève de 1ère C admis passe en Terminale C, sauf avis contraire du conseil de classe.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Circulaire n° 3027/MENAET/DPFC du 11 septembre 2026 : modalités de passage en classe supérieure (primaire et secondaire général)"
+    }
+   ],
+   "officiel": {
+    "nom": "education.gouv.ci",
+    "url": "https://www.education.gouv.ci"
+   },
+   "verifie": "2026-12-20",
+   "court": "Passage 2nde et 1ère",
+   "visibles": 3
+  },
+  {
+   "id": "passage-fin-de-cycle",
+   "theme": "passage",
+   "titre": "3e et Terminale : décisions de fin d'année",
+   "texte": "En 3e, élève non redoublant : MGA de 8,50 à 10/20 : redoublement s'il n'est pas orienté par la CNO ; MGA inférieure à 8,50 : exclusion de l'établissement (test d'entrée possible dans l'enseignement technique ou professionnel). Entre 8,00 et 10,00 et non orienté par la CNO, il est possible de poursuivre dans l'enseignement secondaire général privé ou dans l'enseignement technique et professionnel, par concours ou à titre privé. En 3e, élève redoublant non orienté par la CNO : exclusion de l'établissement (on ne peut pas tripler). En Terminale, élève non redoublant : MGA de 8,50 à 10/20 : redoublement en cas d'échec au Baccalauréat ; MGA inférieure à 8,50 : exclusion en cas d'échec au Baccalauréat. En Terminale, élève redoublant : exclusion de l'établissement en cas d'échec au Baccalauréat. Dans les deux cas, l'élève peut se présenter au test d'entrée dans l'enseignement technique ou professionnel. Les bulletins de fin d'année de 3e et de Terminale doivent préciser la décision du conseil de classe : autorisé à redoubler en cas d'échec, exclu en cas d'échec, ou bénéficiant d'un report de scolarité.",
+   "niveau": "officiel",
+   "sources": [
+    {
+     "nom": "Circulaire n° 3027/MENAET/DPFC du 11 septembre 2026 : modalités de passage en classe supérieure (primaire et secondaire général)"
+    }
+   ],
+   "officiel": {
+    "nom": "education.gouv.ci",
+    "url": "https://www.education.gouv.ci"
+   },
+   "verifie": "2026-12-20",
+   "court": "Passage 3e et Tle",
+   "visibles": 3
   }
  ]
 }
