@@ -238,6 +238,8 @@ function afficherSucces(d){
   // Même chemin que l'Espace Enseignant : Forge = fiche stylée, Atelier = évaluation stylée.
   afficherReponseAvecFondu(zone, d.texte, true, false, d.type === 'fiche' ? 'forge' : (d.type === 'fiche_primaire' ? 'forge_primaire' : 'atelier'));
   document.querySelectorAll('#resultat .btn-action-doc,#resultat .fiche-plan-cahier-texte-bouton,#resultat .fiche-invite-texte').forEach(n=>n.remove());
+  // 21/12/2026 : si la mise en forme ne produit rien de lisible, on affiche au moins le texte reçu.
+  if((zone.innerText||'').trim().length < 20 && d.texte){ zone.textContent = d.texte; zone.style.whiteSpace = 'pre-wrap'; }
   document.getElementById('zoneResultat').classList.remove('cache');
   document.getElementById('cta').classList.remove('cache');
   document.getElementById('formulaire').classList.add('cache');
