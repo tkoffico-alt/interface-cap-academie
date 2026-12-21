@@ -117,7 +117,8 @@ th{color:var(--doux);font-weight:600;font-size:.9rem}
 @media(prefers-color-scheme:dark){.m-sceau{color:#e0c07a}}
 .pied-retour{margin:26px 0 0;text-align:center}.pied-retour .retour-app{margin:0}
 @media(min-width:900px){#app>.carte,#app>.brouillon,#app>.moment,#app>.erreur,#app>.vide{max-width:760px;margin-left:auto;margin-right:auto}#app>.lien{margin-left:max(0px,calc((100% - 760px)/2))}.grille{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
-</style></head><body><header class="hero"><div class="hero-in">
+</style><style>/* Filigrane : logo EdukaTchat très pâle (fichier léger), fixe, derrière le contenu (21/12/2026) */body::before{content:"";position:fixed;inset:0;background:url(logo-filigrane.webp) center 55%/min(78vw,430px) auto no-repeat;opacity:.085;pointer-events:none;z-index:-1}@media(prefers-color-scheme:dark){body::before{opacity:.11}}@media print{body::before{display:none}}</style>
+</head><body><header class="hero"><div class="hero-in">
 <a class="retour-app" href="https://edukatchat.org/">← Retour à EdukaTchat</a>
 <h1><span class="ico-salle" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5H3zM5 11v7M9 11v7M15 11v7M19 11v7M3 20h18" fill="none" stroke="#d4a73a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Cap Excellence</h1>
 <p class="sous">Chaque verrou a <b>tes chiffres</b> : rien à recopier, tout à comprendre. Franchis-en un pour ouvrir le suivant.</p>
