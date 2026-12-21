@@ -152,8 +152,9 @@ window.addEventListener("popstate",e=>{const t=e.state||{};let v=t.v||"accueil";
   etat.vue=v;try{history.replaceState({v:v,n:t.n||0},"")}catch(x){}rendre();window.scrollTo(0,0)});
 function aller(v){if(v==="diplomes"){location.href="diplomes-admin.html";return}etat.vue=v;rendre()}
 function menu(){const t=[["accueil","Verrous"],["honneur","Honneur"],["proposer","Proposer"]];
+  if(etat.debatActif)t.push(["debat","Grand Débat"]);
   if(etat.cat&&etat.cat.admin){t.push(["avis_admin","Avis"]);t.push(["diplomes","🎓 Diplômes"])}
-  return `<nav class="nav" aria-label="Sections">`+t.map(([k,l])=>`<button ${etat.vue===k?'aria-current="page"':""} onclick="aller('${k}')">${l}</button>`).join("")+`</nav>`}
+  return `<nav class="nav" aria-label="Sections">`+t.map(([k,l])=>`<button ${etat.vue===k||(k==="debat"&&etat.vue==="debat_res")?'aria-current="page"':""} onclick="aller('${k}')">${l}</button>`).join("")+`</nav>`}
 function demanderCode(){$("#app").innerHTML=`<div class="carte"><h2>Accès réservé</h2><p class="meta">Cap Excellence n'est pas encore ouvert à tous. Entre ton code d'accès pour continuer.</p>
   <label class="l" for="code">Code d'accès</label><input class="champ" id="code" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')validerCode()">
   <button class="btn plein" onclick="validerCode()">Entrer</button></div>`}
@@ -167,10 +168,86 @@ function sceau(n){const t=n>=24?["#f7f0df","#b08a3e","#7a5c17","Sceau d'or"]:(n>
   mo.observe(app,{childList:true})})();
 const nbV=m=>m.paliers.reduce((a,p)=>a+p.defis.filter(d=>!d.bonus&&d.statut==="valide").length,0);
 const nbT=m=>m.paliers.reduce((a,p)=>a+p.defis.filter(d=>!d.bonus).length,0);
+/* ❖ GRAND DÉBAT (21/12/2026) : onglet de Cap Excellence. Invisible tant que le serveur répond « actif: false ». */
+const MOTS_RE=/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*/g;
+const nbMots=t=>((t||"").match(MOTS_RE)||[]).length;
+const dateFr=ts=>new Date(ts*1000).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Abidjan"}).replace(":","h");
+function reste(ts,now){const s=Math.max(0,ts-now),j=Math.floor(s/86400),h=Math.floor(s%86400/3600);return j>0?`${j} jour${j>1?"s":""} et ${h} h`:`${h} h ${Math.floor(s%3600/60)} min`}
+const MANCHE_DE={these:1,refutation:3,conclusion:4};
+const CONSIGNE={
+  these:["Manche 1 · Ta thèse","Défends ton camp : dis clairement ce que tu penses, donne tes raisons et au moins un exemple ou un fait du dossier."],
+  refutation:["Manche 3 · Ta réfutation","Réponds aux deux objections de l'adversaire. Pour chacune : reconnais ce qui est juste, puis explique pourquoi ta position tient."],
+  conclusion:["Manche 4 · Ta conclusion","Termine en quelques phrases : ce qu'il faut retenir et pourquoi ton camp l'emporte."]};
+function timerDebat(){clearTimeout(etat.debatTimer);etat.debatTimer=null}
+async function debatAppel(chemin,corps){try{return await appel(chemin,corps)}catch(e){etat.debatErr=e.message;return null}}
+function compteur(id,min,max){const t=$("#"+id);if(!t)return;const n=nbMots(t.value),c=$("#"+id+"_c"),b=$("#"+id+"_b");
+  if(c){c.textContent=n+" mot"+(n>1?"s":"")+" (entre "+min+" et "+max+")";c.style.color=(n>=min&&n<=max)?"var(--ok)":"var(--doux)"}
+  if(b)b.disabled=!(n>=min&&n<=max)}
+let _brouTimer=null;
+function brouillonDebat(id,min,max){compteur(id,min,max);clearTimeout(_brouTimer);_brouTimer=setTimeout(()=>{const t=$("#"+id);if(t)debatAppel("/debat/brouillon",{motion_id:etat.debat.motion.id,texte:t.value})},1500)}
+async function debatActionner(chemin,corps){etat.debatErr="";const d=await debatAppel(chemin,corps);const complet=!!(d&&d.actif!==undefined);if(complet)etat.debat=d;rendreDebat(complet)}
+async function debatEnvoyer(cle){const t=$("#saisie");if(!t)return;const b=$("#saisie_b");if(b)b.disabled=true;
+  await debatActionner("/debat/manche",{motion_id:etat.debat.motion.id,manche:MANCHE_DE[cle],texte:t.value})}
+function blocMotion(d){const m=d.motion,note=m.type==="note";
+  const doss=m.dossier.length?`<details class="brouillon" ${note?"open":""}><summary>Dossier de faits (${m.dossier.length})</summary><ul style="margin:8px 0 0;padding-left:20px">${m.dossier.map(f=>`<li>${esc(f.fait)} <span class="meta">— ${esc(f.source)}</span></li>`).join("")}</ul></details>`:"";
+  return `<div class="carte"><span class="mention ${note?"m-ex":"m-ac"}">${note?"Débat noté et classé":"Débat d'essai : non classé"}</span>
+    <h2 style="margin-top:8px">${esc(m.question)}</h2><p class="meta">${esc(m.theme)} · se termine le ${esc(dateFr(m.cloture))} (encore ${reste(m.cloture,d.maintenant)})</p>
+    ${d.camp?`<p style="margin:8px 0"><b>Ton camp, tiré au sort : ${d.camp==="POUR"?"POUR":"CONTRE"}.</b> Tu défends cette position, même si ce n'est pas la tienne : c'est l'exercice.</p>`:""}${doss}
+    <details class="brouillon"><summary>Comment je suis noté(e) ? (sur 20)</summary><p class="meta" style="margin:8px 0 0">${d.grille.map(g=>esc(g.libelle)+" "+g.sur).join(" · ")}. Un jury IA lit ta copie ; tu peux demander une relecture humaine.</p></details></div>`}
+function blocSaisie(d,cle){const c=d.copie,[titre,aide]=CONSIGNE[cle],[min,max]=d.bornes[String(MANCHE_DE[cle])];
+  const avant=(cle!=="these"?`<details class="brouillon"><summary>Ma thèse</summary><p style="white-space:pre-wrap;margin:8px 0 0">${esc(c.these)}</p></details>`:"")+
+    (c.objections&&cle!=="these"?`<div class="carte" style="border-left:4px solid var(--or)"><b>Les objections de l'adversaire</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(c.objections)}</p></div>`:"")+
+    (cle==="conclusion"?`<details class="brouillon"><summary>Ma réfutation</summary><p style="white-space:pre-wrap;margin:8px 0 0">${esc(c.refutation)}</p></details>`:"");
+  return avant+`<div class="carte"><h2>${esc(titre)}</h2><p class="meta">${esc(aide)}</p>${c.erreur?`<p class="erreur" role="alert">${esc(c.erreur)}</p>`:""}
+    <label class="l" for="saisie">Ton texte</label><textarea class="champ" id="saisie" rows="9" oninput="brouillonDebat('saisie',${min},${max})">${esc(c.brouillon||"")}</textarea>
+    <p class="meta" id="saisie_c" aria-live="polite"></p><p class="meta">Pas de nom, d'adresse, de lien ni de numéro de téléphone dans ton texte. Reste respectueux(se) : on discute des idées, pas des personnes.</p>
+    <button class="btn plein" id="saisie_b" onclick="debatEnvoyer('${cle}')" disabled>Envoyer ${cle==="these"?"ma thèse":(cle==="refutation"?"ma réfutation":"ma conclusion")}</button></div>`}
+function blocNote(d){const c=d.copie,n=c.note,note=d.motion.type==="note";
+  return `<div class="carte" style="text-align:center"><div class="resume" style="justify-content:center"><div class="n">${String(n.total).replace(".",",")}<small style="font-size:1rem"> / 20</small></div></div>
+    ${n.mention?`<span class="mention-grand ${n.mention==="Excellence"?"m-ex":(n.mention==="Maîtrise"?"m-ma":"m-ac")}" style="animation:none">${esc(n.mention)}</span>`:""}
+    ${c.corrigee?`<p class="meta">Note relue et confirmée par un adulte.</p>`:""}</div>
+    <div class="carte"><h2>Le détail</h2>${n.criteres.map(k=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${esc(k.libelle)}</b><span>${String(k.note).replace(".",",")} / ${k.sur}</span></div><div class="barre"><i style="width:${Math.round(100*k.note/k.sur)}%"></i></div>${k.justification?`<p class="meta" style="margin:4px 0 0">${esc(k.justification)}</p>`:""}</div>`).join("")}
+    ${n.commentaire?`<p style="margin:14px 0 0"><b>Pour progresser :</b> ${esc(n.commentaire)}</p>`:""}
+    ${n.a_verifier.length?`<p style="margin:12px 0 0"><b>À vérifier :</b></p><ul style="margin:4px 0 0;padding-left:20px">${n.a_verifier.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+    <div class="carte"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" ${c.vitrine_ok?"checked":""} onchange="debatActionner('/debat/vitrine',{motion_id:etat.debat.motion.id,accord:this.checked}).then(()=>{})" style="margin-top:4px"><span>J'accepte qu'un extrait de mon texte, <b>sans mon pseudo</b>, puisse être montré comme exemple. Je peux changer d'avis quand je veux.</span></label>
+    <p style="margin:14px 0 0">${c.relecture?`<span class="meta">Ta demande de relecture est envoyée.</span>`:`<button class="btn" onclick="debatActionner('/debat/relecture',{motion_id:etat.debat.motion.id})">Demander une relecture humaine</button>`}</p></div>
+    ${note?`<p><button class="btn plein" onclick="aller('debat_res')">Voir le classement</button></p>`:`<p class="meta">Ce débat d'essai n'est pas classé : il sert à t'entraîner avant les débats notés.</p>`}`}
+async function rendreDebat(sansRecharger){timerDebat();const el=$("#app");
+  let d=etat.debat;
+  if(!sansRecharger||!d){d=await debatAppel("/debat",{});if(!d){el.innerHTML=menu()+`<div class="carte"><p class="erreur" role="alert">${esc(etat.debatErr||"Le Grand Débat n'est pas joignable pour le moment.")}</p></div>`;return}etat.debat=d}
+  let h=menu()+`<div class="carte"><h2>Le Grand Débat</h2><p class="meta" style="margin:2px 0 0">Défends un camp, réponds à un adversaire, argumente : une motion tous les quinze jours.</p></div>`;
+  if(d.besoin_pseudo){el.innerHTML=h+`<div class="carte"><p>Pour participer, choisis d'abord ton pseudonyme dans l'onglet <b>Verrous</b>.</p></div>`;return}
+  if(!d.motion){h+=`<div class="carte"><p style="margin:0">Aucun débat n'est ouvert en ce moment.</p>${d.suivante?`<p class="meta" style="margin:6px 0 0">Prochaine motion : ${esc(dateFr(d.suivante.ouverture))}.</p>`:""}</div>`;
+    if(d.derniere_close&&d.derniere_close.a_participe)h+=`<div class="carte"><b>${esc(d.derniere_close.question)}</b><p class="meta">${d.derniere_close.resultats_publies?"Les résultats sont publiés.":"Résultats le "+esc(dateFr(d.derniere_close.resultats))+"."}</p>${d.derniere_close.resultats_publies?`<button class="btn" onclick="etat.debatRes=etat.debat.derniere_close.id;aller('debat_res')">Voir le classement</button>`:""}</div>`;
+    el.innerHTML=h;return}
+  h+=blocMotion(d);const c=d.copie;
+  if(!c){h+=`<div class="carte"><p style="margin:0 0 10px">Tu as quatre manches : ta thèse, les objections de l'adversaire, ta réfutation, ta conclusion. Tu peux t'arrêter et reprendre quand tu veux avant la fin.</p><button class="btn plein" onclick="debatActionner('/debat/commencer',{})">Commencer le débat</button>${etat.debatErr?`<p class="erreur" role="alert">${esc(etat.debatErr)}</p>`:""}</div>`}
+  else if(["these","refutation","conclusion"].includes(c.etat))h+=blocSaisie(d,c.etat);
+  else if(c.etat==="objections_en_cours"||c.etat==="notation_en_cours"){const adv=c.etat==="objections_en_cours";
+    h+=`<div class="carte" role="status"><b>${adv?"L'adversaire prépare ses objections…":"Le jury lit ta copie…"}</b><p class="meta" style="margin:6px 0 0">Cela prend un peu de temps (jusqu'à une minute). Tu peux rester sur cette page : elle se met à jour toute seule.</p></div>`;
+    etat.debatTimer=setTimeout(()=>{if(etat.vue==="debat")rendreDebat()},3000)}
+  else if(c.etat==="objections_echec"||c.etat==="notation_echec")h+=`<div class="carte"><p class="erreur" role="alert">${esc(c.erreur)}</p><button class="btn plein" onclick="debatActionner('/debat/relancer',{motion_id:etat.debat.motion.id})">Réessayer</button></div>`;
+  else if(c.etat==="refuse"||c.etat==="alerte")h+=`<div class="carte" role="alert"><p style="margin:0">${esc(c.erreur)}</p></div>`;
+  else if(c.etat==="note"&&c.note)h+=blocNote(d);
+  el.innerHTML=h;
+  for(const k of ["these","refutation","conclusion"])if(c&&c.etat===k){const [mn,mx]=d.bornes[String(MANCHE_DE[k])];compteur("saisie",mn,mx)}}
+async function rendreDebatRes(){timerDebat();const el=$("#app");
+  const r=await debatAppel("/debat/resultats",{motion_id:etat.debatRes||(etat.debat&&etat.debat.motion?etat.debat.motion.id:"")});
+  let h=menu();
+  if(!r){el.innerHTML=h+`<div class="carte"><p class="erreur" role="alert">${esc(etat.debatErr)}</p></div>`;return}
+  if(!r.publie){el.innerHTML=h+`<div class="carte"><p style="margin:0">${r.type==="note"?"Le classement sera publié le "+esc(dateFr(r.resultats))+".":"Ce débat d'essai n'a pas de classement."}</p></div><p><button class="lien" onclick="aller('debat')">← Retour au débat</button></p>`;return}
+  h+=`<div class="carte"><h2>${esc(r.question)}</h2><p class="meta">${r.participants} participant${r.participants>1?"s":""}${r.moyenne!=null?" · moyenne "+String(r.moyenne).replace(".",",")+" / 20":""}</p>
+    ${r.mon_rang?`<p style="margin:8px 0"><b>Ton rang : ${r.mon_rang}${r.mon_rang===1?"er":"e"}</b> avec ${String(r.ma_note).replace(".",",")} / 20.</p>`:""}
+    <ol style="padding-left:22px;margin:10px 0 0">${r.classement.map(l=>`<li style="margin:4px 0"><b>${esc(l.pseudo)}</b> — ${String(l.total).replace(".",",")} / 20</li>`).join("")}</ol></div><p><button class="lien" onclick="aller('debat')">← Retour au débat</button></p>`;
+  el.innerHTML=h}
+async function detecterDebat(){try{const d=await appel("/debat",{});etat.debatActif=!!d.actif}catch(e){etat.debatActif=undefined}}
 async function rendre(){
-  suivreVue();
+  suivreVue();timerDebat();
   const el=$("#app");
   try{
+    if(etat.debatActif===undefined)await detecterDebat();
+    if(etat.vue==="debat")return rendreDebat();
+    if(etat.vue==="debat_res")return rendreDebatRes();
     if(etat.vue==="defi")return rendreDefi();
     if(etat.vue==="honneur")return rendreHonneur();
     if(etat.vue==="proposer")return rendreProposer();
