@@ -211,7 +211,7 @@ function blocNote(d){const c=d.copie,n=c.note,note=d.motion.type==="note";
     ${n.a_verifier.length?`<p style="margin:12px 0 0"><b>À vérifier :</b></p><ul style="margin:4px 0 0;padding-left:20px">${n.a_verifier.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
     <div class="carte"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" ${c.vitrine_ok?"checked":""} onchange="debatActionner('/debat/vitrine',{motion_id:etat.debat.motion.id,accord:this.checked}).then(()=>{})" style="margin-top:4px"><span>J'accepte qu'un extrait de mon texte, <b>sans mon pseudo</b>, puisse être montré comme exemple. Je peux changer d'avis quand je veux.</span></label>
     <p style="margin:14px 0 0">${c.relecture?`<span class="meta">Ta demande de relecture est envoyée.</span>`:`<button class="btn" onclick="debatActionner('/debat/relecture',{motion_id:etat.debat.motion.id})">Demander une relecture humaine</button>`}</p></div>
-    ${note?`<p><button class="btn plein" onclick="aller('debat_res')">Voir le classement</button></p>`:`<p class="meta">Ce débat d'essai n'est pas classé : il sert à t'entraîner avant les débats notés.</p>`}`}
+    <div class="carte">${note?`<button class="btn plein" onclick="aller('debat_res')">Voir le classement</button>`:`<p class="meta" style="margin:0">Ce débat d'essai n'est pas classé : il sert à t'entraîner avant les débats notés.</p>`}</div>`}
 async function rendreDebat(sansRecharger){timerDebat();const el=$("#app");
   let d=etat.debat;
   if(!sansRecharger||!d){d=await debatAppel("/debat",{});if(!d){el.innerHTML=menu()+`<div class="carte"><p class="erreur" role="alert">${esc(etat.debatErr||"Le Grand Débat n'est pas joignable pour le moment.")}</p></div>`;return}etat.debat=d}
@@ -235,10 +235,10 @@ async function rendreDebatRes(){timerDebat();const el=$("#app");
   const r=await debatAppel("/debat/resultats",{motion_id:etat.debatRes||(etat.debat&&etat.debat.motion?etat.debat.motion.id:"")});
   let h=menu();
   if(!r){el.innerHTML=h+`<div class="carte"><p class="erreur" role="alert">${esc(etat.debatErr)}</p></div>`;return}
-  if(!r.publie){el.innerHTML=h+`<div class="carte"><p style="margin:0">${r.type==="note"?"Le classement sera publié le "+esc(dateFr(r.resultats))+".":"Ce débat d'essai n'a pas de classement."}</p></div><p><button class="lien" onclick="aller('debat')">← Retour au débat</button></p>`;return}
+  if(!r.publie){el.innerHTML=h+`<div class="carte"><p style="margin:0">${r.type==="note"?"Le classement sera publié le "+esc(dateFr(r.resultats))+".":"Ce débat d'essai n'a pas de classement."}</p></div><button class="lien" onclick="aller('debat')">← Retour au débat</button>`;return}
   h+=`<div class="carte"><h2>${esc(r.question)}</h2><p class="meta">${r.participants} participant${r.participants>1?"s":""}${r.moyenne!=null?" · moyenne "+String(r.moyenne).replace(".",",")+" / 20":""}</p>
     ${r.mon_rang?`<p style="margin:8px 0"><b>Ton rang : ${r.mon_rang}${r.mon_rang===1?"er":"e"}</b> avec ${String(r.ma_note).replace(".",",")} / 20.</p>`:""}
-    <ol style="padding-left:22px;margin:10px 0 0">${r.classement.map(l=>`<li style="margin:4px 0"><b>${esc(l.pseudo)}</b> — ${String(l.total).replace(".",",")} / 20</li>`).join("")}</ol></div><p><button class="lien" onclick="aller('debat')">← Retour au débat</button></p>`;
+    <ol style="padding-left:22px;margin:10px 0 0">${r.classement.map(l=>`<li style="margin:4px 0"><b>${esc(l.pseudo)}</b> — ${String(l.total).replace(".",",")} / 20</li>`).join("")}</ol></div><button class="lien" onclick="aller('debat')">← Retour au débat</button>`;
   el.innerHTML=h}
 async function detecterDebat(){try{const d=await appel("/debat",{});etat.debatActif=!!d.actif}catch(e){etat.debatActif=undefined}}
 async function rendre(){
