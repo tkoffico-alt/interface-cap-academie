@@ -31,3 +31,6 @@ out/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Sauvegardes locales de Claude (avant chaque modification) : jamais publiees sur le site
+archives/

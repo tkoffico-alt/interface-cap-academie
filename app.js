@@ -5197,7 +5197,13 @@ function afficherReponseAvecFondu(element, texteMarkdown, attenuerSignature, enC
     const texteNormalise = String(texteMarkdown || '')
         .replace(/&lt;\s*br\s*\/?\s*&gt;/gi, '<br>')
         .replace(/<\s*br\s*\/?\s*>/gi, '<br>');
-    const source = attenuerSignature ? attenuerSignatureDocument(texteNormalise) : texteNormalise;
+    // ❖ 21/12/2026 : fiche secondaire -- le modèle écrit parfois un titre de phase « Développement — 60 min »
+    // juste avant « Séquence 1 — … » ; il restait collé en texte brut à la fin de la trace écrite de la
+    // Présentation. Cette ligne seule (durée totale déjà visible dans le tableau récapitulatif) est retirée.
+    const texteSansTitreOrphelin = (outil === 'forge')
+        ? texteNormalise.replace(/^[ \t]*\**[ \t]*D[ée]veloppement[ \t]*[—–-][ \t]*\d+[ \t]*(?:min(?:utes)?)?[ \t]*\**[ \t]*\r?\n+(?=[ \t]*\**[ \t]*S[ée]quence[ \t]+\d)/gim, '')
+        : texteNormalise;
+    const source = attenuerSignature ? attenuerSignatureDocument(texteSansTitreOrphelin) : texteSansTitreOrphelin;
 
     // ❖ Reskin visuel enrichi : tenté uniquement une fois la réponse
     // entièrement reçue (jamais pendant la frappe, pour ne pas afficher
