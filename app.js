@@ -5191,7 +5191,13 @@ function statutRedaction(outil, etat, bulle) {
 // Pendant la frappe, un curseur clignotant (▍) marque la fin du texte déjà
 // reçu -- signal de frappe en cours standard, retiré au rendu final.
 function afficherReponseAvecFondu(element, texteMarkdown, attenuerSignature, enCoursDeFrappe, outil, styliserDevoir) {
-    const source = attenuerSignature ? attenuerSignatureDocument(texteMarkdown) : texteMarkdown;
+    // ❖ 21/12/2026 : le modèle écrit parfois la balise de retour à la ligne sous une forme déformée
+    // (« < br > », « &lt;br&gt; ») que le rendu ne reconnaissait pas : elle s'affichait en clair dans
+    // les tableaux de fiche. On la ramène à « <br> » avant tout traitement.
+    const texteNormalise = String(texteMarkdown || '')
+        .replace(/&lt;\s*br\s*\/?\s*&gt;/gi, '<br>')
+        .replace(/<\s*br\s*\/?\s*>/gi, '<br>');
+    const source = attenuerSignature ? attenuerSignatureDocument(texteNormalise) : texteNormalise;
 
     // ❖ Reskin visuel enrichi : tenté uniquement une fois la réponse
     // entièrement reçue (jamais pendant la frappe, pour ne pas afficher
