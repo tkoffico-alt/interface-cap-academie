@@ -61,6 +61,14 @@
     } catch (e) { return 'direct'; }
   }
 
+  /* ❖ 22/12/2026 — Filtre anti-robots : on ne compte ni les navigateurs pilotés par un programme (navigator.webdriver),
+     ni les agents qui se déclarent robots. Un visiteur n'est compté qu'à son PREMIER GESTE (toucher, clic, défilement,
+     touche) : un robot qui charge la page et repart sans rien faire n'est plus compté. */
+  try {
+    var ua = navigator.userAgent || '';
+    if (navigator.webdriver === true || /bot|crawl|spider|slurp|headless|lighthouse|preview|phantom|selenium|puppeteer|playwright|monitor/i.test(ua)) return;
+  } catch (e) {}
+
   var id = appareil();
   if (!id) return;
   var salle = '';
@@ -108,11 +116,20 @@
     });
   }
 
-  envoyer('vue');
-  /* « Pouls » : une fois par minute tant que la page est visible, pendant 30 minutes au plus (sert au « en ligne maintenant »). */
-  var n = 0;
-  var minuterie = setInterval(function () {
-    if (++n > 30) { clearInterval(minuterie); return; }
-    if (document.visibilityState === 'visible') envoyer('pouls');
-  }, 60000);
+  /* Premier geste du visiteur : c'est alors seulement que la vue est envoyée, puis le « pouls ». */
+  var GESTES = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll', 'mousemove'];
+  var demarre = false;
+  function demarrer() {
+    if (demarre) return;
+    demarre = true;
+    GESTES.forEach(function (g) { window.removeEventListener(g, demarrer, true); });
+    envoyer('vue');
+    /* « Pouls » : une fois par minute tant que la page est visible, pendant 30 minutes au plus (sert au « en ligne maintenant »). */
+    var n = 0;
+    var minuterie = setInterval(function () {
+      if (++n > 30) { clearInterval(minuterie); return; }
+      if (document.visibilityState === 'visible') envoyer('pouls');
+    }, 60000);
+  }
+  GESTES.forEach(function (g) { window.addEventListener(g, demarrer, { capture: true, passive: true }); });
 })();
