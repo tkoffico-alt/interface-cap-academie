@@ -2363,7 +2363,7 @@ function separerTraceEtTitreSuivant(segment) {
     // en texte brut à la fin de la trace écrite précédente.
     // 24/11/2026 : « Séquence N » et les moments chiffrés (« Développement (85 min) ») comptent aussi
     // comme titres d'étape, pour ne plus rester collés à la fin de la trace écrite précédente.
-    const reTitreEtape = /^(?:S[ée](?:ance|quence)\s+\d+|Activit[ée]\s+\d+|[IVX]{1,4}\.|(?:Pr[ée]sentation|D[ée]veloppement|[ÉE]valuation|R[ée]investissement)\s*\(\s*\d)\s*\S/i;
+    const reTitreEtape = /^(?:S[ée](?:ance|quence)\s+\d+|Session\s+\d+|Sesi[óo]n\s+\d+|Sitzung\s+\d+|Activit[ée]\s+\d+|[IVX]{1,4}\.|(?:Pr[ée]sentation|D[ée]veloppement|[ÉE]valuation|R[ée]investissement)\s*\(\s*\d)\s*\S/i;
     let debutTitres = paragraphes.length;
     while (debutTitres > 1 && paragraphes[debutTitres - 1].length <= 110 && !paragraphes[debutTitres - 1].includes('\n')
            && reTitreEtape.test(paragraphes[debutTitres - 1]) && !/[.!?]$/.test(paragraphes[debutTitres - 1])) debutTitres--;
@@ -2651,7 +2651,10 @@ function analyserFicheLecon(texteBrut) {
     let titreCourant = (() => {
         const premierProf = marqueursPhase.find(m => m.type === 'prof');
         if (!premierProf) return '';
-        return texte.slice(deroulementDebut, premierProf.start).replace(/^[\s\-•]+/, '').trim();
+        // ❖ 23/12/2026 : plusieurs titres consécutifs avant la première étape (« Session 1 — Giving opinions (1 hour) »
+        // puis « I. Introductory activities ») s'affichaient collés par une simple espace : on les sépare par « — ».
+        return texte.slice(deroulementDebut, premierProf.start)
+            .split('\n').map(l => l.replace(/^[\s\-•]+/, '').trim()).filter(Boolean).join(' — ');
     })();
 
     for (let k = 0; k < marqueursPhase.length;) {
