@@ -5085,11 +5085,11 @@ function habillerFicheCoursEleve(html) {
     sortie.className = 'fiche-cours-eleve';
     const typeDe = (txt) => {
         const t = txt.replace(/[:\s]+$/, '').trim();
-        if (/^FICHE DE COURS\b/i.test(t)) return 'entete';
-        if (/^ce que je dois savoir faire$/i.test(t)) return 'savoir';
-        if (/^ce que je retiens$/i.test(t)) return 'retiens';
-        if (/^exercices?\b/i.test(t)) return 'exercices';
-        if (/^corrig[ée]s?$/i.test(t)) return 'corriges';
+        if (/^(?:FICHE DE COURS|COURSE SHEET)\b/i.test(t)) return 'entete';
+        if (/^(?:ce que je dois savoir faire|what i should be able to do)$/i.test(t)) return 'savoir';
+        if (/^(?:ce que je retiens|what i remember)$/i.test(t)) return 'retiens';
+        if (/^(?:exercices?|practice exercises?)\b/i.test(t)) return 'exercices';
+        if (/^(?:corrig[ée]s?|answers?)$/i.test(t)) return 'corriges';
         if (/^(?:[IVX]{1,4})\.\s*\S/.test(t)) return 'partie';
         return '';
     };
@@ -5115,8 +5115,8 @@ function habillerFicheCoursEleve(html) {
                 let titreTexte = n.textContent.trim(), sousTitre = '';
                 if (type === 'entete') {
                     // « FICHE DE COURS — Arts plastiques, 6e : Couleur-matière » sur une seule ligne : le titre reste seul, le reste passe dessous.
-                    const m = /^FICHE DE COURS\s*[—–:\-]\s*(.+)$/i.exec(titreTexte);
-                    if (m) { titreTexte = 'FICHE DE COURS'; sousTitre = m[1].trim(); }
+                    const m = /^(FICHE DE COURS|COURSE SHEET)\s*[—–:\-]\s*(.+)$/i.exec(titreTexte);
+                    if (m) { titreTexte = m[1].toUpperCase(); sousTitre = m[2].trim(); }
                 }
                 h.textContent = titreTexte;
                 courant.appendChild(h);
@@ -5250,7 +5250,7 @@ function afficherReponseAvecFondu(element, texteMarkdown, attenuerSignature, enC
                 .replace(JETON_SIGNATURE_FIN, '</span>');
         }
         // 24/11/2026 : fiche de cours pour les élèves (Forge secondaire) -> mise en page dédiée.
-        if (!enCoursDeFrappe && outil === 'forge' && /^\s*(?:#+\s*)?\**\s*FICHE DE COURS\b/i.test(source)) {
+        if (!enCoursDeFrappe && outil === 'forge' && /^\s*(?:#+\s*)?\**\s*(?:FICHE DE COURS|COURSE SHEET)\b/i.test(source)) {
             try { html = habillerFicheCoursEleve(html); } catch (e) { /* repli : rendu standard */ }
         }
         // 18/12/2026 : fiche de révision de l'élève (plan fixe imposé par le prompt de l'Espace de Préparation) -> blocs colorés.
@@ -7253,9 +7253,9 @@ function deduireMetaFicheForge(source) {
     const nettoyer = (v) => String(v || '').replace(/[*_`#]/g, '').replace(/\s+/g, ' ').replace(/^[\s:;\-–—]+|[\s;]+$/g, '').trim();
     const champ = (re) => { const m = re.exec(source || ''); return m ? nettoyer(m[1]).slice(0, 80) : ''; };
     const lignes = String(source || '').split('\n').map(l => nettoyer(l)).filter(Boolean);
-    if (lignes.length && /^FICHE DE COURS\b/i.test(lignes[0])) {
+    if (lignes.length && /^(?:FICHE DE COURS|COURSE SHEET)\b/i.test(lignes[0])) {
         // Deux formes vues : « Philosophie — 1ère A — Titre » (ligne 2) ou « FICHE DE COURS — Arts plastiques, 6e : Titre » (ligne 1).
-        let reste = lignes[0].replace(/^FICHE DE COURS\s*[—–:\-]?\s*/i, '').trim();
+        let reste = lignes[0].replace(/^(?:FICHE DE COURS|COURSE SHEET)\s*[—–:\-]?\s*/i, '').trim();
         if (!reste && lignes[1]) reste = lignes[1];
         let matiere = '', classe = '', sujet = '';
         const A = reste.split(/\s+[—–]\s+/);
