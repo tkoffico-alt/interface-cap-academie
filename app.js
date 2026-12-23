@@ -6718,6 +6718,25 @@ let teacherConversationIds = {
 // On remet donc le compteur à zéro quand l'instituteur demande une
 // NOUVELLE fiche. « Ajouter des exercices », en revanche, se rapporte à la
 // fiche précédente : ce bouton doit conserver le fil.
+// ❖ 23/12/2026 : bouton « Nouvelle consultation » des Cabinets : repart d'une conversation Dify vierge,
+// retire l'échange affiché (sauf le message d'accueil) et abandonne toute pièce jointe encore en attente.
+function nouvelleConsultation(outil) {
+    if (!(outil in teacherConversationIds)) return;
+    if (!window.confirm("Démarrer une nouvelle consultation ? L'échange affiché sur cet écran sera effacé (ce que vous avez enregistré dans votre bibliothèque est conservé).")) return;
+    reinitialiserConversationEnseignant(outil);
+    delete fichiersEnAttente[`${outil}-chat-history`];
+    const historique = document.getElementById(`${outil}-chat-history`);
+    if (historique) {
+        const accueil = historique.querySelector('.system-message');
+        Array.from(historique.children).forEach(enfant => { if (enfant !== accueil) enfant.remove(); });
+    }
+    const champ = document.getElementById(`${outil}-user-input`);
+    if (champ) champ.value = '';
+    const caseWeb = document.getElementById(`${outil}-recherche-web`);
+    if (caseWeb) caseWeb.checked = false;
+    try { saveChatHistory(outil); } catch (e) {}
+}
+
 function reinitialiserConversationEnseignant(outil) {
     if (!(outil in teacherConversationIds)) return;
     teacherConversationIds[outil] = "";

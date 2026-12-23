@@ -2172,6 +2172,7 @@
                         <button type="button" class="btn-suggestion sug-outil" data-outil="cabinet" data-message="Donne-moi un conseil pédagogique pour un point du programme que je maîtrise moins.">🧑‍🏫 Conseil pédagogique</button>
                         <button type="button" class="btn-suggestion sug-ambre" data-outil="cabinet" data-prefill="Difficulté récurrente — Classe : … ; Matière : … ; Ce que je constate chez les élèves : …">📊 Analyser une difficulté</button>
                         <button type="button" class="btn-suggestion sug-outil" data-outil="cabinet" data-recherche-web="1" data-prefill="Je cherche des informations sur : …">🌐 Chercher sur le web</button>
+                        <button type="button" class="btn-suggestion btn-formulaire-guide sug-outil" onclick="nouvelleConsultation('cabinet')" title="Effacer cet échange et repartir d'une conversation vierge">↺ Nouvelle consultation</button>
                     </div>
                     <div class="chat-input-wrapper">
                         <button class="btn-attachment btn-icone-outil btn-icone-neutre" onclick="declencherJoindreImage('cabinet-chat-history', 'cabinet')" title="Joindre une photo (JPG/PNG uniquement, bien éclairée et à plat)">
@@ -2240,7 +2241,8 @@
                         <button type="button" class="btn-suggestion sug-outil" data-outil="cabinet_primaire" data-message="Donne-moi un conseil pédagogique pour un point du programme que je maîtrise moins.">🧑‍🏫 Conseil pédagogique</button>
                         <button type="button" class="btn-suggestion sug-principal" data-outil="cabinet_primaire" data-prefill="Élève en difficulté — Classe : … ; Matière : … ; Ce que j'observe : …">📊 Un élève en difficulté</button>
                         <button type="button" class="btn-suggestion sug-vert" data-outil="cabinet_primaire" data-message="Comment gérer une classe à plusieurs niveaux de compréhension ?">🧭 Gestion de classe</button>
-                    </div>
+                        <button type="button" class="btn-suggestion btn-formulaire-guide sug-outil" onclick="nouvelleConsultation('cabinet_primaire')" title="Effacer cet échange et repartir d'une conversation vierge">↺ Nouvelle consultation</button>
+                     </div>
                     <div class="chat-input-wrapper">
                         <button class="btn-attachment btn-icone-outil btn-icone-neutre" onclick="declencherJoindreImage('cabinet_primaire-chat-history', 'cabinet_primaire')" title="Joindre une photo (JPG/PNG uniquement, bien éclairée et à plat)">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
@@ -2284,7 +2286,7 @@
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
     <script src="symboles.js?v=3"></script>
-    <script src="app.js?v=4.28"></script>
+    <script src="app.js?v=4.29"></script>
     <script src="installer.js?v=1" defer></script>
     <script>
     // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant
