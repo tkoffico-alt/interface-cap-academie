@@ -17,7 +17,14 @@
   function estPremium() { var c = sceauSalle(); return !!c && !/^ENS-/.test(c); }
   function ecrire(cle, valeur) { try { localStorage.setItem(cle, valeur); } catch (e) { /* indisponible */ } }
   // ❖ 02/12/2026 : barre de symboles (maths / physique-chimie) partagée : voir symboles.js
-  function barreSymboles(zone) { return window.barreSymboles(zone, { replie: true }); }
+  // ❖ 27/12/2026 : clavier selon la matière de la salle (champ libre) : accents si espagnol / allemand, sinon symboles scientifiques.
+  function contexteSalle() {
+    var m = ((etat && etat.donnees && etat.donnees.matiere) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/espagnol|espanol|spanish/.test(m)) return 'espagnol';
+    if (/allemand|deutsch|german/.test(m)) return 'allemand';
+    return 'sciences';
+  }
+  function barreSymboles(zone) { return window.barreSymboles(zone, { replie: true, contexte: contexteSalle }); }
 
   function el(balise, classe, texte) {
     var e = document.createElement(balise);

@@ -2286,14 +2286,20 @@
          comme katex.js, pour la même raison (ABCJS.renderAbc doit exister au
          moment du premier rendu de réponse). -->
     <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
-    <script src="symboles.js?v=3"></script>
+    <script src="symboles.js?v=4"></script>
     <script src="app.js?v=4.29"></script>
     <script src="installer.js?v=1" defer></script>
     <script>
     // ❖ 02/12/2026 : bouton « √ » + bulle de symboles (maths / physique-chimie) dans l'Espace de Préparation et les 3 espaces enseignant
     document.addEventListener('DOMContentLoaded', function () {
+        // ❖ 27/12/2026 : clavier selon la matière. Espace de Préparation : accents espagnols / allemands si la matière est une de ces
+        // langues, sinon symboles scientifiques. Espaces enseignant : tous les claviers (la matière n'est pas connue du champ).
+        var contexteSas = function () {
+            var a = (typeof avatarActif !== 'undefined') ? avatarActif : '';
+            return (a === 'espagnol' || a === 'allemand') ? a : 'sciences';
+        };
         ['sas', 'atelier', 'forge', 'cabinet'].forEach(function (k) {
-            if (window.symbolesBulle) window.symbolesBulle(document.getElementById(k + '-user-input'));
+            if (window.symbolesBulle) window.symbolesBulle(document.getElementById(k + '-user-input'), { contexte: k === 'sas' ? contexteSas : 'tout' });
         });
         // Sur petit écran, le champ est étroit : texte d'invite raccourci pour qu'il reste lisible en entier
         var sas = document.getElementById('sas-user-input');
