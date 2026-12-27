@@ -2528,6 +2528,14 @@ body.dark-theme .defi-btn-secondaire { background: #334155; color: #E2E8F0; bord
 .banniere-actions-sas .btn-banniere-historique:hover { background: #DBEAFE; border-color: #93C5FD; }
 .banniere-actions-sas .btn-banniere-aide { background: #FFFBEB; color: #92400E; border-color: #FDE68A; font-size: 0.78rem; }
 .banniere-actions-sas .btn-banniere-aide:hover { background: #FEF3C7; border-color: #FCD34D; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10); }
+.banniere-actions-sas .btn-banniere-recherche { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+.banniere-actions-sas .btn-banniere-recherche:hover { background: #EDE9FE; border-color: #C4B5FD; }
+body.dark-theme .banniere-actions-sas .btn-banniere-recherche { background: rgba(139, 92, 246, 0.14); color: #C4B5FD; border-color: rgba(139, 92, 246, 0.40); }
+@media (max-width: 700px) {
+    /* Téléphone : icône seule pour que la rangée reste sur une ligne */
+    .banniere-actions-sas .btn-recherche-texte { display: none; }
+    .banniere-actions-sas .btn-banniere-recherche { padding: 0.18rem 0.5rem; }
+}
 body.dark-theme .banniere-actions-sas .btn-banniere-action { box-shadow: none; }
 body.dark-theme .banniere-actions-sas .btn-banniere-nouvelle { background: rgba(16, 185, 129, 0.14); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.40); }
 body.dark-theme .banniere-actions-sas .btn-banniere-historique { background: rgba(59, 130, 246, 0.14); color: #93C5FD; border-color: rgba(59, 130, 246, 0.40); }
