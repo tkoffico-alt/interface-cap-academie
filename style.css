@@ -2544,6 +2544,12 @@ body.dark-theme .banniere-actions-sas .btn-banniere-aide { background: rgba(245,
     .banniere-actions-sas .btn-banniere-action { min-height: 28px; padding: 0.18rem 0.6rem; font-size: 0.74rem; }
 }
 
+/* Téléphone : boutons de la bannière du Sas un peu plus serrés pour que « Aide » reste sur la même ligne que « Recherche guidée » (27/12/2026) */
+@media (max-width: 700px) {
+    .banniere-actions-sas { gap: 0.28rem; }
+    .banniere-actions-sas .btn-banniere-action { padding: 0.18rem 0.46rem; gap: 0.22rem; }
+}
+
 /* ===== BOUTONS D'ACTION « APRÈS DOCUMENT » (30/10/2026) =====
    Visibles seulement une fois un document généré (classe .doc-pret posée par app.js). */
 .suggestions-rapides .btn-suggestion[data-apres-doc]:not(.doc-pret) { display: none !important; }
