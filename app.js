@@ -5395,7 +5395,7 @@ function demarrerSeanceAvance() {
     sasAvance[avatarActif] = true;
     const note = document.createElement('div');
     note.className = 'message system-message';
-    note.textContent = "Séance pour prendre de l'avance : on apprend pas à pas un chapitre pas encore vu en classe. Rien n'est noté ni enregistré, et ce n'est pas compté dans tes messages gratuits.";
+    note.textContent = "Séance pour prendre de l'avance : on apprend pas à pas un chapitre pas encore vu en classe. Tu peux choisir dans la liste proposée ou écrire le chapitre de ton choix. Rien n'est noté ni enregistré, et ce n'est pas compté dans tes messages gratuits.";
     chat.appendChild(note);
     const champ = document.getElementById('sas-user-input');
     if (champ && !champ.disabled) {
