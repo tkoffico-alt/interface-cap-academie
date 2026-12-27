@@ -43,6 +43,7 @@ document.addEventListener('click', function (evenement) {
     if (!bouton) return;
     if (bouton.classList.contains('btn-formulaire-guide')) return; // ouvre son propre panneau (ouvrirFormulaireGuide)
     const outil = bouton.dataset.outil || 'sas';
+    if (bouton.dataset.avance) { demarrerSeanceAvance(); return; } // ❖ 27/12/2026 : « Apprendre à l'avance »
     // ❖ 30/10/2026 : bouton « à pré-remplir » (data-prefill) : il place un modèle à
     // compléter dans le champ SANS rien envoyer (aucun appel au modèle, aucun message
     // du quota quotidien consommé tant que l'utilisateur n'a pas envoyé lui-même).
@@ -5379,11 +5380,36 @@ function archiverSessionSas(avatar, html, convId) {
     return ecrireHistoriqueSas(avatar, liste.slice(0, HIST_SAS_MAX));
 }
 
-function nouvelleSessionSas() {
+// ❖ 27/12/2026 -- MODE « APPRENDRE À L'AVANCE » (par matière) : l'élève veut étudier un chapitre pas encore vu
+// en classe. Le drapeau part avec chaque message : le serveur ne compte pas ces échanges dans le quota gratuit
+// (plafond quotidien à part) et n'enregistre ni devoir, ni notion, ni chapitre vu, ni rapport au parent.
+const sasAvance = {};
+
+function demarrerSeanceAvance() {
+    const chat = document.getElementById('sas-chat-history');
+    if (!chat) return;
+    if (chat.querySelector('.user-message')) {
+        if (!confirm("Commencer une séance pour prendre de l'avance ?\nLa discussion en cours sera classée dans l'Historique.")) return;
+        nouvelleSessionSas(true);
+    }
+    sasAvance[avatarActif] = true;
+    const note = document.createElement('div');
+    note.className = 'message system-message';
+    note.textContent = "Séance pour prendre de l'avance : on apprend pas à pas un chapitre pas encore vu en classe. Rien n'est noté ni enregistré, et ce n'est pas compté dans tes messages gratuits.";
+    chat.appendChild(note);
+    const champ = document.getElementById('sas-user-input');
+    if (champ && !champ.disabled) {
+        sasPremierEchangeEnAttente = false;
+        champ.value = "Je veux apprendre à l'avance un chapitre pas encore vu en classe. Propose-moi les prochains chapitres du programme, je choisirai.";
+        sendSasMessage();
+    }
+}
+
+function nouvelleSessionSas(sansConfirmation) {
     const chatHistory = document.getElementById('sas-chat-history');
     if (!chatHistory) return;
     const aEchange = !!chatHistory.querySelector('.user-message');
-    if (aEchange && !confirm("Terminer cette session et en commencer une nouvelle ?\nLa session actuelle sera classée dans l'Historique.")) return;
+    if (aEchange && !sansConfirmation && !confirm("Terminer cette session et en commencer une nouvelle ?\nLa session actuelle sera classée dans l'Historique.")) return;
 
     if (aEchange) {
         declencherClotureAutomatiqueSas('nouvelle_session'); // envoie le rapport avec l'ancien conversation_id
@@ -5391,6 +5417,7 @@ function nouvelleSessionSas() {
         archiverSessionSas(avatarActif, chatHistory.innerHTML, sasConversationIds[avatarActif] || '');
     }
     sasConversationIds[avatarActif] = '';
+    sasAvance[avatarActif] = false; // ❖ 27/12/2026 : une nouvelle discussion sort du mode « à l'avance »
     sasSessionOuverte = false;
     sasClotureDejaEnvoyee = false;
     localStorage.removeItem(`eduka_chat_sas_${avatarActif}`);
@@ -5420,6 +5447,7 @@ function reprendreSessionSas(convId, remplir) {
     chat.innerHTML = '';
     remplir(chat);
     sasConversationIds[avatarActif] = convId;
+    sasAvance[avatarActif] = false;
     localStorage.setItem('eduka_conv_sas', JSON.stringify(sasConversationIds));
     sasSessionOuverte = true;
     sasClotureDejaEnvoyee = false;
@@ -6095,6 +6123,7 @@ function enregistrerActiviteSasPourRattrapage() {
         localStorage.setItem(CLE_DERNIERE_ACTIVITE_SAS, JSON.stringify({
             timestamp: Date.now(),
             conversation_id: sasConversationIds[avatarActif] || "",
+            anticipation: !!sasAvance[avatarActif],
             matricule: localStorage.getItem('eduka_sceau') || "",
             avatar: avatarActif,
             device_id: (typeof obtenirDeviceId === 'function') ? obtenirDeviceId() : "",
@@ -6140,6 +6169,7 @@ function verifierRattrapageClotureSas() {
         const payload = JSON.stringify({
             query: SENTINEL_FIN_SESSION_SAS + resumeResultatsEvaluations(etat.avatar || 'general'),
             conversation_id: etat.conversation_id || "",
+            anticipation: !!etat.anticipation,
             matricule: etat.matricule,
             avatar: etat.avatar || "general",
             device_id: etat.device_id || "",
@@ -6170,6 +6200,7 @@ function declencherClotureAutomatiqueSas(raison) {
         const payload = JSON.stringify({
             query: SENTINEL_FIN_SESSION_SAS + resumeResultatsEvaluations(avatarActif),
             conversation_id: sasConversationIds[avatarActif] || "",
+            anticipation: !!sasAvance[avatarActif],
             matricule: sceau,
             avatar: avatarActif,
             device_id: (typeof obtenirDeviceId === 'function') ? obtenirDeviceId() : "",
@@ -6525,6 +6556,7 @@ async function sendSasMessage() {
             body: JSON.stringify({
                 query: message + consommerContexteReviser() + (/bilan|termine (la|cette) session|fin de (la |cette )?session/i.test(message) ? resumeResultatsEvaluations(avatarActif) : ''),
                 conversation_id: sasConversationIds[avatarActif] || "",
+                anticipation: !!sasAvance[avatarActif],
                 matricule: sceau,
                 avatar: avatarActif,
                 device_id: obtenirDeviceId(),
