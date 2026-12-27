@@ -63,6 +63,8 @@
     majBouton();
     // La matière peut changer sans recharger la page : on remet le bouton à jour quand le champ prend le focus.
     champ.addEventListener('focus', majBouton);
+    // Le changement de matière ne déclenche aucun événement ici : contrôle léger tant que la page est visible.
+    setInterval(function () { if (!document.hidden && champ.offsetParent !== null && pop.hidden) { var c = lireContexte(opts), l = libelleBouton(c); if (bt.textContent !== l.rond) majBouton(); } }, 700);
     bt.addEventListener('mousedown', function (e) { e.preventDefault(); });
     bt.addEventListener('click', function () { basculer(pop.hidden); });
     document.addEventListener('click', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== bt) basculer(false); });

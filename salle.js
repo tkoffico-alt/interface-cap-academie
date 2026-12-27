@@ -24,7 +24,9 @@
     if (/allemand|deutsch|german/.test(m)) return 'allemand';
     return 'sciences';
   }
-  function barreSymboles(zone) { return window.barreSymboles(zone, { replie: true, contexte: contexteSalle }); }
+  var barresSymboles = [];
+  function barreSymboles(zone) { var b = window.barreSymboles(zone, { replie: true, contexte: contexteSalle }); barresSymboles.push(b); return b; }
+  function majBarresSymboles() { barresSymboles.forEach(function (b) { try { if (b && b.rafraichir) b.rafraichir(); } catch (e) {} }); }
 
   function el(balise, classe, texte) {
     var e = document.createElement(balise);
@@ -248,6 +250,7 @@
   }
   function afficherSalle(d) {
     etat.donnees = d;
+    majBarresSymboles();
     memoriserSalle(code, d.titre);
     $('salle-meta').textContent = [OBJECTIFS[d.objectif] || '', d.matiere, d.classe].filter(Boolean).join(' · ') || 'Salle';
     $('salle-jours').textContent = jours(d);
