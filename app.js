@@ -9068,7 +9068,12 @@ function afficherRappelsRevision() {
         x.addEventListener('click', function () { bandeau.remove(); });
         const rail = document.createElement('div');
         rail.style.cssText = 'display:flex;gap:8px;align-items:center;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;';
-        
+        // PC seulement (écran large) : bandeau centré et de largeur raisonnable ; le mobile reste inchangé.
+        if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) {
+            bandeau.style.maxWidth = '860px';
+            bandeau.style.margin = '6px auto 0';
+            rail.style.justifyContent = 'safe center';
+        }
         while (bandeau.firstChild) rail.appendChild(bandeau.firstChild);
         bandeau.appendChild(rail);
         bandeau.appendChild(x);
@@ -9166,7 +9171,8 @@ function afficherBandeauEvaluations() {
         if (window.matchMedia && window.matchMedia('(min-width: 900px)').matches) {
             bandeau.style.maxWidth = '860px';
             bandeau.style.margin = '6px auto 0';
-            if (invitation) { rail.style.justifyContent = 'center'; rail.style.textAlign = 'center'; }
+            rail.style.justifyContent = invitation ? 'center' : 'safe center';
+            if (invitation) rail.style.textAlign = 'center';
         }
         while (bandeau.firstChild) rail.appendChild(bandeau.firstChild);
         bandeau.appendChild(rail);
