@@ -19,9 +19,11 @@
         sas: [
             { s: '#container-sas-custom .btn-banniere-nouvelle', t: 'Nouvelle discussion', x: 'Terminez cette discussion et commencez-en une nouvelle.' },
             { s: '#container-sas-custom .btn-banniere-historique', t: 'Historique', x: 'Revoyez vos sessions précédentes.' },
+            { s: '#container-sas-custom .btn-banniere-recherche', t: 'Recherche guidée', x: 'Pour un exposé ou une recherche : tapez votre sujet et recevez des pages fiables adaptées aux élèves (Vikidia, Lumni, Wikipédia). Gratuit.' },
             { s: '#sas-suggestions-rapides .btn-suggestion-guide', t: 'Guide-moi', x: 'Vous ne savez pas par où commencer ? L’assistant vous pose quelques questions et vous guide.' },
             { s: '#sas-suggestions-rapides .btn-suggestion-reviser', t: 'Réviser un chapitre', x: 'Indiquez le chapitre à réviser (il suffit de compléter la phrase) : l’assistant l’explique pas à pas.' },
             { s: '#sas-suggestions-rapides .btn-suggestion-exercice', t: 'Un exercice précis', x: 'Vous bloquez sur un exercice ? Expliquez-le, on le travaille ensemble.' },
+            { s: '#sas-suggestions-rapides .btn-suggestion-avance', t: 'Apprendre à l’avance', x: 'Fonction Premium : étudiez pas à pas un chapitre pas encore vu en classe. Rien n’est noté ni enregistré.' },
             { s: '#sas-suggestions-rapides .sug-ponctuel', t: 'Quiz sur cette leçon', x: 'Après une première explication, testez-vous avec 5 questions à choix sur la leçon. Puis défiez un camarade : un lien à partager sur WhatsApp (ou dans votre salle d’étude), et vous comparez vos scores.' },
             { s: '#sas-suggestions-rapides .sug-ambre', t: 'Explique-moi autrement', x: 'Après une première explication : pas compris ? Demandez la même explication, plus simple, avec un exemple de la vie en Côte d’Ivoire.' },
             { s: '#sas-suggestions-rapides .btn-suggestion-rentree', t: 'Préparer la rentrée', x: 'Visible de juillet à septembre : pendant les vacances, préparez la rentrée prochaine.' },
@@ -268,8 +270,16 @@
         const debut = parseInt(lire(cleDebut), 10);
         if (!debut) ecrire(cleDebut, String(Date.now()));
         else if (Date.now() - debut > 7 * 86400000) { ecrire(CLE(id), '1'); return; }
+        // ❖ 28/12/2026 (décision de Constant) : la visite automatique ne se lance que 3 fois au plus par espace
+        // (si l'utilisateur ne la termine ni ne la passe, elle finit quand même par s'arrêter) ; « ❓ Aide » reste disponible.
+        const cleNb = `eduka_visite_nb_${id}`;
+        const dejaLancee = parseInt(lire(cleNb), 10) || 0;
+        if (dejaLancee >= 3) { ecrire(CLE(id), '1'); return; }
         setTimeout(() => {
-            if (outilActif() === id && !document.getElementById('visite-guidee-overlay')) demarrer(id);
+            if (outilActif() === id && !document.getElementById('visite-guidee-overlay')) {
+                ecrire(cleNb, String(dejaLancee + 1));
+                demarrer(id);
+            }
         }, 1400);
     };
 
