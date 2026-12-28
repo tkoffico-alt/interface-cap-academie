@@ -5381,13 +5381,34 @@ function archiverSessionSas(avatar, html, convId) {
 }
 
 // ❖ 27/12/2026 -- MODE « APPRENDRE À L'AVANCE » (par matière) : l'élève veut étudier un chapitre pas encore vu
-// en classe. Le drapeau part avec chaque message : le serveur ne compte pas ces échanges dans le quota gratuit
+// en classe. RÉSERVÉ AU PREMIUM depuis le 28/12/2026 (l'accès libre voit une invitation à s'abonner). Le drapeau part avec chaque message ; le serveur
 // (plafond quotidien à part) et n'enregistre ni devoir, ni notion, ni chapitre vu, ni rapport au parent.
 const sasAvance = {};
 
 function demarrerSeanceAvance() {
     const chat = document.getElementById('sas-chat-history');
     if (!chat) return;
+    // ❖ 28/12/2026 (décision de Constant) : « Apprendre à l'avance » est un avantage réservé au Premium.
+    // Sans Sceau (accès libre), on explique et on propose l'abonnement, sans lancer de séance ni envoyer de message.
+    let aSceauAvance = false;
+    try { aSceauAvance = !!localStorage.getItem('eduka_sceau'); } catch (e) { /* stockage indisponible : traité comme accès libre */ }
+    if (!aSceauAvance) {
+        if (!chat.querySelector('.avance-premium-note')) {
+            const note = document.createElement('div');
+            note.className = 'message system-message avance-premium-note';
+            note.textContent = "🚀 « Apprendre à l'avance » fait partie des avantages Premium : avec l'abonnement, tu étudies à l'avance les prochains chapitres du programme, pas à pas. En attendant, tu peux continuer à poser tes questions sur ce que tu vois en classe. ";
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = 'Découvrir le Premium';
+            b.style.cssText = 'margin-top:6px;padding:6px 14px;border-radius:999px;border:none;background:#7C3AED;color:#fff;font-weight:700;font-size:13px;cursor:pointer;';
+            b.addEventListener('click', function () { try { openPremiumModal(); } catch (e) { /* jamais bloquant */ } });
+            note.appendChild(document.createElement('br'));
+            note.appendChild(b);
+            chat.appendChild(note);
+            chat.scrollTop = chat.scrollHeight;
+        }
+        return;
+    }
     if (chat.querySelector('.user-message')) {
         if (!confirm("Commencer une séance pour prendre de l'avance ?\nLa discussion en cours sera classée dans l'Historique.")) return;
         nouvelleSessionSas(true);
@@ -5395,7 +5416,7 @@ function demarrerSeanceAvance() {
     sasAvance[avatarActif] = true;
     const note = document.createElement('div');
     note.className = 'message system-message';
-    note.textContent = "Séance pour prendre de l'avance : on apprend pas à pas un chapitre pas encore vu en classe. Tu peux choisir dans la liste proposée ou écrire le chapitre de ton choix. Rien n'est noté ni enregistré, et ce n'est pas compté dans tes messages gratuits.";
+    note.textContent = "Séance pour prendre de l'avance : on apprend pas à pas un chapitre pas encore vu en classe. Tu peux choisir dans la liste proposée ou écrire le chapitre de ton choix. Rien n'est noté ni enregistré.";
     chat.appendChild(note);
     const champ = document.getElementById('sas-user-input');
     if (champ && !champ.disabled) {
